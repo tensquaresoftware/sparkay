@@ -708,6 +708,7 @@ Dépendances:
 
 ## Matrice rapide des dépendances
 
+- V1.0 -> V1.1, V1.2, V1.3, V1.5
 - V1.1 -> V1.2, V1.3, V1.5
 - V1.3 -> V1.4
 - V1.5 -> V1.6
@@ -724,6 +725,7 @@ Dépendances:
 ## Sprint 1 prêt à exécuter (plan opérationnel)
 
 Scope S1 confirmé:
+- V1.0 Bootstrap projet depuis starter Expo
 - V1.1 Navigation principale par onglets
 - V1.2 Écran Accueil "Hub Équilibre"
 - V1.3 Formulaire Capture EMI
@@ -732,29 +734,29 @@ Scope S1 confirmé:
 ### Ordre d’implémentation recommandé (jour par jour)
 
 Jour 1:
-1. Initialiser la navigation racine (tabs + structure écrans).
+1. Initialiser le projet depuis starter Expo TypeScript.
+2. Poser la structure `src/app`, `src/features`, `src/domain`, `src/data`, `src/shared`.
+3. Configurer les scripts qualité minimaux (lint/test) et le socle de navigation.
+
+Jour 2:
+1. Implémenter la navigation racine (tabs + structure écrans).
 2. Poser les routes/ids écrans et la convention de header/retour.
 3. Ajouter des données mock locales pour accélérer l’intégration UI.
 
-Jour 2:
+Jour 3:
 1. Implémenter l’écran `Accueil` (2 CTA + état vide).
 2. Connecter CTA `Capturer un EMI` vers écran `Capture`.
 3. Ajouter bloc "dernières notes" (mock puis branchement local store).
 
-Jour 3:
+Jour 4:
 1. Implémenter formulaire `Capture` (obligatoires d’abord).
 2. Ajouter section optionnels repliable.
 3. Ajouter validation obligatoire + messages d’erreur clairs.
 
-Jour 4:
-1. Brancher enregistrement local.
-2. Ajouter protection sortie formulaire (modifs non sauvegardees).
-3. Ajouter feedback post-save avec 3 actions.
-
 Jour 5:
-1. Stabilisation iOS/Android.
-2. Tests smoke + corrections.
-3. Revue UX rapide (lisibilité, friction, vitesse perçue).
+1. Brancher enregistrement local + feedback post-save (3 actions).
+2. Ajouter protection sortie formulaire (modifs non sauvegardees).
+3. Stabilisation iOS/Android, tests smoke et revue UX rapide.
 
 ### Checklist exécution (Définition of Ready story S1)
 
@@ -766,6 +768,11 @@ Avant de coder chaque story:
 - Critere d’acceptation relu et compris par le dev.
 
 ### Tests minimum par story S1
+
+V1.0 Bootstrap:
+- Test: projet créé via starter Expo TypeScript.
+- Test: structure dossiers cible en place (`app/features/domain/data/shared`).
+- Test: scripts de base (`lint`, `test`) exécutables.
 
 V1.1 Navigation:
 - Test: les 4 onglets s’affichent.
@@ -791,6 +798,7 @@ V1.4 Feedback save:
 ### Critere Go / No-Go fin Sprint 1
 
 Go si:
+- Le socle starter Expo + structure architecture est en place.
 - Flux complet `Accueil -> Capture -> Save -> Feedback` fonctionne sur iOS et Android.
 - Aucun bug bloquant sur navigation ou enregistrement local.
 - Les champs obligatoires sont effectivement imposes.
@@ -811,6 +819,64 @@ Mitigation: valider chaque story sur les 2 plateformes le jour même, pas en fin
 
 Risque: formulaire trop long percu comme lourd.  
 Mitigation: obligatoires tres courts en premier + optionnels repliables par défaut.
+
+## Ticket de demarrage dev - V1.1 Navigation principale
+
+## Ticket de demarrage dev - V1.0 Bootstrap projet depuis starter Expo
+
+ID: V1.0  
+Titre: Initialiser le projet depuis starter Expo TypeScript et poser la structure de base  
+Priorité: Critique (pré-requis de toutes les stories S1)
+
+### Objectif concret
+
+Créer un socle de projet homogène pour éviter les divergences d’implémentation dès le départ.
+
+### Portee technique (in scope)
+
+- Initialisation via starter Expo TypeScript validé en architecture.
+- Mise en place de la structure source cible (`app/features/domain/data/shared`).
+- Ajout des scripts qualité minimaux (lint/test).
+- Vérification du lancement local iOS/Android.
+
+### Hors scope
+
+- Implémentation métier capture/recherche.
+- Design final.
+- Intégrations externes.
+
+### Checklist implémentation (ordre recommandé)
+
+1. Créer le projet via `npx create-expo-app@latest ...`.
+2. Structurer `src/` selon l’architecture validée.
+3. Ajouter scripts lint/test.
+4. Vérifier build/lancement.
+5. Commit de baseline technique.
+
+### Critères d’acceptation techniques (DoD story V1.0)
+
+- Projet initialisé en Expo TypeScript.
+- Structure de dossiers cible présente.
+- App démarre en local sans erreur bloquante.
+- Scripts qualité de base exécutables.
+
+### Plan de tests minimum (copier-coller QA)
+
+Test 1 - création projet  
+- Exécuter la commande starter Expo.  
+- Résultat attendu: projet généré sans erreur.
+
+Test 2 - structure cible  
+- Vérifier présence des dossiers architecture cible.  
+- Résultat attendu: arborescence conforme.
+
+Test 3 - exécution locale  
+- Lancer l’app en dev.  
+- Résultat attendu: ouverture correcte sur iOS/Android.
+
+### Critère de sortie pour passer à V1.1
+
+V1.0 est terminé seulement si le socle technique est stable et que les stories S1 peuvent démarrer sans refonte de structure.
 
 ## Ticket de demarrage dev - V1.1 Navigation principale
 
