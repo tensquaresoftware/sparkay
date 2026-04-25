@@ -21,8 +21,8 @@ This document provides the complète epic and story breakdown for Sparkae, decom
 FR1: Producteur peut créer une note d’inspiration musicale.  
 FR2: Producteur peut modifier une note existante.  
 FR3: Producteur peut supprimer une note.  
-FR4: Producteur peut renseigner les champs obligatoires d’une note (artiste, album, titre, genre, timecode, description EMI).  
-FR5: Producteur peut renseigner des champs optionnels (année, durée, numéro de piste, tempo, label, regroupement, commentaires).  
+FR4: Producteur peut renseigner les champs obligatoires d’une note (artist, album, track, genre, timecode, event).  
+FR5: Producteur peut renseigner des champs optionnels (track number, duration, tempo, label, year, grouping, comments).  
 FR6: Producteur peut saisir une `description` détaillée (EMI) distincte de `commentaires`.  
 FR7: Producteur peut associer un timecode obligatoire et, si besoin, des timecodes additionnels à une note.  
 FR8: Producteur peut associer des tags musicaux à une note.  
@@ -153,7 +153,7 @@ Permettre au producteur de creer, editer et organiser rapidement ses notes d’i
 ### Story 1.1: Creer une note d’inspiration avec les champs obligatoires
 
 As a producteur,
-I want creer une note avec artiste, album, titre, genre, timecode et description EMI,
+I want creer une note avec artist, album, track, genre, timecode et event,
 So that je peux capturer une idée immediatement de facon exploitable.
 
 **Acceptance Criteria:**
@@ -177,7 +177,7 @@ So that je conserve un contexte musical riche pour la suite.
 **Acceptance Criteria:**
 
 **Given** une note en creation ou edition
-**When** l’utilisateur renseigne les champs optionnels (annee, duree, numero de piste, tempo, label, regroupement, commentaires)
+**When** l’utilisateur renseigne les champs optionnels (track number, duration, tempo, label, year, grouping, comments)
 **Then** les valeurs sont sauvegardees avec la note
 **And** la `description` EMI reste un champ distinct de `commentaires`
 
@@ -325,7 +325,7 @@ So that je puisse l’utiliser immediatement pour relancer ma creation.
 
 **Given** une liste de résultats
 **When** l’utilisateur selectionne une note
-**Then** le détail complet de la note s’affiche (champs, description EMI, timecode, tags)
+**Then** le détail complet de la note s’affiche (champs, event, timecode, tags)
 **And** les informations sont lisibles sans ambiguïté
 
 **Given** la note ouverte
@@ -501,7 +501,7 @@ So that l’app pre-remplisse automatiquement les champs et accelere fortement l
 
 **Given** une phrase dictee contenant des infos structurees
 **When** le système analyse la phrase
-**Then** les champs detectes (artiste, album, titre, genre, timecode, description, etc.) sont pre-remplis
+**Then** les champs detectes (artist, album, track, genre, timecode, event, etc.) sont pre-remplis
 
 **Given** une extraction partielle ou ambigue
 **When** le résultat est presente
@@ -563,8 +563,9 @@ I want saisir rapidement une note EMI complète,
 So that je n’oublie pas les détails utiles pour la session studio.
 
 **Source backlog UX:** UX-020, UX-021, UX-023  
+**Implementation contract:** `_bmad-output/planning-artifacts/implementation-contract-v1-capture.md`  
 **Acceptance Criteria (techniques):**
-- Champs obligatoires en tete: artiste, album, titre, genre, timecode, description EMI.
+- Champs obligatoires en tete (ordre strict): Artist, Album, Track, Genre, Timecode, Event.
 - Bloc optionnels replie par défaut, depliable en 1 action.
 - Validation bloquante si obligatoire manquant avec message explicite.
 - Si sortie avec modifications non enregistrees: confirmation requise.
@@ -1096,14 +1097,14 @@ Permettre à l’utilisateur de creer une note EMI rapidement, avec:
 
 - Écran `Capture` avec formulaire vertical mobile.
 - Champs obligatoires:
-  - Artiste
+  - Artist
   - Album
-  - Titre
+  - Track
   - Genre
   - Timecode
-  - Description EMI
+  - Event
 - Section optionnels repliable:
-  - Annee, Duree, Numero de piste, Tempo, Label, Regroupement, Commentaires
+  - Track Number, Duration, Tempo (BPM), Label, Year, Grouping (Compilation/Mix), Comments
 - Validation formulaire (obligatoires + format timecode basique).
 - Protection sortie écran si modifications non sauvegardees.
 
@@ -1130,7 +1131,7 @@ Permettre à l’utilisateur de creer une note EMI rapidement, avec:
 ### Contrat UX a respecter
 
 - Les champs obligatoires doivent etre visibles avant les optionnels.
-- La distinction `Description EMI` vs `Commentaires` doit etre explicite.
+- La distinction `Event` vs `Comments` doit etre explicite.
 - Une seule action principale dominante: `Enregistrer`.
 - Aucun blocage inutile sur les champs optionnels.
 
@@ -1140,7 +1141,7 @@ Permettre à l’utilisateur de creer une note EMI rapidement, avec:
 - La section optionnels est repliee par défaut et depliable en 1 action.
 - Soumission refusee si un obligatoire manque, avec indication precise.
 - Soumission autorisee si optionnels vides.
-- `Description EMI` et `Commentaires` sont 2 champs distincts en stockage.
+- `Event` et `Comments` sont 2 champs distincts en stockage.
 - Si l’utilisateur tente de quitter avec formulaire modifié non sauvegarde:
   - une confirmation s’affiche,
   - aucune donnée n’est perdue silencieusement.
@@ -1159,7 +1160,7 @@ Test 3 - optionnels non bloquants
 - Laisser tous les optionnels vides et remplir obligatoires.  
 - Résultat attendu: enregistrement autorise.
 
-Test 4 - distinction Description/Commentaires  
+Test 4 - distinction Event/Comments  
 - Remplir les 2 champs avec contenus differents puis enregistrer.  
 - Résultat attendu: les 2 valeurs sont conservees separement.
 

@@ -15,6 +15,7 @@ import { ThemedText } from './themed-text';
 import { ThemedView } from './themed-view';
 
 import { Colors, MaxContentWidth, Spacing } from '@/constants/theme';
+import { APP_ROUTES } from '@/shared/constants/app-routes';
 
 export default function AppTabs() {
   return (
@@ -22,11 +23,17 @@ export default function AppTabs() {
       <TabSlot style={{ height: '100%' }} />
       <TabList asChild>
         <CustomTabList>
-          <TabTrigger name="home" href="/" asChild>
+          <TabTrigger name={APP_ROUTES.home} href={`/${APP_ROUTES.home}`} asChild>
             <TabButton>Home</TabButton>
           </TabTrigger>
-          <TabTrigger name="explore" href="/explore" asChild>
-            <TabButton>Explore</TabButton>
+          <TabTrigger name={APP_ROUTES.capture} href={`/${APP_ROUTES.capture}`} asChild>
+            <TabButton>Capture</TabButton>
+          </TabTrigger>
+          <TabTrigger name={APP_ROUTES.search} href={`/${APP_ROUTES.search}`} asChild>
+            <TabButton>Search</TabButton>
+          </TabTrigger>
+          <TabTrigger name={APP_ROUTES.settings} href={`/${APP_ROUTES.settings}`} asChild>
+            <TabButton>Settings</TabButton>
           </TabTrigger>
         </CustomTabList>
       </TabList>
@@ -56,7 +63,7 @@ export function CustomTabList(props: TabListProps) {
     <View {...props} style={styles.tabListContainer}>
       <ThemedView type="backgroundElement" style={styles.innerContainer}>
         <ThemedText type="smallBold" style={styles.brandText}>
-          Expo Starter
+          Sparkae
         </ThemedText>
 
         {props.children}

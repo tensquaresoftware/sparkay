@@ -1,29 +1,148 @@
-import { StyleSheet, View } from 'react-native';
+import { useRouter } from 'expo-router';
+import { useNavigation, usePreventRemove } from '@react-navigation/native';
+import { Alert, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
+import { useRef, useState } from 'react';
 
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
+import { Spacing } from '@/constants/theme';
+import { CaptureForm } from '@/features/capture/components/capture-form';
+import { useCaptureForm } from '@/features/capture/hooks/use-capture-form';
+import { addRecentNote } from '@/features/home/store/recent-notes-store';
+import { APP_ROUTES } from '@/shared/constants/app-routes';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 export function CaptureScreen() {
+  const router = useRouter();
+  const navigation = useNavigation();
+  const form = useCaptureForm();
+  const insets = useSafeAreaInsets();
+  const scrollRef = useRef<ScrollView>(null);
+  const [showSavedBanner, setShowSavedBanner] = useState(false);
+  const redirectTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  usePreventRemove(form.isDirty, ({ data }) => {
+    Alert.alert('Discard changes?', 'You have unsaved changes in the capture form.', [
+      { text: 'Stay', style: 'cancel' },
+      {
+        text: 'Discard',
+        style: 'destructive',
+        onPress: () => {
+          form.reset();
+          navigation.dispatch(data.action);
+        },
+      },
+    ]);
+  });
+
+  function handleSave() {
+    const isValid = form.submit();
+    if (!isValid) {
+      return;
+    }
+
+    addRecentNote({
+      title: `${form.values.artist} - ${form.values.title}`,
+      context: `${form.values.album} | ${form.values.genre} | ${form.values.startTime}-${form.values.endTime}`,
+    });
+
+    form.reset();
+    setShowSavedBanner(true);
+    if (redirectTimer.current) {
+      clearTimeout(redirectTimer.current);
+    }
+    redirectTimer.current = setTimeout(() => {
+      setShowSavedBanner(false);
+      router.push(`/${APP_ROUTES.home}`);
+    }, 550);
+  }
+
+  function handleFieldFocusTarget(fieldId: string, target: number) {
+    const additionalOffset = fieldId === 'description' ? 120 : 55;
+    const scrollResponder = (scrollRef.current as any)?.getScrollResponder?.();
+    scrollResponder?.scrollResponderScrollNativeHandleToKeyboard?.(target, additionalOffset, true);
+  }
+
   return (
-    <ThemedView style={styles.container}>
-      <View style={styles.content}>
-        <ThemedText type="title">Capture EMI</ThemedText>
-        <ThemedText type="defaultSemiBold">Story V1.3 a brancher ici</ThemedText>
-      </View>
-    </ThemedView>
+    <KeyboardAvoidingView
+      style={styles.keyboardAvoid}
+      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      keyboardVerticalOffset={0}>
+      <ScrollView
+        ref={scrollRef}
+        style={styles.scroll}
+        contentContainerStyle={styles.scrollContent}
+        keyboardShouldPersistTaps="handled">
+        <ThemedView style={styles.container}>
+          <View style={[styles.headerBar, { paddingTop: insets.top + Spacing.half }]}>
+            <ThemedText style={styles.headerTitle}>Capture Note</ThemedText>
+          </View>
+          <View style={styles.content}>
+            {showSavedBanner ? (
+              <View style={styles.successBanner}>
+                <ThemedText type="small" style={styles.successText}>
+                  Note saved successfully.
+                </ThemedText>
+              </View>
+            ) : null}
+            <CaptureForm
+              form={form}
+              onSave={handleSave}
+              onFieldFocusTarget={handleFieldFocusTarget}
+            />
+          </View>
+        </ThemedView>
+      </ScrollView>
+    </KeyboardAvoidingView>
   );
 }
 
 const styles = StyleSheet.create({
+  keyboardAvoid: {
+    flex: 1,
+  },
+  scroll: {
+    flex: 1,
+  },
+  scrollContent: {
+    flexGrow: 1,
+    paddingBottom: Spacing.two,
+  },
   container: {
     flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    padding: 16,
+    justifyContent: 'flex-start',
+    alignItems: 'stretch',
+  },
+  headerBar: {
+    backgroundColor: '#FF6600',
+    paddingBottom: Spacing.one,
+    paddingHorizontal: Spacing.three,
+  },
+  headerTitle: {
+    color: '#FFFFFF',
+    textAlign: 'center',
+    fontSize: 16,
+    letterSpacing: 1.2,
+    textTransform: 'uppercase',
+    fontWeight: 700,
+    marginTop: -5,
   },
   content: {
     width: '100%',
     maxWidth: 480,
-    gap: 12,
+    gap: Spacing.three,
+    alignSelf: 'center',
+    paddingHorizontal: Spacing.three,
+    marginTop: Spacing.one + 5,
+  },
+  successBanner: {
+    borderRadius: 12,
+    backgroundColor: '#1F7A1F',
+    paddingHorizontal: Spacing.three,
+    paddingVertical: Spacing.two,
+  },
+  successText: {
+    color: '#FFFFFF',
+    fontWeight: 700,
   },
 });

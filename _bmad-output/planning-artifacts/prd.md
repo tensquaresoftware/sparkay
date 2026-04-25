@@ -39,7 +39,7 @@ classification:
 
 Ce projet vise à résoudre un problème fréquent chez les producteurs de musique : les idées surgissent pendant l’écoute, mais sont difficiles à retrouver au moment de composer. Les outils généralistes (notes, mémos vocaux, tableurs) permettent de capturer, mais pas de récupérer rapidement des inspirations musicales contextualisées. Résultat : perte d’élan créatif, sessions ralenties, et épisodes de page blanche.
 
-La solution proposée est une application mobile iOS/Android centrée sur deux actions clés : **capturer vite** et **retrouver vite**. L’utilisateur enregistré un moment d’inspiration avec des informations simples (artiste, morceau/mix, timecode, note libre, tags), puis relance sa session de production en filtrant ses idées selon son besoin du moment (genre, type de son, intention, période, etc.). L’objectif produit est clair : transformer l’écoute musicale quotidienne en matière créative immédiatement exploitable.
+La solution proposée est une application mobile iOS/Android centrée sur deux actions clés : **capturer vite** et **retrouver vite**. L’utilisateur enregistre un moment d’inspiration avec des informations structurées (artist, album, track, genre, timecode, event, tags), puis relance sa session de production en filtrant ses idées selon son besoin du moment (genre, type de son, intention, période, etc.). L’objectif produit est clair : transformer l’écoute musicale quotidienne en matière créative immédiatement exploitable.
 
 La V1 reste volontairement focalisée pour maximiser la valeur réelle : capture structurée, système de tags musical, recherche multi-critères performante. Les fonctions avancées (IA de suggestion, social, collaboration, desktop/tablette) sont explicitement hors périmètre initial. Cette stratégie permet de valider rapidement la promesse centrale : **récupérer en quelques secondes les idées pertinentes qui remettent l’utilisateur en action**.
 
@@ -93,8 +93,8 @@ L’insight cœur est simple : en production musicale, capturer une idée ne suf
 ### MVP - Minimum Viable Product
 
 - Application smartphone iOS + Android.
-- Capture structurée avec champs **obligatoires** : artiste, album, titre, genre.
-- Champs **optionnels** : année, durée (hh:mm:ss), numéro de piste, tempo (BPM), label, regroupement (mixes, compilation, playlist, etc.), commentaires.
+- Capture structurée avec champs **obligatoires** : artist, album, track, genre, timecode, event.
+- Champs **optionnels** : track number, duration, tempo (BPM), label, year, grouping (Compilation/Mix), comments.
 - Système de tags musicaux de base (taxonomie courte et pratique).
 - Recherche multi-critères sur les champs et tags, orientée vitesse et simplicité.
 
@@ -199,9 +199,10 @@ Le produit est une application cross-platform iOS/Android centree sur la capture
 
 ### Data Capture Model (V1)
 
-- Champs obligatoires: artiste, album, titre, genre.
-- Champs optionnels: année, durée (hh:mm:ss), numéro de piste, tempo (BPM), label, regroupement, commentaires.
-- Champ texte principal d’analyse: `description`, distinct de `commentaires`.
+- Contrat de reference implementation: `_bmad-output/planning-artifacts/implementation-contract-v1-capture.md`
+- Champs obligatoires (ordre): artist, album, track, genre, timecode, event.
+- Champs optionnels (ordre): track number, duration, tempo (BPM), label, year, grouping (Compilation/Mix), comments.
+- Champ texte principal d’analyse: `event`, distinct de `comments`.
 - Timecode et tags musicaux comme piliers de récupération.
 
 ### Advanced Capture Considerations (Post-V1 / V1.1 candidate)
@@ -265,8 +266,8 @@ Le produit est une application cross-platform iOS/Android centree sur la capture
 - FR1: Producteur peut créer une note d’inspiration musicale.
 - FR2: Producteur peut modifier une note existante.
 - FR3: Producteur peut supprimer une note.
-- FR4: Producteur peut renseigner les champs obligatoires d’une note (artiste, album, titre, genre).
-- FR5: Producteur peut renseigner des champs optionnels (année, durée, numéro de piste, tempo, label, regroupement, commentaires).
+- FR4: Producteur peut renseigner les champs obligatoires d’une note (artist, album, track, genre, timecode, event).
+- FR5: Producteur peut renseigner des champs optionnels (track number, duration, tempo, label, year, grouping, comments).
 - FR6: Producteur peut saisir une `description` détaillée distincte de `commentaires`.
 - FR7: Producteur peut associer un ou plusieurs timecodes à une note.
 - FR8: Producteur peut associer des tags musicaux à une note.

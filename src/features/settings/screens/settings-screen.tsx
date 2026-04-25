@@ -7,8 +7,8 @@ export function SettingsScreen() {
   return (
     <ThemedView style={styles.container}>
       <View style={styles.content}>
-        <ThemedText type="title">Reglages</ThemedText>
-        <ThemedText type="defaultSemiBold">Themes et aide recherche a venir</ThemedText>
+        <ThemedText type="title">Settings</ThemedText>
+        <ThemedText type="defaultSemiBold">Theme and search help coming soon</ThemedText>
       </View>
     </ThemedView>
   );

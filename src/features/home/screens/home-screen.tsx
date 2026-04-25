@@ -6,25 +6,21 @@ import { ThemedView } from '@/components/themed-view';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { APP_ROUTES } from '@/shared/constants/app-routes';
-
-const RECENT_NOTES_MOCK = [
-  { id: 'n1', titre: 'Riff guitare sur tempo 108', contexte: 'Studio maison' },
-  { id: 'n2', titre: 'Idee refrain plus aerien', contexte: 'Marche du matin' },
-  { id: 'n3', titre: 'Variation couplet en mode mineur', contexte: 'Repete groupe' },
-];
+import { useRecentNotes } from '@/features/home/store/recent-notes-store';
 
 export function HomeScreen() {
   const theme = useTheme();
   const router = useRouter();
+  const recentNotes = useRecentNotes();
 
   return (
     <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollContent}>
       <ThemedView style={styles.container}>
         <View style={styles.content}>
           <View style={styles.header}>
-            <ThemedText type="subtitle">Hub Equilibre</ThemedText>
+            <ThemedText type="subtitle">Balance Hub</ThemedText>
             <ThemedText type="small" themeColor="textSecondary">
-              Capture vite une idee ou retrouve une note en quelques secondes.
+              Capture a note quickly or find one in seconds.
             </ThemedText>
           </View>
 
@@ -36,7 +32,7 @@ export function HomeScreen() {
                 { backgroundColor: pressed ? theme.backgroundSelected : theme.text },
               ]}>
               <ThemedText style={[styles.primaryCtaText, { color: theme.background }]}>
-                Capturer un EMI
+                Capture Note
               </ThemedText>
             </Pressable>
 
@@ -49,23 +45,29 @@ export function HomeScreen() {
                   borderColor: theme.backgroundSelected,
                 },
               ]}>
-              <ThemedText type="default">Rechercher dans mes notes</ThemedText>
+              <ThemedText type="default">Search My Notes</ThemedText>
             </Pressable>
           </View>
 
           <ThemedView type="backgroundElement" style={styles.recentCard}>
             <ThemedText type="default" style={styles.sectionTitle}>
-              Dernieres notes
+              Recent Notes
             </ThemedText>
             <View style={styles.recentList}>
-              {RECENT_NOTES_MOCK.map((note) => (
-                <View key={note.id} style={styles.recentItem}>
-                  <ThemedText type="smallBold">{note.titre}</ThemedText>
-                  <ThemedText type="small" themeColor="textSecondary">
-                    {note.contexte}
-                  </ThemedText>
-                </View>
-              ))}
+              {recentNotes.length === 0 ? (
+                <ThemedText type="small" themeColor="textSecondary">
+                  No notes captured yet.
+                </ThemedText>
+              ) : (
+                recentNotes.map((note) => (
+                  <View key={note.id} style={styles.recentItem}>
+                    <ThemedText type="smallBold">{note.title}</ThemedText>
+                    <ThemedText type="small" themeColor="textSecondary">
+                      {note.context}
+                    </ThemedText>
+                  </View>
+                ))
+              )}
             </View>
           </ThemedView>
         </View>

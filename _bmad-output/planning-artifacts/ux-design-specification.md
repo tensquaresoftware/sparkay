@@ -50,7 +50,7 @@ La valeur centrale est la récupération rapide d’idées utiles, pas la prise 
 ### Design Opportunities
 
 - Transformer un flux prise de notes en expérience anti-page-blanche (retour à l’action en moins d’une minute).
-- Creer un formulaire intelligent (priorité champs vitaux: artiste, album, titre, genre, timecode, description EMI).
+- Creer un formulaire intelligent (priorité champs vitaux: artist, album, track, genre, timecode, event).
 - Installer des patterns UX rassurants: états explicites, corrections faciles, filtres progressifs.
 - Poser une base evolutive propre pour les futures fonctions premium (audio/looping, export, partage).
 
@@ -73,7 +73,7 @@ L’action la plus critique a réussir est la récupération rapide et fiable d�
 
 ### Effortless Interactions
 
-- Creation d’une note avec champs obligatoires (dont timecode + description EMI).
+- Creation d’une note avec champs obligatoires (dont timecode + event).
 - Ajout rapide de tags.
 - Lancement d’une recherche texte/filtres en quelques gestes.
 - Lecture immediate des résultats et états (aucun résultat, erreur, succes).
@@ -273,6 +273,7 @@ L’interaction qui definit Sparkae est:
 Objectif: conserver une base neutre et lisible, avec un accent unique pour orienter l’attention.
 
 - Accent principal: `#FF6600` (actions primaires, états de focus, elements cle d’attention).
+- Accent secondaire: `#FFE8D6` (fonds de blocs accentués, ex: bloc `Musical Event`, sans surcharge visuelle).
 - Neutres Light: fonds clairs, cartes blanches, texte fonce fort contraste.
 - Neutres Dark: fonds sombres, surfaces intermediaires, texte clair haute lisibilite.
 - Couleurs d’état:
@@ -286,7 +287,7 @@ Règle UX: la couleur ne doit jamais etre l’unique porteur d’information (ic
 ### 3.3 Typography
 
 - Style general: sans-serif moderne, tres lisible sur smartphone.
-- Priorité à la lecture rapide des champs vitaux (Artiste, Album, Titre, Genre, Timecode, Description EMI).
+- Priorité à la lecture rapide des champs vitaux (Artist, Album, Title, Genre, Start Time, End Time, Description).
 - Echelle type simple:
   - Titres écran: emphase moderee.
   - Sous-titres sections: clarté de structure.
@@ -445,7 +446,7 @@ Notes UX:
 ### 5.4 Priorité contenu par écran
 
 - Accueil: priorité action (2 CTA), pas de surcharge informationnelle.
-- Capture: priorité champs vitaux (Artiste, Album, Titre, Genre, Timecode, Description EMI).
+- Capture: priorité champs vitaux (Artist, Album, Track, Genre, Timecode, Event).
 - Recherche: priorité requête + filtres + lisibilité résultats.
 - Détail: priorité exploitabilité immédiate de l’idée en session.
 
@@ -465,8 +466,8 @@ Notes UX:
 - Résultat: ouverture écran `Capture` avec focus sur premier champ.
 
 2. `Capture` (formulaire)
-- Bloc 1 (obligatoires): Artiste, Album, Titre, Genre, Timecode, Description EMI.
-- Bloc 2 (optionnels): repliable/depliable.
+- Bloc 1 (obligatoires): Artist, Album, Track, Genre, Timecode, Event.
+- Bloc 2 (optionnels, ordre): Track Number, Duration, Tempo (BPM), Label, Year, Grouping (Compilation/Mix), Comments.
 - Action primaire: `Enregistrer`.
 - Action secondaire: `Annuler` (retour Accueil avec confirmation si champs modifiés).
 
@@ -590,7 +591,7 @@ Priorité: Haute
 
 `UX-020`  
 Objet: Formulaire EMI champs obligatoires  
-Description: Implémenter les champs vitaux en tete: Artiste, Album, Titre, Genre, Timecode, Description EMI.  
+Description: Implémenter les champs vitaux en tete: Artist, Album, Track, Genre, Timecode, Event.  
 Critere d’acceptation UX: ordre stable, labels clairs + pictos, validation explicite.  
 Priorité: Haute
 

@@ -1,11 +1,11 @@
 {
   "expo": {
-    "name": "_tmp_expo",
-    "slug": "_tmp_expo",
+    "name": "Sparkae",
+    "slug": "sparkae",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "tmpexpo",
+    "scheme": "sparkae",
     "userInterfaceStyle": "automatic",
     "ios": {
       "icon": "./assets/expo.icon"
@@ -34,7 +34,9 @@
             "imageWidth": 76
           }
         }
-      ]
+      ],
+      "expo-font",
+      "expo-web-browser"
     ],
     "experiments": {
       "typedRoutes": true,

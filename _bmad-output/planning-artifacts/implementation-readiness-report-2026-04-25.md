@@ -69,8 +69,8 @@ date: "2026-04-25"
 FR1: Producteur peut créer une note d’inspiration musicale.  
 FR2: Producteur peut modifier une note existante.  
 FR3: Producteur peut supprimer une note.  
-FR4: Producteur peut renseigner les champs obligatoires d’une note (artiste, album, titre, genre).  
-FR5: Producteur peut renseigner des champs optionnels (année, durée, numéro de piste, tempo, label, regroupement, commentaires).  
+FR4: Producteur peut renseigner les champs obligatoires d’une note (artist, album, track, genre, timecode, event).  
+FR5: Producteur peut renseigner des champs optionnels (track number, duration, tempo, label, year, grouping, comments).  
 FR6: Producteur peut saisir une `description` détaillée distincte de `commentaires`.  
 FR7: Producteur peut associer un ou plusieurs timecodes à une note.  
 FR8: Producteur peut associer des tags musicaux à une note.  
@@ -207,6 +207,7 @@ Found: `/_bmad-output/planning-artifacts/ux-design-specification.md`
 
 - Aucun warning bloquant.
 - Point d’attention non bloquant: finaliser les contrats d’erreur domaine et les formats de timecode en implémentation (déjà identifié dans l’analyse de gaps architecture).
+- Contrat capture V1 actif: `_bmad-output/planning-artifacts/implementation-contract-v1-capture.md` (source unique pour ordre des champs, placeholders et validation UI).
 
 ## Epic Quality Review
 

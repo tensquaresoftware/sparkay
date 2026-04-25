@@ -7,8 +7,8 @@ export function SearchScreen() {
   return (
     <ThemedView style={styles.container}>
       <View style={styles.content}>
-        <ThemedText type="title">Recherche</ThemedText>
-        <ThemedText type="defaultSemiBold">Story V1.5 a brancher ici</ThemedText>
+        <ThemedText type="title">Search</ThemedText>
+        <ThemedText type="defaultSemiBold">Story V1.5 plugs in here</ThemedText>
       </View>
     </ThemedView>
   );

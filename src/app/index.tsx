@@ -1,3 +1,7 @@
-import { HomeScreen } from '@/features/home/screens/home-screen';
+import { Redirect } from 'expo-router';
 
-export default HomeScreen;
+import { APP_ROUTES } from '@/shared/constants/app-routes';
+
+export default function IndexScreen() {
+  return <Redirect href={`/${APP_ROUTES.home}`} />;
+}
