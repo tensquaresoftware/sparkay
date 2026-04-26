@@ -15,7 +15,11 @@ export default function AppTabs() {
         headerShown: false,
         tabBarActiveTintColor: colors.text,
         tabBarInactiveTintColor: colors.textSecondary,
-        tabBarStyle: { backgroundColor: colors.background },
+        sceneStyle: { backgroundColor: colors.background },
+        tabBarStyle: {
+          backgroundColor: colors.background,
+          borderTopColor: colors.backgroundSelected,
+        },
         tabBarLabelStyle: { textTransform: 'none' },
       }}>
       <Tabs.Screen name={APP_ROUTES.home} options={{ title: 'Home' }} />

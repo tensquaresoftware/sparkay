@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { KeyboardTypeOptions, Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { Alert, KeyboardTypeOptions, Pressable, StyleSheet, TextInput, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
@@ -20,6 +20,9 @@ function Field({
   labelColor,
   fieldId,
   onFieldFocusTarget,
+  onFieldBlur,
+  hideLabel = false,
+  autoFocus = false,
 }: {
   label: string;
   value: string;
@@ -31,15 +34,20 @@ function Field({
   labelColor?: string;
   fieldId: string;
   onFieldFocusTarget?: (fieldId: string, target: number) => void;
+  onFieldBlur?: (fieldId: string) => void;
+  hideLabel?: boolean;
+  autoFocus?: boolean;
 }) {
   const theme = useTheme();
   const [isFocused, setIsFocused] = useState(false);
 
   return (
     <View style={styles.field}>
-      <ThemedText type="smallBold" style={labelColor ? { color: labelColor } : undefined}>
-        {label}
-      </ThemedText>
+      {!hideLabel ? (
+        <ThemedText type="smallBold" style={labelColor ? { color: labelColor } : undefined}>
+          {label}
+        </ThemedText>
+      ) : null}
       <TextInput
         value={value}
         onChangeText={onChangeText}
@@ -47,11 +55,15 @@ function Field({
           setIsFocused(true);
           onFieldFocusTarget?.(fieldId, event.nativeEvent.target);
         }}
-        onBlur={() => setIsFocused(false)}
+        onBlur={() => {
+          setIsFocused(false);
+          onFieldBlur?.(fieldId);
+        }}
         placeholder={isFocused ? '' : placeholder}
         placeholderTextColor="#A0A6AE"
         multiline={multiline}
         keyboardType={keyboardType}
+        autoFocus={autoFocus}
         style={[
           styles.input,
           multiline && styles.inputMultiline,
@@ -84,105 +96,139 @@ const SECONDARY_ACCENT = '#FFE8D6';
 
 function normalizeTimeInput(raw: string) {
   let next = '';
+  let hasDigit = false;
   for (const char of raw) {
     if (/[0-9]/.test(char)) {
       next += char;
+      hasDigit = true;
       continue;
     }
     if (char === ':') {
+      if (!hasDigit) {
+        continue;
+      }
       next += ':';
       continue;
     }
     if (/[A-Za-zÀ-ÖØ-öø-ÿ]/.test(char)) {
       continue;
     }
+    if (!hasDigit) {
+      continue;
+    }
     next += ':';
   }
 
-  const collapsed = next.replace(/:{2,}/g, ':');
+  const collapsed = next.replace(/:{2,}/g, ':').replace(/^:+/, '');
   const segments = collapsed.split(':').slice(0, 3);
   return segments.join(':');
 }
 
 export function CaptureForm({ form, onSave, onFieldFocusTarget }: CaptureFormProps) {
   const theme = useTheme();
-  const { values, errors, isSubmitted, setFieldValue, reset, canReset, canSave } = form;
+  const {
+    values,
+    isSubmitted,
+    setFieldValue,
+    setFieldTouched,
+    reset,
+    canReset,
+    canSave,
+    touched,
+    validationErrors,
+  } = form;
   const disabledBackground = theme.backgroundSelected;
   const disabledText = theme.textSecondary;
 
+  const displayedErrors: Partial<Record<keyof typeof values, string>> = {};
+  for (const key of Object.keys(values) as (keyof typeof values)[]) {
+    if (isSubmitted || touched[key]) {
+      const next = validationErrors[key];
+      if (next) {
+        displayedErrors[key] = next;
+      }
+    }
+  }
+
+  function handleFieldBlur(fieldId: string) {
+    setFieldTouched(fieldId as keyof typeof values);
+  }
+
+  function handleResetPress() {
+    if (!canReset) {
+      return;
+    }
+
+    Alert.alert(
+      'Reset note?',
+      'All unsaved changes will be lost.',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        { text: 'Reset', style: 'destructive', onPress: () => reset() },
+      ]
+    );
+  }
+
   return (
     <View style={styles.form}>
-      <Field
-        fieldId="artist"
-        label="Artist *"
-        value={values.artist}
-        onChangeText={(next) => setFieldValue('artist', next)}
-        placeholder=""
-        error={errors.artist}
-        onFieldFocusTarget={onFieldFocusTarget}
-      />
+      <ThemedView type="backgroundElement" style={styles.trackInfoBlock}>
+        <View style={styles.sectionHeaderBand}>
+          <ThemedText type="smallBold" style={styles.sectionHeaderText}>
+            TRACK INFO
+          </ThemedText>
+        </View>
 
-      <Field
-        fieldId="album"
-        label="Album *"
-        value={values.album}
-        onChangeText={(next) => setFieldValue('album', next)}
-        placeholder=""
-        error={errors.album}
-        onFieldFocusTarget={onFieldFocusTarget}
-      />
+        <Field
+          fieldId="artist"
+          label="Artist *"
+          value={values.artist}
+          onChangeText={(next) => setFieldValue('artist', next)}
+          placeholder=""
+          error={displayedErrors.artist}
+          onFieldFocusTarget={onFieldFocusTarget}
+          onFieldBlur={handleFieldBlur}
+          autoFocus
+        />
 
-      <Field
-        fieldId="title"
-        label="Title *"
-        value={values.title}
-        onChangeText={(next) => setFieldValue('title', next)}
-        placeholder=""
-        error={errors.title}
-        onFieldFocusTarget={onFieldFocusTarget}
-      />
+        <Field
+          fieldId="album"
+          label="Album *"
+          value={values.album}
+          onChangeText={(next) => setFieldValue('album', next)}
+          placeholder=""
+          error={displayedErrors.album}
+          onFieldFocusTarget={onFieldFocusTarget}
+          onFieldBlur={handleFieldBlur}
+        />
 
-      <Field
-        fieldId="genre"
-        label="Genre *"
-        value={values.genre}
-        onChangeText={(next) => setFieldValue('genre', next)}
-        placeholder=""
-        error={errors.genre}
-        onFieldFocusTarget={onFieldFocusTarget}
-      />
+        <Field
+          fieldId="title"
+          label="Title *"
+          value={values.title}
+          onChangeText={(next) => setFieldValue('title', next)}
+          placeholder=""
+          error={displayedErrors.title}
+          onFieldFocusTarget={onFieldFocusTarget}
+          onFieldBlur={handleFieldBlur}
+        />
+
+        <Field
+          fieldId="genre"
+          label="Genre *"
+          value={values.genre}
+          onChangeText={(next) => setFieldValue('genre', next)}
+          placeholder=""
+          error={displayedErrors.genre}
+          onFieldFocusTarget={onFieldFocusTarget}
+          onFieldBlur={handleFieldBlur}
+        />
+      </ThemedView>
 
       <ThemedView type="backgroundElement" style={styles.musicalEventBlock}>
-        <ThemedText type="smallBold" style={styles.musicalEventTitle}>
-          Musical Event
-        </ThemedText>
-        <View style={styles.timeRow}>
-          <View style={styles.timeColumn}>
-            <Field
-              fieldId="startTime"
-              label="Start Time *"
-              value={values.startTime}
-              onChangeText={(next) => setFieldValue('startTime', normalizeTimeInput(next))}
-              placeholder="hh:mm:ss"
-              error={errors.startTime}
-              keyboardType="numbers-and-punctuation"
-              labelColor="#000000"
-              onFieldFocusTarget={onFieldFocusTarget}
-            />
-          </View>
-          <View style={styles.timeColumn}>
-            <Field
-              fieldId="endTime"
-              label="End Time *"
-              value={values.endTime}
-              onChangeText={(next) => setFieldValue('endTime', normalizeTimeInput(next))}
-              placeholder="hh:mm:ss"
-              error={errors.endTime}
-              keyboardType="numbers-and-punctuation"
-              labelColor="#000000"
-              onFieldFocusTarget={onFieldFocusTarget}
-            />
-          </View>
+        <View style={styles.sectionHeaderBand}>
+          <ThemedText type="smallBold" style={styles.sectionHeaderText}>
+            MUSICAL EVENT
+          </ThemedText>
         </View>
 
         <Field
@@ -192,13 +238,49 @@ export function CaptureForm({ form, onSave, onFieldFocusTarget }: CaptureFormPro
           onChangeText={(next) => setFieldValue('description', next)}
           placeholder="Describe the musical event of interest in natural language, with enough detail to recall your intention..."
           multiline
-          error={errors.description}
+          error={displayedErrors.description}
           labelColor="#000000"
           onFieldFocusTarget={onFieldFocusTarget}
+          onFieldBlur={handleFieldBlur}
         />
+
+        <View style={styles.timeRow}>
+          <View style={styles.timeColumn}>
+            <Field
+              fieldId="startTime"
+              label="Start Time *"
+              value={values.startTime}
+              onChangeText={(next) => setFieldValue('startTime', normalizeTimeInput(next))}
+              placeholder="hh:mm:ss"
+              error={displayedErrors.startTime}
+              keyboardType="numbers-and-punctuation"
+              labelColor="#000000"
+              onFieldFocusTarget={onFieldFocusTarget}
+              onFieldBlur={handleFieldBlur}
+            />
+          </View>
+          <View style={styles.timeColumn}>
+            <Field
+              fieldId="endTime"
+              label="End Time *"
+              value={values.endTime}
+              onChangeText={(next) => setFieldValue('endTime', normalizeTimeInput(next))}
+              placeholder="hh:mm:ss"
+              error={displayedErrors.endTime}
+              keyboardType="numbers-and-punctuation"
+              labelColor="#000000"
+              onFieldFocusTarget={onFieldFocusTarget}
+              onFieldBlur={handleFieldBlur}
+            />
+          </View>
+        </View>
       </ThemedView>
 
-      <Collapsible title="Optional Details">
+      <Collapsible
+        title="OPTIONAL DETAILS"
+        indicator="radio"
+        contentVariant="accent"
+        contentDensity="compact">
         <View style={styles.optionalContent}>
           <Field
             fieldId="trackNumber"
@@ -208,6 +290,8 @@ export function CaptureForm({ form, onSave, onFieldFocusTarget }: CaptureFormPro
             placeholder=""
             keyboardType="number-pad"
             onFieldFocusTarget={onFieldFocusTarget}
+            onFieldBlur={handleFieldBlur}
+            error={displayedErrors.trackNumber}
           />
           <Field
             fieldId="duration"
@@ -215,9 +299,10 @@ export function CaptureForm({ form, onSave, onFieldFocusTarget }: CaptureFormPro
             value={values.duration}
             onChangeText={(next) => setFieldValue('duration', normalizeTimeInput(next))}
             placeholder="mm:ss or hh:mm:ss"
-            error={errors.duration}
+            error={displayedErrors.duration}
             keyboardType="numbers-and-punctuation"
             onFieldFocusTarget={onFieldFocusTarget}
+            onFieldBlur={handleFieldBlur}
           />
           <Field
             fieldId="tempo"
@@ -227,6 +312,8 @@ export function CaptureForm({ form, onSave, onFieldFocusTarget }: CaptureFormPro
             placeholder=""
             keyboardType="number-pad"
             onFieldFocusTarget={onFieldFocusTarget}
+            onFieldBlur={handleFieldBlur}
+            error={displayedErrors.tempo}
           />
           <Field
             fieldId="label"
@@ -235,6 +322,7 @@ export function CaptureForm({ form, onSave, onFieldFocusTarget }: CaptureFormPro
             onChangeText={(next) => setFieldValue('label', next)}
             placeholder=""
             onFieldFocusTarget={onFieldFocusTarget}
+            onFieldBlur={handleFieldBlur}
           />
           <Field
             fieldId="year"
@@ -244,6 +332,8 @@ export function CaptureForm({ form, onSave, onFieldFocusTarget }: CaptureFormPro
             placeholder="Example: 2025"
             keyboardType="number-pad"
             onFieldFocusTarget={onFieldFocusTarget}
+            onFieldBlur={handleFieldBlur}
+            error={displayedErrors.year}
           />
 
           <View style={styles.field}>
@@ -294,6 +384,7 @@ export function CaptureForm({ form, onSave, onFieldFocusTarget }: CaptureFormPro
             onChangeText={(next) => setFieldValue('comments', next)}
             placeholder="Any additional info"
             onFieldFocusTarget={onFieldFocusTarget}
+            onFieldBlur={handleFieldBlur}
           />
         </View>
       </Collapsible>
@@ -316,7 +407,7 @@ export function CaptureForm({ form, onSave, onFieldFocusTarget }: CaptureFormPro
         </Pressable>
 
         <Pressable
-          onPress={reset}
+          onPress={handleResetPress}
           disabled={!canReset}
           style={({ pressed }) => [
             styles.secondaryButton,
@@ -336,7 +427,7 @@ export function CaptureForm({ form, onSave, onFieldFocusTarget }: CaptureFormPro
         </Pressable>
       </View>
 
-      {isSubmitted && Object.keys(errors).length > 0 ? (
+      {isSubmitted && Object.keys(validationErrors).length > 0 ? (
         <View style={styles.feedbackError}>
           <ThemedText type="small" style={styles.errorText}>
             Please fill all required fields before saving.
@@ -367,16 +458,38 @@ const styles = StyleSheet.create({
     minHeight: 56,
     textAlignVertical: 'top',
   },
-  musicalEventBlock: {
+  trackInfoBlock: {
     borderRadius: 14,
-    padding: Spacing.two,
+    overflow: 'hidden',
+    paddingBottom: Spacing.two,
+    paddingHorizontal: Spacing.two,
+    paddingTop: Spacing.two,
     gap: Spacing.two,
     backgroundColor: SECONDARY_ACCENT,
     borderColor: PRIMARY_ACCENT,
-    borderWidth: 2,
+    borderWidth: 1,
   },
-  musicalEventTitle: {
-    color: '#000000',
+  sectionHeaderBand: {
+    backgroundColor: PRIMARY_ACCENT,
+    marginHorizontal: -Spacing.two,
+    marginTop: -Spacing.two,
+    marginBottom: Spacing.one,
+    paddingHorizontal: Spacing.two,
+    paddingVertical: Spacing.one,
+  },
+  sectionHeaderText: {
+    color: '#FFFFFF',
+  },
+  musicalEventBlock: {
+    borderRadius: 14,
+    overflow: 'hidden',
+    paddingBottom: Spacing.two,
+    paddingHorizontal: Spacing.two,
+    paddingTop: Spacing.two,
+    gap: Spacing.two,
+    backgroundColor: SECONDARY_ACCENT,
+    borderColor: PRIMARY_ACCENT,
+    borderWidth: 1,
   },
   timeRow: {
     flexDirection: 'row',

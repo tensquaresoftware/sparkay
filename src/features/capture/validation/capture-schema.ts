@@ -36,22 +36,47 @@ export const INITIAL_CAPTURE_VALUES: CaptureFormValues = {
   comments: '',
 };
 
-const TIMECODE_REGEX = /^(\d{1,2}:)?[0-5]?\d:[0-5]\d$/;
-
-function toSeconds(raw: string) {
-  const parts = raw.split(':').map((part) => Number.parseInt(part, 10));
-  if (parts.some((part) => Number.isNaN(part))) {
+function parseTimeParts(raw: string) {
+  const parts = raw.split(':');
+  if (!(parts.length === 2 || parts.length === 3)) {
     return null;
   }
+  if (parts.some((part) => part.length === 0 || !/^\d+$/.test(part))) {
+    return null;
+  }
+
   if (parts.length === 2) {
-    const [mm, ss] = parts;
-    return mm * 60 + ss;
+    const [mm, ss] = parts.map((part) => Number.parseInt(part, 10));
+    return { hh: 0, mm, ss };
   }
-  if (parts.length === 3) {
-    const [hh, mm, ss] = parts;
-    return hh * 3600 + mm * 60 + ss;
+
+  const [hh, mm, ss] = parts.map((part) => Number.parseInt(part, 10));
+  return { hh, mm, ss };
+}
+
+function validateTimeValue(raw: string) {
+  const parsed = parseTimeParts(raw);
+  if (!parsed) {
+    return 'Use mm:ss or hh:mm:ss.';
   }
-  return null;
+  if (parsed.hh < 0 || parsed.hh > 99) {
+    return 'Hours must be between 00 and 99.';
+  }
+  if (parsed.mm < 0 || parsed.mm > 59) {
+    return 'Minutes must be between 00 and 59.';
+  }
+  if (parsed.ss < 0 || parsed.ss > 59) {
+    return 'Seconds must be between 00 and 59.';
+  }
+  return undefined;
+}
+
+function toSeconds(raw: string) {
+  const parsed = parseTimeParts(raw);
+  if (!parsed) {
+    return null;
+  }
+  return parsed.hh * 3600 + parsed.mm * 60 + parsed.ss;
 }
 
 export function validateCaptureForm(values: CaptureFormValues): CaptureFormErrors {
@@ -75,14 +100,20 @@ export function validateCaptureForm(values: CaptureFormValues): CaptureFormError
 
   if (!values.startTime.trim()) {
     errors.startTime = 'Start time is required.';
-  } else if (!TIMECODE_REGEX.test(values.startTime.trim())) {
-    errors.startTime = 'Expected format: mm:ss or hh:mm:ss';
+  } else {
+    const timeError = validateTimeValue(values.startTime.trim());
+    if (timeError) {
+      errors.startTime = timeError;
+    }
   }
 
   if (!values.endTime.trim()) {
     errors.endTime = 'End time is required.';
-  } else if (!TIMECODE_REGEX.test(values.endTime.trim())) {
-    errors.endTime = 'Expected format: mm:ss or hh:mm:ss';
+  } else {
+    const timeError = validateTimeValue(values.endTime.trim());
+    if (timeError) {
+      errors.endTime = timeError;
+    }
   }
 
   if (!errors.startTime && !errors.endTime) {
@@ -97,8 +128,32 @@ export function validateCaptureForm(values: CaptureFormValues): CaptureFormError
     errors.description = 'Description is required.';
   }
 
-  if (values.duration.trim() && !TIMECODE_REGEX.test(values.duration.trim())) {
-    errors.duration = 'Expected format: mm:ss or hh:mm:ss';
+  if (values.duration.trim()) {
+    const durationError = validateTimeValue(values.duration.trim());
+    if (durationError) {
+      errors.duration = durationError;
+    }
+  }
+
+  if (values.trackNumber.trim()) {
+    const n = Number.parseInt(values.trackNumber, 10);
+    if (!/^\d+$/.test(values.trackNumber) || n < 1 || n > 999) {
+      errors.trackNumber = 'Track Number must be between 1 and 999.';
+    }
+  }
+
+  if (values.tempo.trim()) {
+    const n = Number.parseInt(values.tempo, 10);
+    if (!/^\d+$/.test(values.tempo) || n < 0 || n > 999) {
+      errors.tempo = 'Tempo must be between 0 and 999 BPM.';
+    }
+  }
+
+  if (values.year.trim()) {
+    const n = Number.parseInt(values.year, 10);
+    if (!/^\d{4}$/.test(values.year) || n < 1900 || n > 2100) {
+      errors.year = 'Year must be between 1900 and 2100.';
+    }
   }
 
   return errors;

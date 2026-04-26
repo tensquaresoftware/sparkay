@@ -1,6 +1,6 @@
 import { SymbolView } from 'expo-symbols';
 import { PropsWithChildren, useState } from 'react';
-import { Pressable, StyleSheet } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
 
 import { ThemedText } from '@/components/themed-text';
@@ -8,7 +8,20 @@ import { ThemedView } from '@/components/themed-view';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
-export function Collapsible({ children, title }: PropsWithChildren & { title: string }) {
+type CollapsibleProps = PropsWithChildren & {
+  title: string;
+  indicator?: 'chevron' | 'radio';
+  contentVariant?: 'default' | 'accent';
+  contentDensity?: 'normal' | 'compact';
+};
+
+export function Collapsible({
+  children,
+  title,
+  indicator = 'chevron',
+  contentVariant = 'default',
+  contentDensity = 'normal',
+}: CollapsibleProps) {
   const [isOpen, setIsOpen] = useState(false);
   const theme = useTheme();
 
@@ -17,21 +30,33 @@ export function Collapsible({ children, title }: PropsWithChildren & { title: st
       <Pressable
         style={({ pressed }) => [styles.heading, pressed && styles.pressedHeading]}
         onPress={() => setIsOpen((value) => !value)}>
-        <ThemedView type="backgroundElement" style={styles.button}>
-          <SymbolView
-            name={{ ios: 'chevron.right', android: 'chevron_right', web: 'chevron_right' }}
-            size={14}
-            weight="bold"
-            tintColor={theme.text}
-            style={{ transform: [{ rotate: isOpen ? '-90deg' : '90deg' }] }}
-          />
-        </ThemedView>
+        {indicator === 'radio' ? (
+          <View style={[styles.radioOuter, { borderColor: '#FF6600' }]}>
+            {isOpen ? <View style={styles.radioInner} /> : null}
+          </View>
+        ) : (
+          <ThemedView type="backgroundElement" style={styles.button}>
+            <SymbolView
+              name={{ ios: 'chevron.right', android: 'chevron_right', web: 'chevron_right' }}
+              size={14}
+              weight="bold"
+              tintColor={theme.text}
+              style={{ transform: [{ rotate: isOpen ? '-90deg' : '90deg' }] }}
+            />
+          </ThemedView>
+        )}
 
         <ThemedText type="small">{title}</ThemedText>
       </Pressable>
       {isOpen && (
         <Animated.View entering={FadeIn.duration(200)}>
-          <ThemedView type="backgroundElement" style={styles.content}>
+          <ThemedView
+            type="backgroundElement"
+            style={[
+              styles.content,
+              contentVariant === 'accent' ? styles.contentAccent : null,
+              contentDensity === 'compact' ? styles.contentCompact : null,
+            ]}>
             {children}
           </ThemedView>
         </Animated.View>
@@ -56,10 +81,33 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
+  radioOuter: {
+    width: 18,
+    height: 18,
+    borderRadius: 9,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  radioInner: {
+    width: 10,
+    height: 10,
+    borderRadius: 5,
+    backgroundColor: '#FF6600',
+  },
   content: {
     marginTop: Spacing.three,
     borderRadius: Spacing.three,
     marginLeft: Spacing.four,
     padding: Spacing.four,
+  },
+  contentAccent: {
+    backgroundColor: '#FFE8D6',
+    borderColor: '#FF6600',
+    borderWidth: 1,
+  },
+  contentCompact: {
+    padding: Spacing.two,
+    marginLeft: Spacing.two,
   },
 });

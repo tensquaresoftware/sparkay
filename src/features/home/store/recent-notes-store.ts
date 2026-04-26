@@ -1,18 +1,47 @@
-import { useSyncExternalStore } from 'react';
+import { useEffect, useSyncExternalStore } from 'react';
+
+import { insertNote, listNotes } from '@/data/db/notes-db';
 
 export type RecentNote = {
   id: string;
   title: string;
+  noteTitle: string;
   context: string;
+  artist: string;
+  album: string;
+  genre: string;
+  description: string;
+  startTime: string;
+  endTime: string;
   createdAt: number;
+};
+
+export type NewCaptureNoteInput = {
+  artist: string;
+  album: string;
+  title: string;
+  genre: string;
+  startTime: string;
+  endTime: string;
+  description: string;
+  trackNumber: string;
+  duration: string;
+  tempo: string;
+  label: string;
+  year: string;
+  isCompilation: boolean;
+  isMix: boolean;
+  comments: string;
 };
 
 type RecentNotesState = {
   notes: RecentNote[];
+  hydrated: boolean;
 };
 
-let state: RecentNotesState = { notes: [] };
+let state: RecentNotesState = { notes: [], hydrated: false };
 const listeners = new Set<() => void>();
+let hydrationPromise: Promise<void> | null = null;
 
 function emit() {
   listeners.forEach((listener) => listener());
@@ -27,16 +56,83 @@ function getSnapshot() {
   return state;
 }
 
-export function addRecentNote(note: Omit<RecentNote, 'id' | 'createdAt'>) {
-  const next: RecentNote = {
-    ...note,
-    id: `${Date.now()}-${Math.random().toString(16).slice(2)}`,
-    createdAt: Date.now(),
-  };
-  state = { notes: [next, ...state.notes].slice(0, 8) };
+export function addRecentNote(note: NewCaptureNoteInput) {
+  return insertNote({
+    artist: note.artist,
+    album: note.album,
+    title: note.title,
+    genre: note.genre,
+    startTime: note.startTime,
+    endTime: note.endTime,
+    description: note.description,
+    trackNumber: note.trackNumber,
+    duration: note.duration,
+    tempo: note.tempo,
+    label: note.label,
+    year: note.year,
+    isCompilation: note.isCompilation,
+    isMix: note.isMix,
+    comments: note.comments,
+  }).then(() => refreshRecentNotes());
+}
+
+function mapToRecentNotes(
+  notes: Awaited<ReturnType<typeof listNotes>>
+): RecentNote[] {
+  return notes.map((note) => ({
+    id: note.id,
+    title: `${note.artist} - ${note.title}`,
+    noteTitle: note.title,
+    context: `${note.album} | ${note.genre} | ${note.startTime}-${note.endTime}`,
+    artist: note.artist,
+    album: note.album,
+    genre: note.genre,
+    description: note.description,
+    startTime: note.startTime,
+    endTime: note.endTime,
+    createdAt: note.createdAt,
+  }));
+}
+
+export async function refreshRecentNotes() {
+  const notes = await listNotes(30);
+  state = { notes: mapToRecentNotes(notes), hydrated: true };
   emit();
 }
 
+export async function hydrateRecentNotes() {
+  if (state.hydrated) {
+    return;
+  }
+  if (!hydrationPromise) {
+    hydrationPromise = refreshRecentNotes().finally(() => {
+      hydrationPromise = null;
+    });
+  }
+  await hydrationPromise;
+}
+
+export function useRecentNotesHydrated() {
+  const snapshot = useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
+
+  useEffect(() => {
+    void hydrateRecentNotes();
+  }, []);
+
+  return snapshot;
+}
+
 export function useRecentNotes() {
-  return useSyncExternalStore(subscribe, getSnapshot, getSnapshot).notes;
+  const snapshot = useRecentNotesHydrated();
+  return snapshot.notes;
+}
+
+export function useRecentNotesStatus() {
+  const snapshot = useRecentNotesHydrated();
+  return { hydrated: snapshot.hydrated };
+}
+
+export function clearInMemoryRecentNotes() {
+  state = { notes: [], hydrated: false };
+  emit();
 }

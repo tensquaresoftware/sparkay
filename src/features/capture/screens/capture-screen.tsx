@@ -35,15 +35,28 @@ export function CaptureScreen() {
     ]);
   });
 
-  function handleSave() {
+  async function handleSave() {
     const isValid = form.submit();
     if (!isValid) {
       return;
     }
 
-    addRecentNote({
-      title: `${form.values.artist} - ${form.values.title}`,
-      context: `${form.values.album} | ${form.values.genre} | ${form.values.startTime}-${form.values.endTime}`,
+    await addRecentNote({
+      artist: form.values.artist,
+      album: form.values.album,
+      title: form.values.title,
+      genre: form.values.genre,
+      startTime: form.values.startTime,
+      endTime: form.values.endTime,
+      description: form.values.description,
+      trackNumber: form.values.trackNumber,
+      duration: form.values.duration,
+      tempo: form.values.tempo,
+      label: form.values.label,
+      year: form.values.year,
+      isCompilation: form.values.isCompilation,
+      isMix: form.values.isMix,
+      comments: form.values.comments,
     });
 
     form.reset();
@@ -121,7 +134,7 @@ const styles = StyleSheet.create({
   headerTitle: {
     color: '#FFFFFF',
     textAlign: 'center',
-    fontSize: 16,
+    fontSize: 18,
     letterSpacing: 1.2,
     textTransform: 'uppercase',
     fontWeight: 700,
@@ -133,7 +146,7 @@ const styles = StyleSheet.create({
     gap: Spacing.three,
     alignSelf: 'center',
     paddingHorizontal: Spacing.three,
-    marginTop: Spacing.one + 5,
+    marginTop: Spacing.three,
   },
   successBanner: {
     borderRadius: 12,
