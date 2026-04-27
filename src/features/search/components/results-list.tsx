@@ -47,28 +47,39 @@ export function ResultsList({ notes, variant }: ResultsListProps) {
             },
           ]}>
           <View style={[styles.artistBand, { backgroundColor: primaryAccent }]}>
-            <ThemedText type="small" style={[styles.artistLine, { color: artistTextColor }]}>
-              Artist: {note.artist}
-            </ThemedText>
+            <View style={styles.infoRowBand}>
+              <ThemedText type="small" style={[styles.labelCell, { color: artistTextColor }]}>
+                Artist:
+              </ThemedText>
+              <ThemedText type="small" style={[styles.valueCell, styles.artistLine, { color: artistTextColor }]}>
+                {note.artist}
+              </ThemedText>
+            </View>
           </View>
-          <ThemedText type="small" style={[styles.albumLine, { color: labelTextColor }]}>
-            Album:{' '}
-            <ThemedText type="small" style={[styles.valueStrong, { color: valueTextColor }]}>
+          <View style={styles.infoRow}>
+            <ThemedText type="small" style={[styles.labelCell, { color: labelTextColor }]}>
+              Album:
+            </ThemedText>
+            <ThemedText type="small" style={[styles.valueCell, styles.valueStrong, { color: valueTextColor }]}>
               {note.album}
             </ThemedText>
-          </ThemedText>
-          <ThemedText type="small" style={[styles.titleLine, { color: labelTextColor }]}>
-            Title:{' '}
-            <ThemedText type="small" style={[styles.valueStrong, { color: valueTextColor }]}>
+          </View>
+          <View style={styles.infoRow}>
+            <ThemedText type="small" style={[styles.labelCell, { color: labelTextColor }]}>
+              Title:
+            </ThemedText>
+            <ThemedText type="small" style={[styles.valueCell, styles.valueStrong, { color: valueTextColor }]}>
               {note.noteTitle}
             </ThemedText>
-          </ThemedText>
-          <ThemedText type="small" style={[styles.bodyLine, { color: labelTextColor }]}>
-            Genre:{' '}
-            <ThemedText type="small" style={[styles.valueStrong, { color: valueTextColor }]}>
+          </View>
+          <View style={styles.infoRow}>
+            <ThemedText type="small" style={[styles.labelCell, { color: labelTextColor }]}>
+              Genre:
+            </ThemedText>
+            <ThemedText type="small" style={[styles.valueCell, styles.valueStrong, { color: valueTextColor }]}>
               {note.genre}
             </ThemedText>
-          </ThemedText>
+          </View>
           <ThemedText type="small" themeColor="textSecondary" style={styles.createdAt}>
             Note created on {formatCreatedAt(note.createdAt)}
           </ThemedText>
@@ -101,6 +112,23 @@ const styles = StyleSheet.create({
     paddingVertical: Spacing.one,
     marginBottom: Spacing.one,
   },
+  infoRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    paddingHorizontal: Spacing.two,
+    gap: Spacing.one,
+  },
+  infoRowBand: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: Spacing.one,
+  },
+  labelCell: {
+    width: 50,
+  },
+  valueCell: {
+    flex: 1,
+  },
   createdAt: {
     fontStyle: 'italic',
     marginTop: 2,
@@ -108,15 +136,6 @@ const styles = StyleSheet.create({
   },
   artistLine: {
     fontWeight: 700,
-  },
-  albumLine: {
-    paddingHorizontal: Spacing.two,
-  },
-  titleLine: {
-    paddingHorizontal: Spacing.two,
-  },
-  bodyLine: {
-    paddingHorizontal: Spacing.two,
   },
   valueStrong: {
     fontWeight: 700,
