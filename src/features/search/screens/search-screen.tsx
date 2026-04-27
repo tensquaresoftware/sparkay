@@ -20,10 +20,10 @@ export function SearchScreen() {
     <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollContent}>
       <ThemedView style={styles.container}>
         <View style={[styles.headerBar, { paddingTop: insets.top + Spacing.half }]}>
-          <ThemedText style={styles.headerTitle}>Search</ThemedText>
+          <ThemedText style={styles.headerTitle}>Search for Notes</ThemedText>
         </View>
         <View style={styles.content}>
-          <ThemedText type="smallBold">Search Query</ThemedText>
+          <ThemedText type="smallBold">Find Inspiration</ThemedText>
           <TextInput
             value={query}
             onChangeText={setQuery}

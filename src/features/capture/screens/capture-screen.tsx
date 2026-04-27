@@ -88,7 +88,7 @@ export function CaptureScreen() {
         keyboardShouldPersistTaps="handled">
         <ThemedView style={styles.container}>
           <View style={[styles.headerBar, { paddingTop: insets.top + Spacing.half }]}>
-            <ThemedText style={styles.headerTitle}>Capture Note</ThemedText>
+            <ThemedText style={styles.headerTitle}>Capture New Note</ThemedText>
           </View>
           <View style={styles.content}>
             {showSavedBanner ? (

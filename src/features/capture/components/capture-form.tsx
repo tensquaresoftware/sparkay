@@ -39,6 +39,7 @@ function Field({
   autoFocus?: boolean;
 }) {
   const theme = useTheme();
+  const fieldBorderColor = theme.background === '#ffffff' ? '#B8BDC6' : theme.backgroundSelected;
   const [isFocused, setIsFocused] = useState(false);
 
   return (
@@ -69,7 +70,7 @@ function Field({
           multiline && styles.inputMultiline,
           {
             color: theme.text,
-            borderColor: error ? '#C83434' : theme.backgroundSelected,
+            borderColor: error ? '#C83434' : fieldBorderColor,
             backgroundColor: theme.background,
           },
         ]}
@@ -126,6 +127,7 @@ function normalizeTimeInput(raw: string) {
 
 export function CaptureForm({ form, onSave, onFieldFocusTarget }: CaptureFormProps) {
   const theme = useTheme();
+  const fieldBorderColor = theme.background === '#ffffff' ? '#B8BDC6' : theme.backgroundSelected;
   const {
     values,
     isSubmitted,
@@ -185,6 +187,7 @@ export function CaptureForm({ form, onSave, onFieldFocusTarget }: CaptureFormPro
           onChangeText={(next) => setFieldValue('artist', next)}
           placeholder=""
           error={displayedErrors.artist}
+          labelColor="#000000"
           onFieldFocusTarget={onFieldFocusTarget}
           onFieldBlur={handleFieldBlur}
           autoFocus
@@ -197,6 +200,7 @@ export function CaptureForm({ form, onSave, onFieldFocusTarget }: CaptureFormPro
           onChangeText={(next) => setFieldValue('album', next)}
           placeholder=""
           error={displayedErrors.album}
+          labelColor="#000000"
           onFieldFocusTarget={onFieldFocusTarget}
           onFieldBlur={handleFieldBlur}
         />
@@ -208,6 +212,7 @@ export function CaptureForm({ form, onSave, onFieldFocusTarget }: CaptureFormPro
           onChangeText={(next) => setFieldValue('title', next)}
           placeholder=""
           error={displayedErrors.title}
+          labelColor="#000000"
           onFieldFocusTarget={onFieldFocusTarget}
           onFieldBlur={handleFieldBlur}
         />
@@ -219,6 +224,7 @@ export function CaptureForm({ form, onSave, onFieldFocusTarget }: CaptureFormPro
           onChangeText={(next) => setFieldValue('genre', next)}
           placeholder=""
           error={displayedErrors.genre}
+          labelColor="#000000"
           onFieldFocusTarget={onFieldFocusTarget}
           onFieldBlur={handleFieldBlur}
         />
@@ -289,6 +295,7 @@ export function CaptureForm({ form, onSave, onFieldFocusTarget }: CaptureFormPro
             onChangeText={(next) => setFieldValue('trackNumber', next)}
             placeholder=""
             keyboardType="number-pad"
+            labelColor="#000000"
             onFieldFocusTarget={onFieldFocusTarget}
             onFieldBlur={handleFieldBlur}
             error={displayedErrors.trackNumber}
@@ -301,6 +308,7 @@ export function CaptureForm({ form, onSave, onFieldFocusTarget }: CaptureFormPro
             placeholder="mm:ss or hh:mm:ss"
             error={displayedErrors.duration}
             keyboardType="numbers-and-punctuation"
+            labelColor="#000000"
             onFieldFocusTarget={onFieldFocusTarget}
             onFieldBlur={handleFieldBlur}
           />
@@ -311,6 +319,7 @@ export function CaptureForm({ form, onSave, onFieldFocusTarget }: CaptureFormPro
             onChangeText={(next) => setFieldValue('tempo', next)}
             placeholder=""
             keyboardType="number-pad"
+            labelColor="#000000"
             onFieldFocusTarget={onFieldFocusTarget}
             onFieldBlur={handleFieldBlur}
             error={displayedErrors.tempo}
@@ -321,6 +330,7 @@ export function CaptureForm({ form, onSave, onFieldFocusTarget }: CaptureFormPro
             value={values.label}
             onChangeText={(next) => setFieldValue('label', next)}
             placeholder=""
+            labelColor="#000000"
             onFieldFocusTarget={onFieldFocusTarget}
             onFieldBlur={handleFieldBlur}
           />
@@ -331,48 +341,55 @@ export function CaptureForm({ form, onSave, onFieldFocusTarget }: CaptureFormPro
             onChangeText={(next) => setFieldValue('year', next)}
             placeholder="Example: 2025"
             keyboardType="number-pad"
+            labelColor="#000000"
             onFieldFocusTarget={onFieldFocusTarget}
             onFieldBlur={handleFieldBlur}
             error={displayedErrors.year}
           />
 
           <View style={styles.field}>
-            <ThemedText type="smallBold">Grouping</ThemedText>
+            <ThemedText type="smallBold" style={styles.darkLabel}>
+              Grouping
+            </ThemedText>
             <View style={styles.checkboxRow}>
               <Pressable
                 onPress={() => setFieldValue('isCompilation', !values.isCompilation)}
                 style={({ pressed }) => [
                   styles.checkboxItem,
-                  { borderColor: theme.backgroundSelected, opacity: pressed ? 0.75 : 1 },
+                  { borderColor: fieldBorderColor, opacity: pressed ? 0.75 : 1 },
                 ]}>
                 <View
                   style={[
                     styles.checkboxBox,
                     {
-                      borderColor: theme.backgroundSelected,
+                      borderColor: fieldBorderColor,
                       backgroundColor: values.isCompilation ? theme.text : theme.background,
                     },
                   ]}
                 />
-                <ThemedText type="small">Compilation</ThemedText>
+                <ThemedText type="small" style={styles.darkLabel}>
+                  Compilation
+                </ThemedText>
               </Pressable>
 
               <Pressable
                 onPress={() => setFieldValue('isMix', !values.isMix)}
                 style={({ pressed }) => [
                   styles.checkboxItem,
-                  { borderColor: theme.backgroundSelected, opacity: pressed ? 0.75 : 1 },
+                  { borderColor: fieldBorderColor, opacity: pressed ? 0.75 : 1 },
                 ]}>
                 <View
                   style={[
                     styles.checkboxBox,
                     {
-                      borderColor: theme.backgroundSelected,
+                      borderColor: fieldBorderColor,
                       backgroundColor: values.isMix ? theme.text : theme.background,
                     },
                   ]}
                 />
-                <ThemedText type="small">Mix</ThemedText>
+                <ThemedText type="small" style={styles.darkLabel}>
+                  Mix
+                </ThemedText>
               </Pressable>
             </View>
           </View>
@@ -383,6 +400,7 @@ export function CaptureForm({ form, onSave, onFieldFocusTarget }: CaptureFormPro
             value={values.comments}
             onChangeText={(next) => setFieldValue('comments', next)}
             placeholder="Any additional info"
+            labelColor="#000000"
             onFieldFocusTarget={onFieldFocusTarget}
             onFieldBlur={handleFieldBlur}
           />
@@ -554,5 +572,8 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     paddingHorizontal: Spacing.two,
     paddingVertical: Spacing.one,
+  },
+  darkLabel: {
+    color: '#000000',
   },
 });

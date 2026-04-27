@@ -7,9 +7,9 @@ import { Spacing } from '@/constants/theme';
 export function SearchHelpCard() {
   return (
     <ThemedView type="backgroundElement" style={styles.card}>
-      <ThemedText type="smallBold">Search Operators</ThemedText>
+      <ThemedText type="smallBold">Search Tips</ThemedText>
       <View style={styles.list}>
-        <ThemedText type="small">• Plain words for flexible search</ThemedText>
+        <ThemedText type="small">• Use plain words for flexible search</ThemedText>
         <ThemedText type="small">• `+word` means required word</ThemedText>
         <ThemedText type="small">• `-word` means excluded word</ThemedText>
       </View>

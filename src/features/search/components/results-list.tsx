@@ -4,6 +4,7 @@ import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Spacing } from '@/constants/theme';
 import type { RecentNote } from '@/features/home/store/recent-notes-store';
+import { useColorScheme } from '@/hooks/use-color-scheme';
 
 type ResultsListProps = {
   notes: RecentNote[];
@@ -11,9 +12,15 @@ type ResultsListProps = {
 };
 
 export function ResultsList({ notes, variant }: ResultsListProps) {
+  const colorScheme = useColorScheme();
+  const isDark = colorScheme === 'dark';
   const isMatching = variant === 'matching';
-  const primaryAccent = isMatching ? '#FF6600' : '#000000';
-  const secondaryAccent = isMatching ? '#FFE8D6' : '#F0F0F3';
+  const primaryAccent = isMatching ? '#FF6600' : isDark ? '#F2F3F5' : '#000000';
+  const secondaryAccent = isMatching ? '#FFE8D6' : isDark ? '#2B2D31' : '#F0F0F3';
+  const pressedBackground = isMatching ? '#FFD8B8' : isDark ? '#3A3D43' : '#E0E1E6';
+  const labelTextColor = isMatching ? '#000000' : isDark ? '#F2F3F5' : '#000000';
+  const valueTextColor = isMatching ? '#000000' : isDark ? '#FFFFFF' : '#000000';
+  const artistTextColor = isMatching ? '#FFFFFF' : isDark ? '#000000' : '#FFFFFF';
 
   if (notes.length === 0) {
     return (
@@ -35,23 +42,32 @@ export function ResultsList({ notes, variant }: ResultsListProps) {
           style={({ pressed }) => [
             styles.item,
             {
-              backgroundColor: pressed ? '#FFD8B8' : secondaryAccent,
+              backgroundColor: pressed ? pressedBackground : secondaryAccent,
               borderColor: primaryAccent,
             },
           ]}>
           <View style={[styles.artistBand, { backgroundColor: primaryAccent }]}>
-            <ThemedText type="small" style={styles.artistLine}>
+            <ThemedText type="small" style={[styles.artistLine, { color: artistTextColor }]}>
               Artist: {note.artist}
             </ThemedText>
           </View>
-          <ThemedText type="small" style={styles.albumLine}>
-            Album: <ThemedText type="small" style={styles.valueStrong}>{note.album}</ThemedText>
+          <ThemedText type="small" style={[styles.albumLine, { color: labelTextColor }]}>
+            Album:{' '}
+            <ThemedText type="small" style={[styles.valueStrong, { color: valueTextColor }]}>
+              {note.album}
+            </ThemedText>
           </ThemedText>
-          <ThemedText type="small" style={styles.titleLine}>
-            Title: <ThemedText type="small" style={styles.valueStrong}>{note.noteTitle}</ThemedText>
+          <ThemedText type="small" style={[styles.titleLine, { color: labelTextColor }]}>
+            Title:{' '}
+            <ThemedText type="small" style={[styles.valueStrong, { color: valueTextColor }]}>
+              {note.noteTitle}
+            </ThemedText>
           </ThemedText>
-          <ThemedText type="small" style={styles.bodyLine}>
-            Genre: <ThemedText type="small" style={styles.valueStrong}>{note.genre}</ThemedText>
+          <ThemedText type="small" style={[styles.bodyLine, { color: labelTextColor }]}>
+            Genre:{' '}
+            <ThemedText type="small" style={[styles.valueStrong, { color: valueTextColor }]}>
+              {note.genre}
+            </ThemedText>
           </ThemedText>
           <ThemedText type="small" themeColor="textSecondary" style={styles.createdAt}>
             Note created on {formatCreatedAt(note.createdAt)}
@@ -92,14 +108,11 @@ const styles = StyleSheet.create({
   },
   artistLine: {
     fontWeight: 700,
-    color: '#FFFFFF',
   },
   albumLine: {
-    color: '#000000',
     paddingHorizontal: Spacing.two,
   },
   titleLine: {
-    color: '#000000',
     paddingHorizontal: Spacing.two,
   },
   bodyLine: {
