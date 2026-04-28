@@ -33,7 +33,7 @@ export default function AppTabs() {
             <TabButton>Search</TabButton>
           </TabTrigger>
           <TabTrigger name={APP_ROUTES.tools} href={`/${APP_ROUTES.tools}`} asChild>
-            <TabButton>Tools</TabButton>
+            <TabButton>System</TabButton>
           </TabTrigger>
         </CustomTabList>
       </TabList>

@@ -54,7 +54,20 @@ function Field({
       return [];
     }
     return suggestions
-      .filter((candidate) => normalizeForAutocomplete(candidate).includes(normalizedValue))
+      .filter((candidate) => normalizeForAutocomplete(candidate).startsWith(normalizedValue))
+      .sort((a, b) => {
+        const an = normalizeForAutocomplete(a);
+        const bn = normalizeForAutocomplete(b);
+        const aExact = an === normalizedValue ? 1 : 0;
+        const bExact = bn === normalizedValue ? 1 : 0;
+        if (aExact !== bExact) {
+          return bExact - aExact;
+        }
+        if (a.length !== b.length) {
+          return a.length - b.length;
+        }
+        return a.localeCompare(b);
+      })
       .slice(0, 6);
   }, [isFocused, multiline, normalizedValue, suggestions]);
 
@@ -511,7 +524,9 @@ export function CaptureForm({ form, onSave, onFieldFocusTarget }: CaptureFormPro
               opacity: !canReset ? 0.55 : 1,
             },
           ]}>
-          <ThemedText type="default" style={{ color: !canReset ? disabledText : UIColors.neutral.white }}>
+          <ThemedText
+            type="default"
+            style={[styles.primaryButtonText, { color: !canReset ? disabledText : UIColors.neutral.white }]}>
             Reset
           </ThemedText>
         </Pressable>

@@ -48,7 +48,7 @@ export function Collapsible({
           </ThemedView>
         )}
 
-        <ThemedText type="small">{title}</ThemedText>
+        <ThemedText type="smallBold">{title}</ThemedText>
       </Pressable>
       {isOpen && (
         <Animated.View entering={FadeIn.duration(200)}>

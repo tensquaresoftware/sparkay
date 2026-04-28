@@ -3,6 +3,7 @@ import * as FileSystem from 'expo-file-system/legacy';
 import * as Sharing from 'expo-sharing';
 import { useCallback, useState } from 'react';
 import { useFocusEffect } from '@react-navigation/native';
+import { useRouter } from 'expo-router';
 import { Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -47,6 +48,7 @@ type CsvPreflightResult =
   | { ok: false; errors: string[] };
 
 export function ToolsScreen() {
+  const router = useRouter();
   const insets = useSafeAreaInsets();
   const theme = useTheme();
   const [isImporting, setIsImporting] = useState(false);
@@ -234,7 +236,7 @@ export function ToolsScreen() {
       contentContainerStyle={styles.scrollContent}
       stickyHeaderIndices={[0]}>
       <View style={[styles.headerBar, { paddingTop: insets.top + Spacing.half }]}>
-        <ThemedText style={styles.headerTitle}>Tools</ThemedText>
+        <ThemedText style={styles.headerTitle}>System</ThemedText>
       </View>
       <ThemedView style={styles.container}>
 
@@ -242,9 +244,37 @@ export function ToolsScreen() {
           <ThemedView
             type="backgroundElement"
             style={[styles.sectionCard, { borderColor: neutralCardBorderColor }]}>
+            <ThemedText type="smallBold">SETTINGS</ThemedText>
+            <ThemedText type="small" themeColor="textSecondary">
+              Configure app behavior and preferences.
+            </ThemedText>
+            <Pressable
+              onPress={() => router.push('/settings')}
+              style={({ pressed }) => [
+                styles.secondaryAction,
+                {
+                  backgroundColor:
+                    theme.background === Colors.dark.background
+                      ? pressed
+                        ? '#23262A'
+                        : theme.backgroundSelected
+                      : pressed
+                        ? UIColors.button.darkPressed
+                        : UIColors.button.dark,
+                },
+              ]}>
+              <ThemedText style={styles.secondaryActionText} numberOfLines={1}>
+                Open Settings
+              </ThemedText>
+            </Pressable>
+          </ThemedView>
+
+          <ThemedView
+            type="backgroundElement"
+            style={[styles.sectionCard, { borderColor: neutralCardBorderColor }]}>
             <ThemedText type="smallBold">DATABASE</ThemedText>
             <ThemedText type="small" themeColor="textSecondary">
-              Import, clean, and maintain your local note database.
+              Import, export, clean and maintain your local note database.
             </ThemedText>
 
             <View style={styles.primaryActionsRow}>
