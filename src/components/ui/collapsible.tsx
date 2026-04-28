@@ -5,7 +5,7 @@ import Animated, { FadeIn } from 'react-native-reanimated';
 
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
-import { Spacing } from '@/constants/theme';
+import { Colors, Spacing, UIColors } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
 type CollapsibleProps = PropsWithChildren & {
@@ -24,6 +24,8 @@ export function Collapsible({
 }: CollapsibleProps) {
   const [isOpen, setIsOpen] = useState(false);
   const theme = useTheme();
+  const accentBackground =
+    theme.background === Colors.dark.background ? UIColors.brand.secondaryDark : UIColors.brand.secondary;
 
   return (
     <ThemedView>
@@ -31,7 +33,7 @@ export function Collapsible({
         style={({ pressed }) => [styles.heading, pressed && styles.pressedHeading]}
         onPress={() => setIsOpen((value) => !value)}>
         {indicator === 'radio' ? (
-          <View style={[styles.radioOuter, { borderColor: '#FF6600' }]}>
+          <View style={[styles.radioOuter, { borderColor: UIColors.brand.primary }]}>
             {isOpen ? <View style={styles.radioInner} /> : null}
           </View>
         ) : (
@@ -54,7 +56,7 @@ export function Collapsible({
             type="backgroundElement"
             style={[
               styles.content,
-              contentVariant === 'accent' ? styles.contentAccent : null,
+              contentVariant === 'accent' ? [styles.contentAccent, { backgroundColor: accentBackground }] : null,
               contentDensity === 'compact' ? styles.contentCompact : null,
             ]}>
             {children}
@@ -93,7 +95,7 @@ const styles = StyleSheet.create({
     width: 10,
     height: 10,
     borderRadius: 5,
-    backgroundColor: '#FF6600',
+    backgroundColor: UIColors.brand.primary,
   },
   content: {
     marginTop: Spacing.three,
@@ -102,8 +104,8 @@ const styles = StyleSheet.create({
     padding: Spacing.four,
   },
   contentAccent: {
-    backgroundColor: '#FFE8D6',
-    borderColor: '#FF6600',
+    backgroundColor: UIColors.brand.secondary,
+    borderColor: UIColors.brand.primary,
     borderWidth: 1,
   },
   contentCompact: {

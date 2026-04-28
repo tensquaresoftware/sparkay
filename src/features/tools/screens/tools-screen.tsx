@@ -1,0 +1,673 @@
+import * as DocumentPicker from 'expo-document-picker';
+import * as FileSystem from 'expo-file-system/legacy';
+import * as Sharing from 'expo-sharing';
+import { useCallback, useState } from 'react';
+import { useFocusEffect } from '@react-navigation/native';
+import { Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { ThemedText } from '@/components/themed-text';
+import { ThemedView } from '@/components/themed-view';
+import { Colors, UIColors, Spacing } from '@/constants/theme';
+import {
+  clearAllNotes,
+  getNotesDatabaseStats,
+  importNotesStrictFromRows,
+  listAllNotes,
+  resetNotesDatabase,
+  type NotesDatabaseStats,
+} from '@/data/db/notes-db';
+import { refreshRecentNotes } from '@/features/home/store/recent-notes-store';
+import { buildNotesCsv } from '@/features/tools/services/csv-export';
+import {
+  buildNoteDuplicateKey,
+  type CsvImportValidationResult,
+  validateCsvForStrictImport,
+} from '@/features/tools/services/csv-import';
+import { useTheme } from '@/hooks/use-theme';
+
+type ImportStatus =
+  | { type: 'idle' }
+  | { type: 'success'; message: string }
+  | { type: 'error'; message: string; details: string[] };
+
+type ExportReport = {
+  fileName: string;
+  exportedAt: number;
+  rows: number;
+};
+
+type StatsReport = {
+  fetchedAt: number;
+  stats: NotesDatabaseStats;
+};
+
+type CsvPreflightResult =
+  | { ok: true; validation: Extract<CsvImportValidationResult, { ok: true }> }
+  | { ok: false; errors: string[] };
+
+export function ToolsScreen() {
+  const insets = useSafeAreaInsets();
+  const theme = useTheme();
+  const [isImporting, setIsImporting] = useState(false);
+  const [isExporting, setIsExporting] = useState(false);
+  const [isResettingDatabase, setIsResettingDatabase] = useState(false);
+  const [status, setStatus] = useState<ImportStatus>({ type: 'idle' });
+  const [exportReport, setExportReport] = useState<ExportReport | null>(null);
+  const [statsReport, setStatsReport] = useState<StatsReport | null>(null);
+  const neutralCardBorderColor =
+    theme.background === Colors.dark.background ? '#5B616B' : UIColors.input.borderLight;
+
+  const loadDatabaseStats = useCallback(async () => {
+    const stats = await getNotesDatabaseStats();
+    setStatsReport({ fetchedAt: Date.now(), stats });
+  }, []);
+
+  useFocusEffect(
+    useCallback(() => {
+      void loadDatabaseStats();
+    }, [loadDatabaseStats])
+  );
+
+  async function handleImportCsv() {
+    setIsImporting(true);
+    setStatus({ type: 'idle' });
+    setExportReport(null);
+
+    try {
+      const raw = await pickCsvFileContent();
+      if (!raw) {
+        setStatus({ type: 'idle' });
+        return;
+      }
+
+      const preflight = await runCsvPreflight(raw);
+      if (!preflight.ok) {
+        setStatus({
+          type: 'error',
+          message: 'Import canceled. CSV validation failed. No data was written.',
+          details: preflight.errors,
+        });
+        return;
+      }
+
+      await importNotesStrictFromRows(preflight.validation.notes);
+      await refreshRecentNotes();
+      await loadDatabaseStats();
+      setStatus({
+        type: 'success',
+        message: `Import completed: ${preflight.validation.totalRows} notes inserted.`,
+      });
+    } catch (error) {
+      setStatus({
+        type: 'error',
+        message: 'Import failed because of an unexpected error.',
+        details: [error instanceof Error ? error.message : String(error)],
+      });
+    } finally {
+      setIsImporting(false);
+    }
+  }
+
+  async function handleExportCsv() {
+    setIsExporting(true);
+    setStatus({ type: 'idle' });
+    setExportReport(null);
+
+    try {
+      const notes = await listAllNotes();
+      if (notes.length === 0) {
+        setStatus({
+          type: 'error',
+          message: 'Export canceled. No notes found in the database.',
+          details: ['Add at least one note before exporting CSV.'],
+        });
+        return;
+      }
+
+      const csvContent = buildNotesCsv(notes);
+      const fileName = `sparkae-notes-export-${Date.now()}.csv`;
+      const targetUri = `${FileSystem.cacheDirectory}${fileName}`;
+      await FileSystem.writeAsStringAsync(targetUri, csvContent, {
+        encoding: FileSystem.EncodingType.UTF8,
+      });
+
+      if (await Sharing.isAvailableAsync()) {
+        await Sharing.shareAsync(targetUri, {
+          mimeType: 'text/csv',
+          dialogTitle: 'Export Notes CSV',
+          UTI: 'public.comma-separated-values-text',
+        });
+      }
+
+      setStatus({
+        type: 'success',
+        message: `Export completed: ${notes.length} notes written to CSV.`,
+      });
+      setExportReport({
+        fileName,
+        exportedAt: Date.now(),
+        rows: notes.length,
+      });
+    } catch (error) {
+      setStatus({
+        type: 'error',
+        message: 'Export failed because of an unexpected error.',
+        details: [error instanceof Error ? error.message : String(error)],
+      });
+    } finally {
+      setIsExporting(false);
+    }
+  }
+
+  function handleClearNotes() {
+    Alert.alert(
+      'Clear all notes?',
+      'This will delete all notes from the local database. This action cannot be undone.',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Clear Notes',
+          style: 'destructive',
+          onPress: async () => {
+            await clearAllNotes();
+            await refreshRecentNotes();
+            await loadDatabaseStats();
+            setStatus({ type: 'success', message: 'All notes were deleted from the database.' });
+          },
+        },
+      ]
+    );
+  }
+
+  function handleResetDatabase() {
+    Alert.alert(
+      'Reset entire database?',
+      'This will fully reset the local database structure and delete every note. This action cannot be undone.',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Continue',
+          style: 'destructive',
+          onPress: () => {
+            Alert.alert(
+              'Final confirmation',
+              'Please confirm again to reset the entire database now.',
+              [
+                { text: 'Cancel', style: 'cancel' },
+                {
+                  text: 'Reset Database',
+                  style: 'destructive',
+                  onPress: async () => {
+                    setIsResettingDatabase(true);
+                    try {
+                      await resetNotesDatabase();
+                      await refreshRecentNotes();
+                      await loadDatabaseStats();
+                      setExportReport(null);
+                      setStatus({
+                        type: 'success',
+                        message: 'Database reset completed successfully.',
+                      });
+                    } catch (error) {
+                      setStatus({
+                        type: 'error',
+                        message: 'Database reset failed.',
+                        details: [error instanceof Error ? error.message : String(error)],
+                      });
+                    } finally {
+                      setIsResettingDatabase(false);
+                    }
+                  },
+                },
+              ]
+            );
+          },
+        },
+      ]
+    );
+  }
+
+  return (
+    <ScrollView
+      style={styles.scroll}
+      contentContainerStyle={styles.scrollContent}
+      stickyHeaderIndices={[0]}>
+      <View style={[styles.headerBar, { paddingTop: insets.top + Spacing.half }]}>
+        <ThemedText style={styles.headerTitle}>Tools</ThemedText>
+      </View>
+      <ThemedView style={styles.container}>
+
+        <View style={styles.content}>
+          <ThemedView
+            type="backgroundElement"
+            style={[styles.sectionCard, { borderColor: neutralCardBorderColor }]}>
+            <ThemedText type="smallBold">DATABASE</ThemedText>
+            <ThemedText type="small" themeColor="textSecondary">
+              Import, clean, and maintain your local note database.
+            </ThemedText>
+
+            <View style={styles.primaryActionsRow}>
+              <Pressable
+                disabled={isImporting}
+                onPress={() => void handleImportCsv()}
+                style={({ pressed }) => [
+                  styles.primaryAction,
+                  {
+                    backgroundColor: isImporting
+                      ? theme.backgroundSelected
+                      : pressed
+                        ? UIColors.brand.primaryPressed
+                        : UIColors.brand.primary,
+                    opacity: isImporting ? 0.6 : 1,
+                  },
+                ]}>
+                <ThemedText style={styles.primaryActionText} numberOfLines={1}>
+                  {isImporting ? 'Importing…' : 'Import CSV'}
+                </ThemedText>
+              </Pressable>
+
+              <Pressable
+                disabled={isExporting}
+                onPress={() => void handleExportCsv()}
+                style={({ pressed }) => [
+                  styles.primaryAction,
+                  {
+                    backgroundColor: isExporting
+                      ? theme.backgroundSelected
+                      : pressed
+                        ? UIColors.brand.primaryPressed
+                        : UIColors.brand.primary,
+                    opacity: isExporting ? 0.6 : 1,
+                  },
+                ]}>
+                <ThemedText style={styles.primaryActionText} numberOfLines={1}>
+                  {isExporting ? 'Exporting…' : 'Export CSV'}
+                </ThemedText>
+              </Pressable>
+            </View>
+
+            <ThemedText type="smallBold" style={styles.dangerTitle}>
+              DANGER ZONE
+            </ThemedText>
+            <ThemedText type="small" themeColor="textSecondary">
+              Use only when you intentionally want a fresh local database!
+            </ThemedText>
+            <View style={styles.secondaryActionsRow}>
+              <Pressable
+                onPress={handleClearNotes}
+                style={({ pressed }) => [
+                  styles.secondaryAction,
+                  {
+                    backgroundColor: pressed
+                      ? UIColors.danger.softPressed
+                      : UIColors.danger.soft,
+                  },
+                ]}>
+                <ThemedText style={styles.secondaryActionText} numberOfLines={1}>
+                  Clear Notes
+                </ThemedText>
+              </Pressable>
+              <Pressable
+                disabled={isResettingDatabase}
+                onPress={handleResetDatabase}
+                style={({ pressed }) => [
+                  styles.secondaryAction,
+                  {
+                    backgroundColor: isResettingDatabase
+                      ? theme.backgroundSelected
+                      : pressed
+                        ? UIColors.danger.softPressed
+                        : UIColors.danger.soft,
+                    opacity: isResettingDatabase ? 0.6 : 1,
+                  },
+                ]}>
+                <ThemedText style={styles.secondaryActionText} numberOfLines={1}>
+                  {isResettingDatabase ? 'Resetting…' : 'Reset DB'}
+                </ThemedText>
+              </Pressable>
+            </View>
+          </ThemedView>
+
+          {status.type === 'success' ? (
+            <View style={styles.successBanner}>
+              <Pressable
+                onPress={() => setStatus({ type: 'idle' })}
+                hitSlop={8}
+                style={({ pressed }) => [
+                  styles.dismissButtonAbsolute,
+                  pressed ? styles.dismissPressed : null,
+                ]}>
+                <ThemedText type="smallBold" style={styles.dismissTextLight}>
+                  ×
+                </ThemedText>
+              </Pressable>
+              <ThemedText type="small" style={styles.successText}>
+                {status.message}
+              </ThemedText>
+            </View>
+          ) : null}
+
+          {status.type === 'error' ? (
+            <View style={styles.errorCard}>
+              <Pressable
+                onPress={() => setStatus({ type: 'idle' })}
+                hitSlop={8}
+                style={({ pressed }) => [
+                  styles.dismissButtonAbsolute,
+                  pressed ? styles.dismissPressed : null,
+                ]}>
+                <ThemedText type="smallBold" style={styles.dismissTextLight}>
+                  ×
+                </ThemedText>
+              </Pressable>
+              <ThemedText type="smallBold" style={styles.errorText}>
+                {status.message}
+              </ThemedText>
+              {status.details.slice(0, 12).map((line) => (
+                <ThemedText key={line} type="small" style={styles.errorText}>
+                  • {line}
+                </ThemedText>
+              ))}
+              {status.details.length > 12 ? (
+                <ThemedText type="small" style={styles.errorText}>
+                  • ...and {status.details.length - 12} more issue(s)
+                </ThemedText>
+              ) : null}
+            </View>
+          ) : null}
+
+          {exportReport ? (
+            <ThemedView
+              type="backgroundElement"
+              style={[styles.exportReportCard, { borderColor: neutralCardBorderColor }]}>
+              <Pressable
+                onPress={() => setExportReport(null)}
+                hitSlop={8}
+                style={({ pressed }) => [
+                  styles.dismissButtonAbsolute,
+                  pressed ? styles.dismissPressed : null,
+                ]}>
+                <ThemedText type="smallBold" style={styles.dismissTextLight}>
+                  ×
+                </ThemedText>
+              </Pressable>
+              <ThemedText type="smallBold">Last export report</ThemedText>
+              <ThemedText type="small">• File: {exportReport.fileName}</ThemedText>
+              <ThemedText type="small">• Rows: {exportReport.rows}</ThemedText>
+              <ThemedText type="small">
+                • Date: {new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeStyle: 'short' }).format(exportReport.exportedAt)}
+              </ThemedText>
+            </ThemedView>
+          ) : null}
+
+          {statsReport ? (
+            <ThemedView
+              type="backgroundElement"
+              style={[
+                styles.exportReportCard,
+                { borderColor: neutralCardBorderColor },
+                styles.databaseStateCard,
+              ]}>
+              <ThemedText type="smallBold" style={styles.databaseStateText}>
+                DATABASE STATE
+              </ThemedText>
+              <ThemedText type="small" style={styles.databaseStateText}>
+                • Total notes: {statsReport.stats.totalNotes}
+              </ThemedText>
+              <ThemedText type="small" style={styles.databaseStateText}>
+                • Artists: {statsReport.stats.distinctArtists}
+              </ThemedText>
+              <ThemedText type="small" style={styles.databaseStateText}>
+                • Albums: {statsReport.stats.distinctAlbums}
+              </ThemedText>
+              <ThemedText type="small" style={styles.databaseStateText}>
+                • Tracks: {statsReport.stats.distinctTitles}
+              </ThemedText>
+              <ThemedText type="small" style={styles.databaseStateText}>
+                • Genres: {statsReport.stats.distinctGenres}
+              </ThemedText>
+            </ThemedView>
+          ) : null}
+        </View>
+      </ThemedView>
+    </ScrollView>
+  );
+}
+
+function collectCsvDuplicateErrors(validation: Extract<CsvImportValidationResult, { ok: true }>) {
+  const firstLineByKey = new Map<string, number>();
+  const errors: string[] = [];
+
+  validation.notes.forEach((note, index) => {
+    const csvLine = index + 2;
+    const key = buildNoteDuplicateKey(note);
+    const firstLine = firstLineByKey.get(key);
+    if (firstLine !== undefined) {
+      errors.push(`Line ${csvLine}: duplicate of line ${firstLine}.`);
+      return;
+    }
+    firstLineByKey.set(key, csvLine);
+  });
+
+  if (errors.length === 0) {
+    return [];
+  }
+
+  const preview = errors.slice(0, 3).join(' | ');
+  return [
+    `Detected ${errors.length} duplicate row(s) inside this CSV file.`,
+    `Examples: ${preview}${errors.length > 3 ? ' | ...' : ''}`,
+  ];
+}
+
+function collectDatabaseDuplicateErrors(
+  validation: Extract<CsvImportValidationResult, { ok: true }>,
+  existingKeys: Set<string>
+) {
+  const duplicateLines: number[] = [];
+  validation.notes.forEach((note, index) => {
+    const key = buildNoteDuplicateKey(note);
+    if (existingKeys.has(key)) {
+      duplicateLines.push(index + 2);
+    }
+  });
+  if (duplicateLines.length === 0) {
+    return [];
+  }
+
+  const preview = duplicateLines.slice(0, 5).join(', ');
+  return [
+    `Detected ${duplicateLines.length} duplicate row(s) already present in database.`,
+    `Example line(s): ${preview}${duplicateLines.length > 5 ? ', ...' : ''}`,
+  ];
+}
+
+async function pickCsvFileContent() {
+  const picked = await DocumentPicker.getDocumentAsync({
+    multiple: false,
+    copyToCacheDirectory: true,
+    type: ['text/csv', 'text/comma-separated-values', 'text/plain'],
+  });
+
+  if (picked.canceled) {
+    return null;
+  }
+
+  const file = picked.assets[0];
+  return FileSystem.readAsStringAsync(file.uri, {
+    encoding: FileSystem.EncodingType.UTF8,
+  });
+}
+
+async function runCsvPreflight(rawCsv: string): Promise<CsvPreflightResult> {
+  const validation = validateCsvForStrictImport(rawCsv);
+  if (!validation.ok) {
+    return { ok: false, errors: validation.errors };
+  }
+
+  const csvDuplicateErrors = collectCsvDuplicateErrors(validation);
+  if (csvDuplicateErrors.length > 0) {
+    return { ok: false, errors: csvDuplicateErrors };
+  }
+
+  const existingNotes = await listAllNotes();
+  const existingKeys = new Set(
+    existingNotes.map((note) =>
+      buildNoteDuplicateKey({
+        artist: note.artist,
+        album: note.album,
+        title: note.title,
+        startTime: note.startTime,
+        endTime: note.endTime,
+        description: note.description,
+      })
+    )
+  );
+  const dbDuplicateErrors = collectDatabaseDuplicateErrors(validation, existingKeys);
+  if (dbDuplicateErrors.length > 0) {
+    return { ok: false, errors: dbDuplicateErrors };
+  }
+
+  return { ok: true, validation };
+}
+
+const styles = StyleSheet.create({
+  scroll: {
+    flex: 1,
+  },
+  scrollContent: {
+    flexGrow: 1,
+  },
+  container: {
+    flex: 1,
+    justifyContent: 'flex-start',
+    alignItems: 'stretch',
+  },
+  headerBar: {
+    backgroundColor: UIColors.brand.primary,
+    paddingBottom: Spacing.one,
+    paddingHorizontal: Spacing.three,
+  },
+  headerTitle: {
+    color: UIColors.neutral.white,
+    textAlign: 'center',
+    fontSize: 18,
+    letterSpacing: 1.2,
+    textTransform: 'uppercase',
+    fontWeight: 700,
+    marginTop: -5,
+  },
+  content: {
+    width: '100%',
+    maxWidth: 480,
+    gap: Spacing.two,
+    alignSelf: 'center',
+    paddingHorizontal: Spacing.three,
+    marginTop: Spacing.three,
+  },
+  sectionCard: {
+    borderRadius: 14,
+    padding: Spacing.two,
+    gap: Spacing.two,
+    borderWidth: 1,
+    borderColor: '#B8BDC6',
+  },
+  primaryAction: {
+    flex: 1,
+    minHeight: 44,
+    borderRadius: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: Spacing.three,
+  },
+  primaryActionsRow: {
+    flexDirection: 'row',
+    gap: Spacing.two,
+  },
+  primaryActionText: {
+    color: UIColors.neutral.white,
+    fontWeight: 700,
+    textAlign: 'center',
+  },
+  secondaryAction: {
+    flex: 1,
+    minHeight: 44,
+    borderRadius: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: Spacing.two,
+  },
+  secondaryActionsRow: {
+    flexDirection: 'row',
+    gap: Spacing.two,
+  },
+  secondaryActionText: {
+    color: UIColors.neutral.white,
+    fontWeight: 700,
+    textAlign: 'center',
+  },
+  dangerTitle: {
+    marginTop: Spacing.one,
+  },
+  exportReportCard: {
+    borderRadius: 12,
+    padding: Spacing.two,
+    paddingRight: Spacing.five,
+    gap: Spacing.one,
+    borderWidth: 1,
+    borderColor: '#B8BDC6',
+  },
+  databaseStateCard: {
+    backgroundColor: UIColors.feedback.successBg,
+    borderColor: UIColors.feedback.success,
+  },
+  successBanner: {
+    borderRadius: 12,
+    backgroundColor: UIColors.feedback.success,
+    paddingHorizontal: Spacing.three,
+    paddingVertical: Spacing.two,
+    paddingRight: Spacing.five,
+  },
+  successText: {
+    color: UIColors.neutral.white,
+    fontWeight: 700,
+  },
+  errorCard: {
+    borderRadius: 12,
+    backgroundColor: UIColors.feedback.errorBg,
+    borderColor: UIColors.feedback.error,
+    borderWidth: 1,
+    paddingHorizontal: Spacing.two,
+    paddingVertical: Spacing.one,
+    paddingRight: Spacing.five,
+    gap: Spacing.one,
+  },
+  errorText: {
+    color: UIColors.feedback.error,
+  },
+  dismissButtonAbsolute: {
+    position: 'absolute',
+    top: Spacing.one,
+    right: Spacing.one,
+    width: 18,
+    height: 18,
+    borderRadius: 9,
+    alignItems: 'center',
+    justifyContent: 'center',
+    zIndex: 2,
+    backgroundColor: UIColors.neutral.white,
+  },
+  dismissPressed: {
+    opacity: 0.65,
+  },
+  dismissTextLight: {
+    color: UIColors.neutral.black,
+    fontSize: 12,
+    lineHeight: 12,
+    textAlign: 'center',
+  },
+  databaseStateText: {
+    color: UIColors.neutral.black,
+  },
+});

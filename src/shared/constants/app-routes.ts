@@ -2,5 +2,5 @@ export const APP_ROUTES = {
   home: 'home',
   capture: 'capture',
   search: 'search',
-  settings: 'settings',
+  tools: 'tools',
 } as const;

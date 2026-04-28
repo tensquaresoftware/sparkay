@@ -1,10 +1,14 @@
-import { useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Alert, KeyboardTypeOptions, Pressable, StyleSheet, TextInput, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Collapsible } from '@/components/ui/collapsible';
-import { Spacing } from '@/constants/theme';
+import { Colors, Spacing, UIColors } from '@/constants/theme';
+import {
+  getCaptureAutocompleteValues,
+  type CaptureAutocompleteValues,
+} from '@/data/db/notes-db';
 import { useTheme } from '@/hooks/use-theme';
 
 import type { useCaptureForm } from '@/features/capture/hooks/use-capture-form';
@@ -23,6 +27,7 @@ function Field({
   onFieldBlur,
   hideLabel = false,
   autoFocus = false,
+  suggestions = [],
 }: {
   label: string;
   value: string;
@@ -37,10 +42,21 @@ function Field({
   onFieldBlur?: (fieldId: string) => void;
   hideLabel?: boolean;
   autoFocus?: boolean;
+  suggestions?: string[];
 }) {
   const theme = useTheme();
-  const fieldBorderColor = theme.background === '#ffffff' ? '#B8BDC6' : theme.backgroundSelected;
+  const fieldBorderColor =
+    theme.background === Colors.light.background ? UIColors.input.borderLight : theme.backgroundSelected;
   const [isFocused, setIsFocused] = useState(false);
+  const normalizedValue = useMemo(() => normalizeForAutocomplete(value), [value]);
+  const visibleSuggestions = useMemo(() => {
+    if (!isFocused || multiline || normalizedValue.length === 0) {
+      return [];
+    }
+    return suggestions
+      .filter((candidate) => normalizeForAutocomplete(candidate).includes(normalizedValue))
+      .slice(0, 6);
+  }, [isFocused, multiline, normalizedValue, suggestions]);
 
   return (
     <View style={styles.field}>
@@ -61,7 +77,7 @@ function Field({
           onFieldBlur?.(fieldId);
         }}
         placeholder={isFocused ? '' : placeholder}
-        placeholderTextColor="#A0A6AE"
+        placeholderTextColor={UIColors.input.placeholder}
         multiline={multiline}
         keyboardType={keyboardType}
         autoFocus={autoFocus}
@@ -70,11 +86,28 @@ function Field({
           multiline && styles.inputMultiline,
           {
             color: theme.text,
-            borderColor: error ? '#C83434' : fieldBorderColor,
-            backgroundColor: theme.background,
+            borderColor: error ? UIColors.feedback.error : fieldBorderColor,
+            backgroundColor:
+              theme.background === Colors.dark.background ? Colors.dark.backgroundElement : theme.background,
           },
         ]}
       />
+      {visibleSuggestions.length > 0 ? (
+        <View style={[styles.suggestionsBox, { borderColor: fieldBorderColor, backgroundColor: theme.background }]}>
+          {visibleSuggestions.map((suggestion) => (
+            <Pressable
+              key={`${fieldId}-${suggestion}`}
+              onPress={() => {
+                onChangeText(suggestion);
+                onFieldBlur?.(fieldId);
+                setIsFocused(false);
+              }}
+              style={({ pressed }) => [styles.suggestionItem, pressed ? styles.suggestionItemPressed : null]}>
+              <ThemedText type="small">{suggestion}</ThemedText>
+            </Pressable>
+          ))}
+        </View>
+      ) : null}
       {error ? (
         <ThemedText type="small" style={styles.errorText}>
           {error}
@@ -92,8 +125,15 @@ type CaptureFormProps = {
   onFieldFocusTarget?: (fieldId: string, target: number) => void;
 };
 
-const PRIMARY_ACCENT = '#FF6600';
-const SECONDARY_ACCENT = '#FFE8D6';
+const PRIMARY_ACCENT = UIColors.brand.primary;
+const SECONDARY_ACCENT = UIColors.brand.secondary;
+const EMPTY_AUTOCOMPLETE_VALUES: CaptureAutocompleteValues = {
+  artists: [],
+  albums: [],
+  titles: [],
+  genres: [],
+  labels: [],
+};
 
 function normalizeTimeInput(raw: string) {
   let next = '';
@@ -127,7 +167,10 @@ function normalizeTimeInput(raw: string) {
 
 export function CaptureForm({ form, onSave, onFieldFocusTarget }: CaptureFormProps) {
   const theme = useTheme();
-  const fieldBorderColor = theme.background === '#ffffff' ? '#B8BDC6' : theme.backgroundSelected;
+  const accentSurfaceColor =
+    theme.background === Colors.dark.background ? UIColors.brand.secondaryDark : UIColors.brand.secondary;
+  const fieldBorderColor =
+    theme.background === Colors.light.background ? UIColors.input.borderLight : theme.backgroundSelected;
   const {
     values,
     isSubmitted,
@@ -141,6 +184,22 @@ export function CaptureForm({ form, onSave, onFieldFocusTarget }: CaptureFormPro
   } = form;
   const disabledBackground = theme.backgroundSelected;
   const disabledText = theme.textSecondary;
+  const accentLabelColor = UIColors.neutral.black;
+  const [autocompleteValues, setAutocompleteValues] =
+    useState<CaptureAutocompleteValues>(EMPTY_AUTOCOMPLETE_VALUES);
+
+  useEffect(() => {
+    let isActive = true;
+    void getCaptureAutocompleteValues().then((next) => {
+      if (!isActive) {
+        return;
+      }
+      setAutocompleteValues(next);
+    });
+    return () => {
+      isActive = false;
+    };
+  }, []);
 
   const displayedErrors: Partial<Record<keyof typeof values, string>> = {};
   for (const key of Object.keys(values) as (keyof typeof values)[]) {
@@ -173,7 +232,9 @@ export function CaptureForm({ form, onSave, onFieldFocusTarget }: CaptureFormPro
 
   return (
     <View style={styles.form}>
-      <ThemedView type="backgroundElement" style={styles.trackInfoBlock}>
+      <ThemedView
+        type="backgroundElement"
+        style={[styles.trackInfoBlock, { backgroundColor: accentSurfaceColor }]}>
         <View style={styles.sectionHeaderBand}>
           <ThemedText type="smallBold" style={styles.sectionHeaderText}>
             TRACK INFO
@@ -187,10 +248,11 @@ export function CaptureForm({ form, onSave, onFieldFocusTarget }: CaptureFormPro
           onChangeText={(next) => setFieldValue('artist', next)}
           placeholder=""
           error={displayedErrors.artist}
-          labelColor="#000000"
+          labelColor={accentLabelColor}
           onFieldFocusTarget={onFieldFocusTarget}
           onFieldBlur={handleFieldBlur}
           autoFocus
+          suggestions={autocompleteValues.artists}
         />
 
         <Field
@@ -200,9 +262,10 @@ export function CaptureForm({ form, onSave, onFieldFocusTarget }: CaptureFormPro
           onChangeText={(next) => setFieldValue('album', next)}
           placeholder=""
           error={displayedErrors.album}
-          labelColor="#000000"
+          labelColor={accentLabelColor}
           onFieldFocusTarget={onFieldFocusTarget}
           onFieldBlur={handleFieldBlur}
+          suggestions={autocompleteValues.albums}
         />
 
         <Field
@@ -212,9 +275,10 @@ export function CaptureForm({ form, onSave, onFieldFocusTarget }: CaptureFormPro
           onChangeText={(next) => setFieldValue('title', next)}
           placeholder=""
           error={displayedErrors.title}
-          labelColor="#000000"
+          labelColor={accentLabelColor}
           onFieldFocusTarget={onFieldFocusTarget}
           onFieldBlur={handleFieldBlur}
+          suggestions={autocompleteValues.titles}
         />
 
         <Field
@@ -224,13 +288,16 @@ export function CaptureForm({ form, onSave, onFieldFocusTarget }: CaptureFormPro
           onChangeText={(next) => setFieldValue('genre', next)}
           placeholder=""
           error={displayedErrors.genre}
-          labelColor="#000000"
+          labelColor={accentLabelColor}
           onFieldFocusTarget={onFieldFocusTarget}
           onFieldBlur={handleFieldBlur}
+          suggestions={autocompleteValues.genres}
         />
       </ThemedView>
 
-      <ThemedView type="backgroundElement" style={styles.musicalEventBlock}>
+      <ThemedView
+        type="backgroundElement"
+        style={[styles.musicalEventBlock, { backgroundColor: accentSurfaceColor }]}>
         <View style={styles.sectionHeaderBand}>
           <ThemedText type="smallBold" style={styles.sectionHeaderText}>
             MUSICAL EVENT
@@ -245,7 +312,7 @@ export function CaptureForm({ form, onSave, onFieldFocusTarget }: CaptureFormPro
           placeholder="Describe the musical event of interest in natural language, with enough detail to recall your intention..."
           multiline
           error={displayedErrors.description}
-          labelColor="#000000"
+          labelColor={accentLabelColor}
           onFieldFocusTarget={onFieldFocusTarget}
           onFieldBlur={handleFieldBlur}
         />
@@ -260,7 +327,7 @@ export function CaptureForm({ form, onSave, onFieldFocusTarget }: CaptureFormPro
               placeholder="hh:mm:ss"
               error={displayedErrors.startTime}
               keyboardType="numbers-and-punctuation"
-              labelColor="#000000"
+              labelColor={accentLabelColor}
               onFieldFocusTarget={onFieldFocusTarget}
               onFieldBlur={handleFieldBlur}
             />
@@ -274,7 +341,7 @@ export function CaptureForm({ form, onSave, onFieldFocusTarget }: CaptureFormPro
               placeholder="hh:mm:ss"
               error={displayedErrors.endTime}
               keyboardType="numbers-and-punctuation"
-              labelColor="#000000"
+              labelColor={accentLabelColor}
               onFieldFocusTarget={onFieldFocusTarget}
               onFieldBlur={handleFieldBlur}
             />
@@ -295,7 +362,7 @@ export function CaptureForm({ form, onSave, onFieldFocusTarget }: CaptureFormPro
             onChangeText={(next) => setFieldValue('trackNumber', next)}
             placeholder=""
             keyboardType="number-pad"
-            labelColor="#000000"
+            labelColor={accentLabelColor}
             onFieldFocusTarget={onFieldFocusTarget}
             onFieldBlur={handleFieldBlur}
             error={displayedErrors.trackNumber}
@@ -308,9 +375,10 @@ export function CaptureForm({ form, onSave, onFieldFocusTarget }: CaptureFormPro
             placeholder="mm:ss or hh:mm:ss"
             error={displayedErrors.duration}
             keyboardType="numbers-and-punctuation"
-            labelColor="#000000"
+            labelColor={accentLabelColor}
             onFieldFocusTarget={onFieldFocusTarget}
             onFieldBlur={handleFieldBlur}
+            suggestions={autocompleteValues.labels}
           />
           <Field
             fieldId="tempo"
@@ -319,7 +387,7 @@ export function CaptureForm({ form, onSave, onFieldFocusTarget }: CaptureFormPro
             onChangeText={(next) => setFieldValue('tempo', next)}
             placeholder=""
             keyboardType="number-pad"
-            labelColor="#000000"
+            labelColor={accentLabelColor}
             onFieldFocusTarget={onFieldFocusTarget}
             onFieldBlur={handleFieldBlur}
             error={displayedErrors.tempo}
@@ -330,7 +398,7 @@ export function CaptureForm({ form, onSave, onFieldFocusTarget }: CaptureFormPro
             value={values.label}
             onChangeText={(next) => setFieldValue('label', next)}
             placeholder=""
-            labelColor="#000000"
+            labelColor={accentLabelColor}
             onFieldFocusTarget={onFieldFocusTarget}
             onFieldBlur={handleFieldBlur}
           />
@@ -341,7 +409,7 @@ export function CaptureForm({ form, onSave, onFieldFocusTarget }: CaptureFormPro
             onChangeText={(next) => setFieldValue('year', next)}
             placeholder="Example: 2025"
             keyboardType="number-pad"
-            labelColor="#000000"
+            labelColor={accentLabelColor}
             onFieldFocusTarget={onFieldFocusTarget}
             onFieldBlur={handleFieldBlur}
             error={displayedErrors.year}
@@ -400,7 +468,7 @@ export function CaptureForm({ form, onSave, onFieldFocusTarget }: CaptureFormPro
             value={values.comments}
             onChangeText={(next) => setFieldValue('comments', next)}
             placeholder="Any additional info"
-            labelColor="#000000"
+            labelColor={accentLabelColor}
             onFieldFocusTarget={onFieldFocusTarget}
             onFieldBlur={handleFieldBlur}
           />
@@ -414,12 +482,16 @@ export function CaptureForm({ form, onSave, onFieldFocusTarget }: CaptureFormPro
           style={({ pressed }) => [
             styles.primaryButton,
             {
-              backgroundColor: !canSave ? disabledBackground : pressed ? '#E55C00' : PRIMARY_ACCENT,
+              backgroundColor: !canSave
+                ? disabledBackground
+                : pressed
+                  ? UIColors.brand.primaryPressed
+                  : PRIMARY_ACCENT,
               opacity: !canSave ? 0.55 : 1,
             },
           ]}>
           <ThemedText
-            style={[styles.primaryButtonText, { color: !canSave ? disabledText : '#FFFFFF' }]}>
+            style={[styles.primaryButtonText, { color: !canSave ? disabledText : UIColors.neutral.white }]}>
             Save
           </ThemedText>
         </Pressable>
@@ -433,13 +505,13 @@ export function CaptureForm({ form, onSave, onFieldFocusTarget }: CaptureFormPro
               backgroundColor: !canReset
                 ? disabledBackground
                 : pressed
-                  ? '#1A1A1A'
-                  : '#000000',
-              borderColor: !canReset ? disabledBackground : '#000000',
+                  ? UIColors.button.darkPressed
+                  : UIColors.button.dark,
+              borderColor: !canReset ? disabledBackground : UIColors.button.dark,
               opacity: !canReset ? 0.55 : 1,
             },
           ]}>
-          <ThemedText type="default" style={{ color: !canReset ? disabledText : '#FFFFFF' }}>
+          <ThemedText type="default" style={{ color: !canReset ? disabledText : UIColors.neutral.white }}>
             Reset
           </ThemedText>
         </Pressable>
@@ -454,6 +526,14 @@ export function CaptureForm({ form, onSave, onFieldFocusTarget }: CaptureFormPro
       ) : null}
     </View>
   );
+}
+
+function normalizeForAutocomplete(value: string) {
+  return value
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .trim();
 }
 
 const styles = StyleSheet.create({
@@ -476,6 +556,18 @@ const styles = StyleSheet.create({
     minHeight: 56,
     textAlignVertical: 'top',
   },
+  suggestionsBox: {
+    borderWidth: 1,
+    borderRadius: 10,
+    overflow: 'hidden',
+  },
+  suggestionItem: {
+    paddingHorizontal: Spacing.two,
+    paddingVertical: Spacing.one,
+  },
+  suggestionItemPressed: {
+    opacity: 0.7,
+  },
   trackInfoBlock: {
     borderRadius: 14,
     overflow: 'hidden',
@@ -496,7 +588,7 @@ const styles = StyleSheet.create({
     paddingVertical: Spacing.one,
   },
   sectionHeaderText: {
-    color: '#FFFFFF',
+    color: UIColors.neutral.white,
   },
   musicalEventBlock: {
     borderRadius: 14,
@@ -563,17 +655,17 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.three,
   },
   errorText: {
-    color: '#C83434',
+    color: UIColors.feedback.error,
   },
   feedbackError: {
     borderRadius: 12,
-    backgroundColor: '#FCE8E8',
-    borderColor: '#C83434',
+    backgroundColor: UIColors.feedback.errorBg,
+    borderColor: UIColors.feedback.error,
     borderWidth: 1,
     paddingHorizontal: Spacing.two,
     paddingVertical: Spacing.one,
   },
   darkLabel: {
-    color: '#000000',
+    color: UIColors.neutral.black,
   },
 });

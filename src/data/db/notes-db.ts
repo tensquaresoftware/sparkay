@@ -21,6 +21,25 @@ export type PersistedNote = {
   updatedAt: number;
 };
 
+export type NewNoteInput = Omit<PersistedNote, 'id' | 'createdAt' | 'updatedAt'>;
+export type NotesDatabaseStats = {
+  totalNotes: number;
+  distinctArtists: number;
+  distinctAlbums: number;
+  distinctTitles: number;
+  distinctGenres: number;
+  oldestNoteAt: number | null;
+  newestNoteAt: number | null;
+};
+
+export type CaptureAutocompleteValues = {
+  artists: string[];
+  albums: string[];
+  titles: string[];
+  genres: string[];
+  labels: string[];
+};
+
 let dbPromise: Promise<SQLite.SQLiteDatabase> | null = null;
 let initialized = false;
 
@@ -63,7 +82,7 @@ export async function initNotesDb() {
   initialized = true;
 }
 
-export async function insertNote(note: Omit<PersistedNote, 'id' | 'createdAt' | 'updatedAt'>) {
+export async function insertNote(note: NewNoteInput) {
   await initNotesDb();
   const db = await getDb();
   const now = Date.now();
@@ -96,6 +115,65 @@ export async function insertNote(note: Omit<PersistedNote, 'id' | 'createdAt' | 
       now,
     ]
   );
+}
+
+export async function importNotesStrictFromRows(notes: NewNoteInput[]) {
+  await initNotesDb();
+  const db = await getDb();
+  const now = Date.now();
+
+  try {
+    await db.execAsync('BEGIN TRANSACTION;');
+    for (const note of notes) {
+      const id = `${Date.now()}-${Math.random().toString(16).slice(2)}`;
+      await db.runAsync(
+        `INSERT INTO notes (
+          id, artist, album, title, genre, start_time, end_time, description,
+          track_number, duration, tempo, label, year, is_compilation, is_mix,
+          comments, created_at, updated_at
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        [
+          id,
+          note.artist,
+          note.album,
+          note.title,
+          note.genre,
+          note.startTime,
+          note.endTime,
+          note.description,
+          note.trackNumber,
+          note.duration,
+          note.tempo,
+          note.label,
+          note.year,
+          note.isCompilation ? 1 : 0,
+          note.isMix ? 1 : 0,
+          note.comments,
+          now,
+          now,
+        ]
+      );
+    }
+    await db.execAsync('COMMIT;');
+  } catch (error) {
+    await db.execAsync('ROLLBACK;');
+    throw error;
+  }
+}
+
+export async function clearAllNotes() {
+  await initNotesDb();
+  const db = await getDb();
+  await db.runAsync('DELETE FROM notes');
+}
+
+export async function resetNotesDatabase() {
+  const db = await getDb();
+  await db.execAsync(`
+    DROP TABLE IF EXISTS notes;
+  `);
+  initialized = false;
+  await initNotesDb();
 }
 
 type NoteRow = {
@@ -147,4 +225,98 @@ export async function listNotes(limit = 50): Promise<PersistedNote[]> {
     createdAt: row.created_at,
     updatedAt: row.updated_at,
   }));
+}
+
+export async function listAllNotes(): Promise<PersistedNote[]> {
+  await initNotesDb();
+  const db = await getDb();
+  const rows = await db.getAllAsync<NoteRow>(`SELECT * FROM notes ORDER BY created_at DESC`);
+
+  return rows.map((row) => ({
+    id: row.id,
+    artist: row.artist,
+    album: row.album,
+    title: row.title,
+    genre: row.genre,
+    startTime: row.start_time,
+    endTime: row.end_time,
+    description: row.description,
+    trackNumber: row.track_number,
+    duration: row.duration,
+    tempo: row.tempo,
+    label: row.label,
+    year: row.year,
+    isCompilation: row.is_compilation === 1,
+    isMix: row.is_mix === 1,
+    comments: row.comments,
+    createdAt: row.created_at,
+    updatedAt: row.updated_at,
+  }));
+}
+
+type StatsRow = {
+  total_notes: number;
+  distinct_artists: number;
+  distinct_albums: number;
+  distinct_titles: number;
+  distinct_genres: number;
+  oldest_note_at: number | null;
+  newest_note_at: number | null;
+};
+
+export async function getNotesDatabaseStats(): Promise<NotesDatabaseStats> {
+  await initNotesDb();
+  const db = await getDb();
+  const row = await db.getFirstAsync<StatsRow>(`
+    SELECT
+      COUNT(*) AS total_notes,
+      COUNT(DISTINCT artist) AS distinct_artists,
+      COUNT(DISTINCT album) AS distinct_albums,
+      COUNT(DISTINCT title) AS distinct_titles,
+      COUNT(DISTINCT genre) AS distinct_genres,
+      MIN(created_at) AS oldest_note_at,
+      MAX(created_at) AS newest_note_at
+    FROM notes
+  `);
+
+  return {
+    totalNotes: row?.total_notes ?? 0,
+    distinctArtists: row?.distinct_artists ?? 0,
+    distinctAlbums: row?.distinct_albums ?? 0,
+    distinctTitles: row?.distinct_titles ?? 0,
+    distinctGenres: row?.distinct_genres ?? 0,
+    oldestNoteAt: row?.oldest_note_at ?? null,
+    newestNoteAt: row?.newest_note_at ?? null,
+  };
+}
+
+export async function getCaptureAutocompleteValues(): Promise<CaptureAutocompleteValues> {
+  await initNotesDb();
+  const db = await getDb();
+
+  const [artists, albums, titles, genres, labels] = await Promise.all([
+    db.getAllAsync<{ value: string }>(
+      `SELECT DISTINCT artist AS value FROM notes WHERE TRIM(artist) != '' ORDER BY artist COLLATE NOCASE`
+    ),
+    db.getAllAsync<{ value: string }>(
+      `SELECT DISTINCT album AS value FROM notes WHERE TRIM(album) != '' ORDER BY album COLLATE NOCASE`
+    ),
+    db.getAllAsync<{ value: string }>(
+      `SELECT DISTINCT title AS value FROM notes WHERE TRIM(title) != '' ORDER BY title COLLATE NOCASE`
+    ),
+    db.getAllAsync<{ value: string }>(
+      `SELECT DISTINCT genre AS value FROM notes WHERE TRIM(genre) != '' ORDER BY genre COLLATE NOCASE`
+    ),
+    db.getAllAsync<{ value: string }>(
+      `SELECT DISTINCT label AS value FROM notes WHERE TRIM(label) != '' ORDER BY label COLLATE NOCASE`
+    ),
+  ]);
+
+  return {
+    artists: artists.map((row) => row.value),
+    albums: albums.map((row) => row.value),
+    titles: titles.map((row) => row.value),
+    genres: genres.map((row) => row.value),
+    labels: labels.map((row) => row.value),
+  };
 }

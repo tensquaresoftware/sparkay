@@ -17,14 +17,73 @@ export const Colors = {
   },
   dark: {
     text: '#ffffff',
-    background: '#000000',
-    backgroundElement: '#212225',
+    background: '#212225',
+    backgroundElement: '#000000',
     backgroundSelected: '#2E3135',
     textSecondary: '#B0B4BA',
   },
 } as const;
 
 export type ThemeColor = keyof typeof Colors.light & keyof typeof Colors.dark;
+
+export const UIColors = {
+  brand: {
+    primary: '#FF6600',
+    primaryPressed: '#E55C00',
+    secondary: '#FFE8D6',
+    secondaryDark: '#FFD2AE',
+  },
+  neutral: {
+    white: '#FFFFFF',
+    black: '#000000',
+  },
+  input: {
+    placeholder: '#A0A6AE',
+    borderLight: '#B8BDC6',
+  },
+  feedback: {
+    success: '#1F7A1F',
+    successBg: '#CFF5D8',
+    error: '#C83434',
+    errorBg: '#FCE8E8',
+  },
+  danger: {
+    soft: '#C13E3E',
+    softPressed: '#A73737',
+  },
+  button: {
+    dark: '#000000',
+    darkPressed: '#1A1A1A',
+  },
+  noteCards: {
+    matching: {
+      band: '#FF6600',
+      background: '#FFE8D6',
+      backgroundPressed: '#FFD8B8',
+      labelText: '#000000',
+      valueText: '#000000',
+      artistText: '#FFFFFF',
+    },
+    recent: {
+      light: {
+        band: '#000000',
+        background: '#F0F0F3',
+        backgroundPressed: '#E0E1E6',
+        labelText: '#000000',
+        valueText: '#000000',
+        artistText: '#FFFFFF',
+      },
+      dark: {
+        band: '#5B616B',
+        background: '#000000',
+        backgroundPressed: '#1A1A1A',
+        labelText: '#FFFFFF',
+        valueText: '#FFFFFF',
+        artistText: '#FFFFFF',
+      },
+    },
+  },
+} as const;
 
 export const Fonts = Platform.select({
   ios: {

@@ -2,7 +2,7 @@ import { ScrollView, StyleSheet, TextInput, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
-import { Spacing } from '@/constants/theme';
+import { Colors, Spacing, UIColors } from '@/constants/theme';
 import { useRecentNotes } from '@/features/home/store/recent-notes-store';
 import { ResultsList } from '@/features/search/components/results-list';
 import { SearchHelpCard } from '@/features/search/components/search-help-card';
@@ -17,22 +17,28 @@ export function SearchScreen() {
   const insets = useSafeAreaInsets();
 
   return (
-    <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollContent}>
+    <ScrollView
+      style={styles.scroll}
+      contentContainerStyle={styles.scrollContent}
+      stickyHeaderIndices={[0]}>
+      <View style={[styles.headerBar, { paddingTop: insets.top + Spacing.half }]}>
+        <ThemedText style={styles.headerTitle}>Search for Notes</ThemedText>
+      </View>
       <ThemedView style={styles.container}>
-        <View style={[styles.headerBar, { paddingTop: insets.top + Spacing.half }]}>
-          <ThemedText style={styles.headerTitle}>Search for Notes</ThemedText>
-        </View>
         <View style={styles.content}>
           <ThemedText type="smallBold">Find Inspiration</ThemedText>
           <TextInput
             value={query}
             onChangeText={setQuery}
             placeholder="Example: +ambient -drum choir"
-            placeholderTextColor="#A0A6AE"
+            placeholderTextColor={UIColors.input.placeholder}
             style={[
               styles.searchInput,
               {
-                backgroundColor: theme.background,
+                backgroundColor:
+                  theme.background === Colors.dark.background
+                    ? Colors.dark.backgroundElement
+                    : theme.background,
                 color: theme.text,
                 borderColor: theme.backgroundSelected,
               },
@@ -63,12 +69,12 @@ const styles = StyleSheet.create({
     alignItems: 'stretch',
   },
   headerBar: {
-    backgroundColor: '#FF6600',
+    backgroundColor: UIColors.brand.primary,
     paddingBottom: Spacing.one,
     paddingHorizontal: Spacing.three,
   },
   headerTitle: {
-    color: '#FFFFFF',
+    color: UIColors.neutral.white,
     textAlign: 'center',
     fontSize: 18,
     letterSpacing: 1.2,

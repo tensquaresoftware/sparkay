@@ -5,7 +5,7 @@ import { useRef, useState } from 'react';
 
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
-import { Spacing } from '@/constants/theme';
+import { Spacing, UIColors } from '@/constants/theme';
 import { CaptureForm } from '@/features/capture/components/capture-form';
 import { useCaptureForm } from '@/features/capture/hooks/use-capture-form';
 import { addRecentNote } from '@/features/home/store/recent-notes-store';
@@ -85,11 +85,12 @@ export function CaptureScreen() {
         ref={scrollRef}
         style={styles.scroll}
         contentContainerStyle={styles.scrollContent}
+        stickyHeaderIndices={[0]}
         keyboardShouldPersistTaps="handled">
+        <View style={[styles.headerBar, { paddingTop: insets.top + Spacing.half }]}>
+          <ThemedText style={styles.headerTitle}>Capture New Note</ThemedText>
+        </View>
         <ThemedView style={styles.container}>
-          <View style={[styles.headerBar, { paddingTop: insets.top + Spacing.half }]}>
-            <ThemedText style={styles.headerTitle}>Capture New Note</ThemedText>
-          </View>
           <View style={styles.content}>
             {showSavedBanner ? (
               <View style={styles.successBanner}>
@@ -127,12 +128,12 @@ const styles = StyleSheet.create({
     alignItems: 'stretch',
   },
   headerBar: {
-    backgroundColor: '#FF6600',
+    backgroundColor: UIColors.brand.primary,
     paddingBottom: Spacing.one,
     paddingHorizontal: Spacing.three,
   },
   headerTitle: {
-    color: '#FFFFFF',
+    color: UIColors.neutral.white,
     textAlign: 'center',
     fontSize: 18,
     letterSpacing: 1.2,
@@ -150,12 +151,12 @@ const styles = StyleSheet.create({
   },
   successBanner: {
     borderRadius: 12,
-    backgroundColor: '#1F7A1F',
+    backgroundColor: UIColors.feedback.success,
     paddingHorizontal: Spacing.three,
     paddingVertical: Spacing.two,
   },
   successText: {
-    color: '#FFFFFF',
+    color: UIColors.neutral.white,
     fontWeight: 700,
   },
 });

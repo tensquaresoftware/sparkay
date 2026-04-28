@@ -2,7 +2,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
-import { Spacing } from '@/constants/theme';
+import { Spacing, UIColors } from '@/constants/theme';
 import type { RecentNote } from '@/features/home/store/recent-notes-store';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 
@@ -15,12 +15,11 @@ export function ResultsList({ notes, variant }: ResultsListProps) {
   const colorScheme = useColorScheme();
   const isDark = colorScheme === 'dark';
   const isMatching = variant === 'matching';
-  const primaryAccent = isMatching ? '#FF6600' : isDark ? '#F2F3F5' : '#000000';
-  const secondaryAccent = isMatching ? '#FFE8D6' : isDark ? '#2B2D31' : '#F0F0F3';
-  const pressedBackground = isMatching ? '#FFD8B8' : isDark ? '#3A3D43' : '#E0E1E6';
-  const labelTextColor = isMatching ? '#000000' : isDark ? '#F2F3F5' : '#000000';
-  const valueTextColor = isMatching ? '#000000' : isDark ? '#FFFFFF' : '#000000';
-  const artistTextColor = isMatching ? '#FFFFFF' : isDark ? '#000000' : '#FFFFFF';
+  const cardPalette = isMatching
+    ? UIColors.noteCards.matching
+    : isDark
+      ? UIColors.noteCards.recent.dark
+      : UIColors.noteCards.recent.light;
 
   if (notes.length === 0) {
     return (
@@ -42,41 +41,43 @@ export function ResultsList({ notes, variant }: ResultsListProps) {
           style={({ pressed }) => [
             styles.item,
             {
-              backgroundColor: pressed ? pressedBackground : secondaryAccent,
-              borderColor: primaryAccent,
+              backgroundColor: pressed ? cardPalette.backgroundPressed : cardPalette.background,
+              borderColor: cardPalette.band,
             },
           ]}>
-          <View style={[styles.artistBand, { backgroundColor: primaryAccent }]}>
+          <View style={[styles.artistBand, { backgroundColor: cardPalette.band }]}>
             <View style={styles.infoRowBand}>
-              <ThemedText type="small" style={[styles.labelCell, { color: artistTextColor }]}>
+              <ThemedText type="small" style={[styles.labelCell, { color: cardPalette.artistText }]}>
                 Artist:
               </ThemedText>
-              <ThemedText type="small" style={[styles.valueCell, styles.artistLine, { color: artistTextColor }]}>
+              <ThemedText
+                type="small"
+                style={[styles.valueCell, styles.artistLine, { color: cardPalette.artistText }]}>
                 {note.artist}
               </ThemedText>
             </View>
           </View>
           <View style={styles.infoRow}>
-            <ThemedText type="small" style={[styles.labelCell, { color: labelTextColor }]}>
+            <ThemedText type="small" style={[styles.labelCell, { color: cardPalette.labelText }]}>
               Album:
             </ThemedText>
-            <ThemedText type="small" style={[styles.valueCell, styles.valueStrong, { color: valueTextColor }]}>
+            <ThemedText type="small" style={[styles.valueCell, styles.valueStrong, { color: cardPalette.valueText }]}>
               {note.album}
             </ThemedText>
           </View>
           <View style={styles.infoRow}>
-            <ThemedText type="small" style={[styles.labelCell, { color: labelTextColor }]}>
+            <ThemedText type="small" style={[styles.labelCell, { color: cardPalette.labelText }]}>
               Title:
             </ThemedText>
-            <ThemedText type="small" style={[styles.valueCell, styles.valueStrong, { color: valueTextColor }]}>
+            <ThemedText type="small" style={[styles.valueCell, styles.valueStrong, { color: cardPalette.valueText }]}>
               {note.noteTitle}
             </ThemedText>
           </View>
           <View style={styles.infoRow}>
-            <ThemedText type="small" style={[styles.labelCell, { color: labelTextColor }]}>
+            <ThemedText type="small" style={[styles.labelCell, { color: cardPalette.labelText }]}>
               Genre:
             </ThemedText>
-            <ThemedText type="small" style={[styles.valueCell, styles.valueStrong, { color: valueTextColor }]}>
+            <ThemedText type="small" style={[styles.valueCell, styles.valueStrong, { color: cardPalette.valueText }]}>
               {note.genre}
             </ThemedText>
           </View>

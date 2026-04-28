@@ -32,8 +32,8 @@ export default function AppTabs() {
           <TabTrigger name={APP_ROUTES.search} href={`/${APP_ROUTES.search}`} asChild>
             <TabButton>Search</TabButton>
           </TabTrigger>
-          <TabTrigger name={APP_ROUTES.settings} href={`/${APP_ROUTES.settings}`} asChild>
-            <TabButton>Settings</TabButton>
+          <TabTrigger name={APP_ROUTES.tools} href={`/${APP_ROUTES.tools}`} asChild>
+            <TabButton>Tools</TabButton>
           </TabTrigger>
         </CustomTabList>
       </TabList>
