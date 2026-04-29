@@ -1,5 +1,6 @@
-import { useEffect, useMemo, useState } from 'react';
-import { Alert, KeyboardTypeOptions, Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useFocusEffect } from '@react-navigation/native';
+import { Alert, KeyboardTypeOptions, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
@@ -48,6 +49,7 @@ function Field({
   const fieldBorderColor =
     theme.background === Colors.light.background ? UIColors.input.borderLight : theme.backgroundSelected;
   const [isFocused, setIsFocused] = useState(false);
+  const interactingWithSuggestionsRef = useRef(false);
   const normalizedValue = useMemo(() => normalizeForAutocomplete(value), [value]);
   const visibleSuggestions = useMemo(() => {
     if (!isFocused || multiline || normalizedValue.length === 0) {
@@ -68,7 +70,7 @@ function Field({
         }
         return a.localeCompare(b);
       })
-      .slice(0, 6);
+      .slice(0, 20);
   }, [isFocused, multiline, normalizedValue, suggestions]);
 
   return (
@@ -86,6 +88,9 @@ function Field({
           onFieldFocusTarget?.(fieldId, event.nativeEvent.target);
         }}
         onBlur={() => {
+          if (interactingWithSuggestionsRef.current) {
+            return;
+          }
           setIsFocused(false);
           onFieldBlur?.(fieldId);
         }}
@@ -107,18 +112,32 @@ function Field({
       />
       {visibleSuggestions.length > 0 ? (
         <View style={[styles.suggestionsBox, { borderColor: fieldBorderColor, backgroundColor: theme.background }]}>
-          {visibleSuggestions.map((suggestion) => (
-            <Pressable
-              key={`${fieldId}-${suggestion}`}
-              onPress={() => {
-                onChangeText(suggestion);
-                onFieldBlur?.(fieldId);
-                setIsFocused(false);
-              }}
-              style={({ pressed }) => [styles.suggestionItem, pressed ? styles.suggestionItemPressed : null]}>
-              <ThemedText type="small">{suggestion}</ThemedText>
-            </Pressable>
-          ))}
+          <ScrollView
+            nestedScrollEnabled
+            keyboardShouldPersistTaps="always"
+            onTouchStart={() => {
+              interactingWithSuggestionsRef.current = true;
+            }}
+            onTouchEnd={() => {
+              setTimeout(() => {
+                interactingWithSuggestionsRef.current = false;
+              }, 120);
+            }}
+            style={styles.suggestionsScroll}>
+            {visibleSuggestions.map((suggestion) => (
+              <Pressable
+                key={`${fieldId}-${suggestion}`}
+                onPress={() => {
+                  interactingWithSuggestionsRef.current = false;
+                  onChangeText(suggestion);
+                  onFieldBlur?.(fieldId);
+                  setIsFocused(false);
+                }}
+                style={({ pressed }) => [styles.suggestionItem, pressed ? styles.suggestionItemPressed : null]}>
+                <ThemedText type="small">{suggestion}</ThemedText>
+              </Pressable>
+            ))}
+          </ScrollView>
         </View>
       ) : null}
       {error ? (
@@ -213,6 +232,21 @@ export function CaptureForm({ form, onSave, onFieldFocusTarget }: CaptureFormPro
       isActive = false;
     };
   }, []);
+
+  useFocusEffect(
+    useCallback(() => {
+      let isActive = true;
+      void getCaptureAutocompleteValues().then((next) => {
+        if (!isActive) {
+          return;
+        }
+        setAutocompleteValues(next);
+      });
+      return () => {
+        isActive = false;
+      };
+    }, [])
+  );
 
   const displayedErrors: Partial<Record<keyof typeof values, string>> = {};
   for (const key of Object.keys(values) as (keyof typeof values)[]) {
@@ -575,6 +609,9 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderRadius: 10,
     overflow: 'hidden',
+  },
+  suggestionsScroll: {
+    maxHeight: 180,
   },
   suggestionItem: {
     paddingHorizontal: Spacing.two,

@@ -40,7 +40,7 @@ export function SearchScreen() {
                     ? Colors.dark.backgroundElement
                     : theme.background,
                 color: theme.text,
-                borderColor: theme.backgroundSelected,
+                borderColor: UIColors.brand.primary,
               },
             ]}
           />

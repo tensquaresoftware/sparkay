@@ -71,7 +71,8 @@ export function CaptureScreen() {
   }
 
   function handleFieldFocusTarget(fieldId: string, target: number) {
-    const additionalOffset = fieldId === 'description' ? 120 : 55;
+    const autocompleteFields = new Set(['artist', 'album', 'title', 'genre', 'label']);
+    const additionalOffset = autocompleteFields.has(fieldId) ? 235 : fieldId === 'description' ? 120 : 55;
     const scrollResponder = (scrollRef.current as any)?.getScrollResponder?.();
     scrollResponder?.scrollResponderScrollNativeHandleToKeyboard?.(target, additionalOffset, true);
   }
