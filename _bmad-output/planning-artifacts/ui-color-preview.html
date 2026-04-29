@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>UI Color Preview - Sparkae</title>
+  <style>
+    :root {
+      --bg: #f6f7f8;
+      --text: #1a1a1a;
+      --card: #ffffff;
+      --border: #d9dde1;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.4;
+    }
+    .wrap {
+      max-width: 900px;
+      margin: 24px auto;
+      padding: 0 16px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    h1 { margin: 0 0 8px; font-size: 22px; }
+    h2 { margin: 0 0 12px; font-size: 18px; }
+    p { margin: 0 0 8px; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 10px;
+    }
+    .swatch {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px;
+      border: 1px solid #e6e6e6;
+      border-radius: 10px;
+      background: #fff;
+    }
+    .box {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      border: 1px solid rgba(0, 0, 0, 0.15);
+      flex: 0 0 auto;
+    }
+    .meta {
+      display: flex;
+      flex-direction: column;
+      font-size: 13px;
+    }
+    .name { font-weight: 600; }
+    .hex { color: #5a5a5a; }
+    .demo {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .panel {
+      border-radius: 12px;
+      padding: 14px;
+      border: 1px solid #d9dde1;
+    }
+    .light {
+      background: #FFFFFF;
+      color: #000000;
+    }
+    .dark {
+      background: #202226;
+      color: #ffffff;
+      border-color: #2e3135;
+    }
+    .btn {
+      display: inline-block;
+      margin-top: 8px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 0;
+      font-weight: 600;
+      color: #fff;
+      background: #ff6600;
+    }
+    .muted { opacity: 0.8; font-size: 13px; }
+    .header-demo {
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid rgba(0,0,0,0.12);
+      margin-top: 8px;
+    }
+    .header-bar {
+      background: #FF6600;
+      color: #FFFFFF;
+      text-align: center;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      padding: 10px 12px;
+      border-bottom: 1px solid #CC4A00;
+    }
+    .header-bar.light {
+      box-shadow: 0 4px 8px rgba(255, 102, 0, 0.23);
+    }
+    .header-bar.dark {
+      box-shadow: 0 4px 10px rgba(255, 102, 0, 0.32);
+    }
+    .header-content {
+      padding: 10px 12px;
+      font-size: 13px;
+      opacity: 0.88;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <h1>Palette preview - Sparkae</h1>
+      <p class="muted">Aperçu visuel des couleurs réellement utilisées dans l'application (source: thème actuel).</p>
+    </div>
+
+    <div class="card">
+      <h2>Core Colors</h2>
+      <div class="grid">
+        <div class="swatch"><div class="box" style="background:#FF6600"></div><div class="meta"><span class="name">Primary Accent</span><span class="hex">#FF6600</span></div></div>
+        <div class="swatch"><div class="box" style="background:#E55C00"></div><div class="meta"><span class="name">Primary Pressed</span><span class="hex">#E55C00</span></div></div>
+        <div class="swatch"><div class="box" style="background:#CC4A00"></div><div class="meta"><span class="name">Header Border (new)</span><span class="hex">#CC4A00</span></div></div>
+        <div class="swatch"><div class="box" style="background:#FFE8D6"></div><div class="meta"><span class="name">Secondary Accent (Light)</span><span class="hex">#FFE8D6</span></div></div>
+        <div class="swatch"><div class="box" style="background:#FFD2AE"></div><div class="meta"><span class="name">Secondary Accent (Dark)</span><span class="hex">#FFD2AE</span></div></div>
+        <div class="swatch"><div class="box" style="background:#FFFFFF"></div><div class="meta"><span class="name">Light Background</span><span class="hex">#FFFFFF</span></div></div>
+        <div class="swatch"><div class="box" style="background:#FFFFFF"></div><div class="meta"><span class="name">Light Surface</span><span class="hex">#FFFFFF</span></div></div>
+        <div class="swatch"><div class="box" style="background:#F0F0F3"></div><div class="meta"><span class="name">Light Background Element</span><span class="hex">#F0F0F3</span></div></div>
+        <div class="swatch"><div class="box" style="background:#B8BDC6"></div><div class="meta"><span class="name">Light Border</span><span class="hex">#B8BDC6</span></div></div>
+        <div class="swatch"><div class="box" style="background:#000000"></div><div class="meta"><span class="name">Light Text Primary</span><span class="hex">#000000</span></div></div>
+        <div class="swatch"><div class="box" style="background:#60646C"></div><div class="meta"><span class="name">Light Text Secondary</span><span class="hex">#60646C</span></div></div>
+        <div class="swatch"><div class="box" style="background:#202226"></div><div class="meta"><span class="name">Dark Background</span><span class="hex">#202226</span></div></div>
+        <div class="swatch"><div class="box" style="background:#000000"></div><div class="meta"><span class="name">Dark Surface</span><span class="hex">#000000</span></div></div>
+        <div class="swatch"><div class="box" style="background:#2E3135"></div><div class="meta"><span class="name">Dark Selected Background</span><span class="hex">#2E3135</span></div></div>
+        <div class="swatch"><div class="box" style="background:#FFFFFF"></div><div class="meta"><span class="name">Dark Text Primary</span><span class="hex">#FFFFFF</span></div></div>
+        <div class="swatch"><div class="box" style="background:#B0B4BA"></div><div class="meta"><span class="name">Dark Text Secondary</span><span class="hex">#B0B4BA</span></div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>State Colors</h2>
+      <div class="grid">
+        <div class="swatch"><div class="box" style="background:#1F7A1F"></div><div class="meta"><span class="name">Success</span><span class="hex">#1F7A1F</span></div></div>
+        <div class="swatch"><div class="box" style="background:#CFF5D8"></div><div class="meta"><span class="name">Success Background</span><span class="hex">#CFF5D8</span></div></div>
+        <div class="swatch"><div class="box" style="background:#C83434"></div><div class="meta"><span class="name">Error</span><span class="hex">#C83434</span></div></div>
+        <div class="swatch"><div class="box" style="background:#FCE8E8"></div><div class="meta"><span class="name">Error Background</span><span class="hex">#FCE8E8</span></div></div>
+        <div class="swatch"><div class="box" style="background:#C13E3E"></div><div class="meta"><span class="name">Danger Soft</span><span class="hex">#C13E3E</span></div></div>
+        <div class="swatch"><div class="box" style="background:#A73737"></div><div class="meta"><span class="name">Danger Soft Pressed</span><span class="hex">#A73737</span></div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Header Bar Preview (Halo + bord bas)</h2>
+      <div class="demo">
+        <div class="panel light">
+          <strong>Light theme</strong>
+          <div class="header-demo">
+            <div class="header-bar light">Capture New Note</div>
+            <div class="header-content">Le contenu défile visuellement sous la barre.</div>
+          </div>
+        </div>
+        <div class="panel dark">
+          <strong>Dark theme</strong>
+          <div class="header-demo">
+            <div class="header-bar dark">Search for Notes</div>
+            <div class="header-content">Halo orange léger, plus présent en mode sombre.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

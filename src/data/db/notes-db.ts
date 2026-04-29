@@ -167,6 +167,86 @@ export async function clearAllNotes() {
   await db.runAsync('DELETE FROM notes');
 }
 
+export async function getNoteById(id: string): Promise<PersistedNote | null> {
+  await initNotesDb();
+  const db = await getDb();
+  const row = await db.getFirstAsync<NoteRow>(`SELECT * FROM notes WHERE id = ? LIMIT 1`, [id]);
+  if (!row) {
+    return null;
+  }
+  return {
+    id: row.id,
+    artist: row.artist,
+    album: row.album,
+    title: row.title,
+    genre: row.genre,
+    startTime: row.start_time,
+    endTime: row.end_time,
+    description: row.description,
+    trackNumber: row.track_number,
+    duration: row.duration,
+    tempo: row.tempo,
+    label: row.label,
+    year: row.year,
+    isCompilation: row.is_compilation === 1,
+    isMix: row.is_mix === 1,
+    comments: row.comments,
+    createdAt: row.created_at,
+    updatedAt: row.updated_at,
+  };
+}
+
+export async function updateNoteById(id: string, note: NewNoteInput) {
+  await initNotesDb();
+  const db = await getDb();
+  const now = Date.now();
+  await db.runAsync(
+    `UPDATE notes SET
+      artist = ?,
+      album = ?,
+      title = ?,
+      genre = ?,
+      start_time = ?,
+      end_time = ?,
+      description = ?,
+      track_number = ?,
+      duration = ?,
+      tempo = ?,
+      label = ?,
+      year = ?,
+      is_compilation = ?,
+      is_mix = ?,
+      comments = ?,
+      updated_at = ?
+    WHERE id = ?`,
+    [
+      note.artist,
+      note.album,
+      note.title,
+      note.genre,
+      note.startTime,
+      note.endTime,
+      note.description,
+      note.trackNumber,
+      note.duration,
+      note.tempo,
+      note.label,
+      note.year,
+      note.isCompilation ? 1 : 0,
+      note.isMix ? 1 : 0,
+      note.comments,
+      now,
+      id,
+    ]
+  );
+}
+
+export async function deleteNoteById(id: string) {
+  await initNotesDb();
+  const db = await getDb();
+  await db.runAsync(`DELETE FROM notes WHERE id = ?`, [id]);
+}
+
 export async function resetNotesDatabase() {
   const db = await getDb();
   await db.execAsync(`

@@ -25,7 +25,9 @@ import {
   type CsvImportValidationResult,
   validateCsvForStrictImport,
 } from '@/features/tools/services/csv-import';
+import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useTheme } from '@/hooks/use-theme';
+import { getHeaderBarShadowStyle } from '@/shared/styles/header-bar-shadow';
 
 type ImportStatus =
   | { type: 'idle' }
@@ -51,6 +53,7 @@ export function ToolsScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const theme = useTheme();
+  const isDark = useColorScheme() === 'dark';
   const [isImporting, setIsImporting] = useState(false);
   const [isExporting, setIsExporting] = useState(false);
   const [isResettingDatabase, setIsResettingDatabase] = useState(false);
@@ -235,7 +238,8 @@ export function ToolsScreen() {
       style={styles.scroll}
       contentContainerStyle={styles.scrollContent}
       stickyHeaderIndices={[0]}>
-      <View style={[styles.headerBar, { paddingTop: insets.top + Spacing.half }]}>
+      <View
+        style={[styles.headerBar, { paddingTop: insets.top + Spacing.half }, getHeaderBarShadowStyle(isDark)]}>
         <ThemedText style={styles.headerTitle}>System</ThemedText>
       </View>
       <ThemedView style={styles.container}>

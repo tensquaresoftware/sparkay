@@ -1,4 +1,6 @@
-import { ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useEffect, useState } from 'react';
+import { Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
@@ -9,37 +11,61 @@ import { SearchHelpCard } from '@/features/search/components/search-help-card';
 import { useSearch } from '@/features/search/hooks/use-search';
 import { useTheme } from '@/hooks/use-theme';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { APP_ROUTES } from '@/shared/constants/app-routes';
+import { useColorScheme } from '@/hooks/use-color-scheme';
+import { getHeaderBarShadowStyle } from '@/shared/styles/header-bar-shadow';
 
 export function SearchScreen() {
+  const router = useRouter();
+  const params = useLocalSearchParams<{ focusedNoteId?: string | string[]; focusTick?: string | string[]; q?: string | string[] }>();
+  const focusedFromParams = Array.isArray(params.focusedNoteId) ? params.focusedNoteId[0] : params.focusedNoteId;
+  const focusTick = Array.isArray(params.focusTick) ? params.focusTick[0] : params.focusTick;
+  const queryFromParams = Array.isArray(params.q) ? params.q[0] : params.q;
   const notes = useRecentNotes();
   const { query, setQuery, filteredNotes, hasQuery } = useSearch(notes);
   const theme = useTheme();
   const insets = useSafeAreaInsets();
+  const isDark = useColorScheme() === 'dark';
+  const [focusedNoteId, setFocusedNoteId] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (queryFromParams && queryFromParams !== query) {
+      setQuery(queryFromParams);
+    }
+  }, [queryFromParams, query, setQuery]);
+
+  useEffect(() => {
+    if (!focusedFromParams) {
+      return;
+    }
+    setFocusedNoteId(focusedFromParams);
+  }, [focusTick, focusedFromParams]);
 
   return (
     <ScrollView
       style={styles.scroll}
       contentContainerStyle={styles.scrollContent}
       stickyHeaderIndices={[0]}>
-      <View style={[styles.headerBar, { paddingTop: insets.top + Spacing.half }]}>
+      <View
+        style={[styles.headerBar, { paddingTop: insets.top + Spacing.half }, getHeaderBarShadowStyle(isDark)]}>
         <ThemedText style={styles.headerTitle}>Search for Notes</ThemedText>
       </View>
       <ThemedView style={styles.container}>
-        <View style={styles.content}>
+        <Pressable style={styles.content} onPress={() => setFocusedNoteId(null)}>
           <ThemedText type="smallBold">Find Inspiration</ThemedText>
           <TextInput
             value={query}
             onChangeText={setQuery}
             placeholder="Example: +ambient -drum choir"
-            placeholderTextColor={UIColors.input.placeholder}
+            placeholderTextColor={Colors.light.textSecondary}
             style={[
               styles.searchInput,
               {
                 backgroundColor:
                   theme.background === Colors.dark.background
-                    ? Colors.dark.backgroundElement
-                    : theme.background,
-                color: theme.text,
+                    ? UIColors.brand.secondaryDark
+                    : UIColors.brand.secondary,
+                color: UIColors.neutral.black,
                 borderColor: UIColors.brand.primary,
               },
             ]}
@@ -49,8 +75,24 @@ export function SearchScreen() {
           <ThemedText type="smallBold">
             {hasQuery ? 'Matching Notes' : 'Recent Notes'}
           </ThemedText>
-          <ResultsList notes={filteredNotes} variant={hasQuery ? 'matching' : 'recent'} />
-        </View>
+          <ResultsList
+            notes={filteredNotes}
+            variant={hasQuery ? 'matching' : 'recent'}
+            focusedNoteId={focusedNoteId}
+            onPressNote={(note) =>
+              router.push({
+                pathname: `/${APP_ROUTES.note}/${note.id}`,
+                params: {
+                  from: APP_ROUTES.search,
+                  focusedNoteId: note.id,
+                  originId: note.id,
+                  ids: filteredNotes.map((entry) => entry.id).join(','),
+                  q: query,
+                },
+              })
+            }
+          />
+        </Pressable>
       </ThemedView>
     </ScrollView>
   );
@@ -93,7 +135,7 @@ const styles = StyleSheet.create({
   searchInput: {
     minHeight: 40,
     borderRadius: 12,
-    borderWidth: 1,
+    borderWidth: 2,
     paddingHorizontal: Spacing.two,
     paddingVertical: 6,
     fontSize: 15,

@@ -1,25 +1,77 @@
-import { useRouter } from 'expo-router';
-import { useNavigation, usePreventRemove } from '@react-navigation/native';
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useFocusEffect, useNavigation, usePreventRemove } from '@react-navigation/native';
 import { Alert, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
-import { useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Spacing, UIColors } from '@/constants/theme';
+import { getNoteById, updateNoteById } from '@/data/db/notes-db';
 import { CaptureForm } from '@/features/capture/components/capture-form';
 import { useCaptureForm } from '@/features/capture/hooks/use-capture-form';
-import { addRecentNote } from '@/features/home/store/recent-notes-store';
+import { INITIAL_CAPTURE_VALUES } from '@/features/capture/validation/capture-schema';
+import { addRecentNote, refreshRecentNotes } from '@/features/home/store/recent-notes-store';
 import { APP_ROUTES } from '@/shared/constants/app-routes';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useColorScheme } from '@/hooks/use-color-scheme';
+import { getHeaderBarShadowStyle } from '@/shared/styles/header-bar-shadow';
 
 export function CaptureScreen() {
   const router = useRouter();
   const navigation = useNavigation();
   const form = useCaptureForm();
+  const params = useLocalSearchParams<{ editNoteId?: string | string[] }>();
+  const editNoteId = Array.isArray(params.editNoteId) ? params.editNoteId[0] : params.editNoteId;
   const insets = useSafeAreaInsets();
+  const isDark = useColorScheme() === 'dark';
   const scrollRef = useRef<ScrollView>(null);
+  const setInitialFormValuesRef = useRef(form.setInitialFormValues);
   const [showSavedBanner, setShowSavedBanner] = useState(false);
+  const [isEditMode, setIsEditMode] = useState(false);
   const redirectTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    setInitialFormValuesRef.current = form.setInitialFormValues;
+  }, [form]);
+
+  useFocusEffect(
+    useCallback(() => {
+      let isActive = true;
+      if (!editNoteId) {
+        setIsEditMode(false);
+        setInitialFormValuesRef.current(INITIAL_CAPTURE_VALUES);
+        return () => {
+          isActive = false;
+        };
+      }
+      void getNoteById(editNoteId).then((note) => {
+        if (!isActive || !note) {
+          return;
+        }
+        setIsEditMode(true);
+        setInitialFormValuesRef.current({
+          artist: note.artist,
+          album: note.album,
+          title: note.title,
+          genre: note.genre,
+          startTime: note.startTime,
+          endTime: note.endTime,
+          description: note.description,
+          year: note.year,
+          duration: note.duration,
+          trackNumber: note.trackNumber,
+          tempo: note.tempo,
+          label: note.label,
+          isCompilation: note.isCompilation,
+          isMix: note.isMix,
+          comments: note.comments,
+        });
+      });
+      return () => {
+        isActive = false;
+      };
+    }, [editNoteId])
+  );
 
   usePreventRemove(form.isDirty, ({ data }) => {
     Alert.alert('Discard changes?', 'You have unsaved changes in the capture form.', [
@@ -41,7 +93,7 @@ export function CaptureScreen() {
       return;
     }
 
-    await addRecentNote({
+    const payload = {
       artist: form.values.artist,
       album: form.values.album,
       title: form.values.title,
@@ -57,7 +109,13 @@ export function CaptureScreen() {
       isCompilation: form.values.isCompilation,
       isMix: form.values.isMix,
       comments: form.values.comments,
-    });
+    };
+    if (editNoteId) {
+      await updateNoteById(editNoteId, payload);
+      await refreshRecentNotes();
+    } else {
+      await addRecentNote(payload);
+    }
 
     form.reset();
     setShowSavedBanner(true);
@@ -66,6 +124,10 @@ export function CaptureScreen() {
     }
     redirectTimer.current = setTimeout(() => {
       setShowSavedBanner(false);
+      if (editNoteId) {
+        router.push(`/${APP_ROUTES.note}/${editNoteId}`);
+        return;
+      }
       router.push(`/${APP_ROUTES.home}`);
     }, 550);
   }
@@ -88,15 +150,16 @@ export function CaptureScreen() {
         contentContainerStyle={styles.scrollContent}
         stickyHeaderIndices={[0]}
         keyboardShouldPersistTaps="handled">
-        <View style={[styles.headerBar, { paddingTop: insets.top + Spacing.half }]}>
-          <ThemedText style={styles.headerTitle}>Capture New Note</ThemedText>
+        <View
+          style={[styles.headerBar, { paddingTop: insets.top + Spacing.half }, getHeaderBarShadowStyle(isDark)]}>
+          <ThemedText style={styles.headerTitle}>{isEditMode ? 'Edit Note' : 'Capture New Note'}</ThemedText>
         </View>
         <ThemedView style={styles.container}>
           <View style={styles.content}>
             {showSavedBanner ? (
               <View style={styles.successBanner}>
                 <ThemedText type="small" style={styles.successText}>
-                  Note saved successfully.
+                  {isEditMode ? 'Note updated successfully.' : 'Note saved successfully.'}
                 </ThemedText>
               </View>
             ) : null}

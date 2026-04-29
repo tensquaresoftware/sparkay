@@ -24,10 +24,10 @@ export default function AppTabs() {
           borderTopColor: isDark ? '#444444' : UIColors.input.borderLight,
           borderTopWidth: 1,
           shadowColor: isDark ? '#B0B4BA' : '#1A1A1A',
-          shadowOffset: { width: 0, height: isDark ? -7 : -6 },
-          shadowOpacity: isDark ? 0.34 : 0.22,
-          shadowRadius: isDark ? 14 : 11,
-          elevation: Platform.OS === 'android' ? 13 : 0,
+          shadowOffset: { width: 0, height: isDark ? -3 : -2 },
+          shadowOpacity: isDark ? 0.2 : 0.14,
+          shadowRadius: isDark ? 6 : 5,
+          elevation: Platform.OS === 'android' ? 6 : 0,
         },
         tabBarLabelStyle: { textTransform: 'none' },
       }}>
@@ -35,6 +35,7 @@ export default function AppTabs() {
       <Tabs.Screen name={APP_ROUTES.capture} options={{ title: 'CAPTURE' }} />
       <Tabs.Screen name={APP_ROUTES.search} options={{ title: 'SEARCH' }} />
       <Tabs.Screen name={APP_ROUTES.tools} options={{ title: 'SYSTEM' }} />
+      <Tabs.Screen name="note/[id]" options={{ href: null }} />
       <Tabs.Screen name="settings" options={{ href: null }} />
       <Tabs.Screen name="index" options={{ href: null }} />
       <Tabs.Screen name="explore" options={{ href: null }} />

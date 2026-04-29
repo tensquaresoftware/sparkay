@@ -8,6 +8,7 @@ import {
 } from '@/features/capture/validation/capture-schema';
 
 export function useCaptureForm() {
+  const [initialValues, setInitialValues] = useState<CaptureFormValues>(INITIAL_CAPTURE_VALUES);
   const [values, setValues] = useState<CaptureFormValues>(INITIAL_CAPTURE_VALUES);
   const [errors, setErrors] = useState<CaptureFormErrors>({});
   const [isSubmitted, setIsSubmitted] = useState(false);
@@ -57,7 +58,17 @@ export function useCaptureForm() {
   }
 
   function reset() {
-    setValues(INITIAL_CAPTURE_VALUES);
+    setValues(initialValues);
+    setErrors({});
+    setIsSubmitted(false);
+    setIsSaved(false);
+    setIsDirty(false);
+    setTouched({});
+  }
+
+  function setInitialFormValues(nextValues: CaptureFormValues) {
+    setInitialValues(nextValues);
+    setValues(nextValues);
     setErrors({});
     setIsSubmitted(false);
     setIsSaved(false);
@@ -66,8 +77,8 @@ export function useCaptureForm() {
   }
 
   const canReset = useMemo(
-    () => JSON.stringify(values) !== JSON.stringify(INITIAL_CAPTURE_VALUES),
-    [values]
+    () => JSON.stringify(values) !== JSON.stringify(initialValues),
+    [initialValues, values]
   );
   const canSave = useMemo(() => Object.keys(validationErrors).length === 0, [validationErrors]);
   const isValid = useMemo(() => Object.keys(errors).length === 0, [errors]);
@@ -87,5 +98,6 @@ export function useCaptureForm() {
     setFieldTouched,
     submit,
     reset,
+    setInitialFormValues,
   };
 }

@@ -1,4 +1,5 @@
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -8,22 +9,37 @@ import { Spacing, UIColors } from '@/constants/theme';
 import { APP_ROUTES } from '@/shared/constants/app-routes';
 import { useRecentNotes } from '@/features/home/store/recent-notes-store';
 import { ResultsList } from '@/features/search/components/results-list';
+import { useColorScheme } from '@/hooks/use-color-scheme';
+import { getHeaderBarShadowStyle } from '@/shared/styles/header-bar-shadow';
 
 export function HomeScreen() {
   const router = useRouter();
+  const params = useLocalSearchParams<{ focusedNoteId?: string | string[]; focusTick?: string | string[] }>();
+  const focusedFromParams = Array.isArray(params.focusedNoteId) ? params.focusedNoteId[0] : params.focusedNoteId;
+  const focusTick = Array.isArray(params.focusTick) ? params.focusTick[0] : params.focusTick;
   const recentNotes = useRecentNotes();
   const insets = useSafeAreaInsets();
+  const isDark = useColorScheme() === 'dark';
+  const [focusedNoteId, setFocusedNoteId] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!focusedFromParams) {
+      return;
+    }
+    setFocusedNoteId(focusedFromParams);
+  }, [focusTick, focusedFromParams]);
 
   return (
     <ScrollView
       style={styles.scroll}
       contentContainerStyle={styles.scrollContent}
       stickyHeaderIndices={[0]}>
-      <View style={[styles.headerBar, { paddingTop: insets.top + Spacing.half }]}>
+      <View
+        style={[styles.headerBar, { paddingTop: insets.top + Spacing.half }, getHeaderBarShadowStyle(isDark)]}>
         <ThemedText style={styles.headerTitle}>Sparkae</ThemedText>
       </View>
       <ThemedView style={styles.container}>
-        <View style={styles.content}>
+        <Pressable style={styles.content} onPress={() => setFocusedNoteId(null)}>
           <View style={styles.header}>
             <ThemedText type="small" themeColor="textSecondary" style={styles.slogan}>
               Rediscover your creative spark !
@@ -63,9 +79,24 @@ export function HomeScreen() {
             <ThemedText type="default" style={styles.sectionTitle}>
               Recent Notes
             </ThemedText>
-            <ResultsList notes={recentNotes} variant="recent" />
+            <ResultsList
+              notes={recentNotes}
+              variant="recent"
+              focusedNoteId={focusedNoteId}
+              onPressNote={(note) =>
+                router.push({
+                  pathname: `/${APP_ROUTES.note}/${note.id}`,
+                  params: {
+                    from: APP_ROUTES.home,
+                    focusedNoteId: note.id,
+                    originId: note.id,
+                    ids: recentNotes.map((entry) => entry.id).join(','),
+                  },
+                })
+              }
+            />
           </View>
-        </View>
+        </Pressable>
       </ThemedView>
     </ScrollView>
   );
