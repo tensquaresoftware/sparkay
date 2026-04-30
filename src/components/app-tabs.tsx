@@ -12,29 +12,30 @@ export default function AppTabs() {
 
   return (
     <Tabs
-      screenOptions={{
+      screenOptions={({ route }) => ({
         headerShown: false,
-        tabBarActiveTintColor: UIColors.brand.primary,
+        tabBarActiveTintColor: route.name === APP_ROUTES.debug ? UIColors.danger.soft : UIColors.brand.primary,
         tabBarInactiveTintColor: isDark ? UIColors.neutral.white : UIColors.neutral.black,
         sceneStyle: { backgroundColor: colors.background },
         tabBarStyle: {
           backgroundColor: isDark
             ? Colors.dark.backgroundElement
             : UIColors.noteCards.recent.light.background,
-          borderTopColor: isDark ? '#444444' : UIColors.input.borderLight,
+          borderTopColor: isDark ? UIColors.input.borderDarkSubtle : UIColors.input.borderLight,
           borderTopWidth: 1,
-          shadowColor: isDark ? '#B0B4BA' : '#1A1A1A',
+          shadowColor: isDark ? UIColors.shadow.dark : UIColors.shadow.light,
           shadowOffset: { width: 0, height: isDark ? -3 : -2 },
           shadowOpacity: isDark ? 0.2 : 0.14,
           shadowRadius: isDark ? 6 : 5,
           elevation: Platform.OS === 'android' ? 6 : 0,
         },
         tabBarLabelStyle: { textTransform: 'none' },
-      }}>
+      })}>
       <Tabs.Screen name={APP_ROUTES.home} options={{ title: 'HOME' }} />
       <Tabs.Screen name={APP_ROUTES.capture} options={{ title: 'CAPTURE' }} />
       <Tabs.Screen name={APP_ROUTES.search} options={{ title: 'SEARCH' }} />
       <Tabs.Screen name={APP_ROUTES.tools} options={{ title: 'SYSTEM' }} />
+      <Tabs.Screen name={APP_ROUTES.debug} options={{ title: 'DEBUG' }} />
       <Tabs.Screen name="note/[id]" options={{ href: null }} />
       <Tabs.Screen name="settings" options={{ href: null }} />
       <Tabs.Screen name="index" options={{ href: null }} />

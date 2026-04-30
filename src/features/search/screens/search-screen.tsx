@@ -30,16 +30,17 @@ export function SearchScreen() {
   const [focusedNoteId, setFocusedNoteId] = useState<string | null>(null);
 
   useEffect(() => {
-    if (queryFromParams && queryFromParams !== query) {
-      setQuery(queryFromParams);
-    }
-  }, [queryFromParams, query, setQuery]);
-
-  useEffect(() => {
-    if (!focusedFromParams) {
+    if (queryFromParams === undefined) {
       return;
     }
-    setFocusedNoteId(focusedFromParams);
+    setQuery(queryFromParams);
+  }, [queryFromParams, setQuery]);
+
+  useEffect(() => {
+    if (focusedFromParams === undefined) {
+      return;
+    }
+    setFocusedNoteId(focusedFromParams || null);
   }, [focusTick, focusedFromParams]);
 
   return (
@@ -54,23 +55,35 @@ export function SearchScreen() {
       <ThemedView style={styles.container}>
         <Pressable style={styles.content} onPress={() => setFocusedNoteId(null)}>
           <ThemedText type="smallBold">Find Inspiration</ThemedText>
-          <TextInput
-            value={query}
-            onChangeText={setQuery}
-            placeholder="Example: +ambient -drum choir"
-            placeholderTextColor={Colors.light.textSecondary}
-            style={[
-              styles.searchInput,
-              {
-                backgroundColor:
-                  theme.background === Colors.dark.background
-                    ? UIColors.brand.secondaryDark
-                    : UIColors.brand.secondary,
-                color: UIColors.neutral.black,
-                borderColor: UIColors.brand.primary,
-              },
-            ]}
-          />
+          <View style={styles.searchInputWrapper}>
+            <TextInput
+              value={query}
+              onChangeText={setQuery}
+              placeholder="Example: +ambient -drum choir"
+              placeholderTextColor={isDark ? Colors.dark.textSecondary : Colors.light.textSecondary}
+              style={[
+                styles.searchInput,
+                {
+                  backgroundColor:
+                    theme.background === Colors.dark.background
+                      ? UIColors.brand.secondaryDark
+                      : UIColors.brand.secondary,
+                  color: UIColors.neutral.black,
+                  borderColor: UIColors.brand.primary,
+                },
+              ]}
+            />
+            {query.trim().length > 0 ? (
+              <Pressable
+                onPress={() => setQuery('')}
+                hitSlop={8}
+                accessibilityRole="button"
+                accessibilityLabel="Clear search"
+                style={({ pressed }) => [styles.clearSearchButton, pressed ? styles.clearSearchButtonPressed : null]}>
+                <ThemedText style={styles.clearSearchButtonText}>×</ThemedText>
+              </Pressable>
+            ) : null}
+          </View>
 
           <SearchHelpCard />
           <ThemedText type="smallBold">
@@ -144,7 +157,32 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     borderWidth: 2,
     paddingHorizontal: Spacing.two,
+    paddingRight: 38,
     paddingVertical: 6,
     fontSize: 15,
+  },
+  searchInputWrapper: {
+    position: 'relative',
+    justifyContent: 'center',
+  },
+  clearSearchButton: {
+    position: 'absolute',
+    right: Spacing.two,
+    width: 22,
+    height: 22,
+    borderRadius: 11,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: UIColors.brand.primary,
+  },
+  clearSearchButtonPressed: {
+    backgroundColor: UIColors.brand.primaryPressed,
+  },
+  clearSearchButtonText: {
+    color: UIColors.neutral.white,
+    fontSize: 16,
+    lineHeight: 16,
+    fontWeight: 700,
+    textAlign: 'center',
   },
 });

@@ -1,0 +1,516 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>UI Preview - Sparkae</title>
+  <style>
+    :root {
+      --bg: #f6f7f8;
+      --text: #1a1a1a;
+      --card: #ffffff;
+      --border: #d9dde1;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.4;
+    }
+    .wrap {
+      max-width: 900px;
+      margin: 24px auto;
+      padding: 0 16px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    h1 { margin: 0 0 8px; font-size: 22px; }
+    h2 { margin: 0 0 12px; font-size: 18px; }
+    p { margin: 0 0 8px; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 10px;
+    }
+    .swatch {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px;
+      border: 1px solid #e6e6e6;
+      border-radius: 10px;
+      background: #fff;
+    }
+    .box {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      border: 1px solid rgba(0, 0, 0, 0.15);
+      flex: 0 0 auto;
+    }
+    .meta {
+      display: flex;
+      flex-direction: column;
+      font-size: 13px;
+    }
+    .name { font-weight: 600; }
+    .hex { color: #5a5a5a; }
+    .demo {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .panel {
+      border-radius: 12px;
+      padding: 14px;
+      border: 1px solid #d9dde1;
+    }
+    .light {
+      background: #FFFFFF;
+      color: #000000;
+    }
+    .dark {
+      background: #202226;
+      color: #ffffff;
+      border-color: #2e3135;
+    }
+    .btn {
+      display: inline-block;
+      margin-top: 8px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 0;
+      font-weight: 600;
+      color: #fff;
+      background: #ff6600;
+    }
+    .muted { opacity: 0.8; font-size: 13px; }
+    .header-demo {
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid rgba(0,0,0,0.12);
+      margin-top: 8px;
+    }
+    .header-bar {
+      background: #FF6600;
+      color: #FFFFFF;
+      text-align: center;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      padding: 10px 12px;
+      border-bottom: 1px solid #CC4A00;
+    }
+    .header-bar.light {
+      box-shadow: 0 4px 8px rgba(255, 102, 0, 0.23);
+    }
+    .header-bar.dark {
+      box-shadow: 0 4px 10px rgba(255, 102, 0, 0.32);
+    }
+    .header-content {
+      padding: 10px 12px;
+      font-size: 13px;
+      opacity: 0.88;
+    }
+    .icon-context {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 12px;
+      margin-top: 10px;
+    }
+    .mock {
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid rgba(0,0,0,0.14);
+      background: #fff;
+    }
+    .mock.dark {
+      background: #202226;
+      border-color: #2e3135;
+      color: #fff;
+    }
+    .mock-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      color: #fff;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+    .mock-header .group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 98px;
+    }
+    .mock-header .group.right { justify-content: flex-end; }
+    .artist-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      flex: 1;
+      overflow: hidden;
+      text-transform: none;
+      letter-spacing: 0;
+      font-weight: 600;
+      font-size: 12px;
+    }
+    .artist-label {
+      opacity: 0.92;
+      white-space: nowrap;
+    }
+    .artist-value {
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .icon-btn {
+      font-size: 15px;
+      line-height: 1;
+      opacity: 0.95;
+      user-select: none;
+    }
+    .icon-btn svg,
+    .icon-btn ion-icon {
+      display: block;
+      width: 15px;
+      height: 15px;
+    }
+    .icon-btn.dim { opacity: 0.42; }
+    .icon-note-inactive { color: #D65500; opacity: 1; }
+    .heart-off-orange { color: #D65500; }
+    .heart-off-recent-light { color: #505760; }
+    .heart-off-recent-dark { color: #363B42; }
+    .heart-on-white { color: #FFFFFF; }
+    .hand-white { color: #FFFFFF; }
+    .mock-body {
+      padding: 10px 12px;
+      font-size: 12px;
+      opacity: 0.82;
+    }
+    .bar-matching { background: #FF6600; }
+    .bar-recent-light { background: #000000; }
+    .bar-recent-dark { background: #5B616B; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <h1>UI Preview - Sparkae</h1>
+      <p class="muted">Aperçu visuel de la palette + éléments UI contextuels (icons/boutons) pour valider les choix avant implémentation.</p>
+    </div>
+
+    <div class="card">
+      <h2>Core Colors</h2>
+      <div class="grid">
+        <div class="swatch"><div class="box" style="background:#FF6600"></div><div class="meta"><span class="name">Primary Accent</span><span class="hex">#FF6600</span></div></div>
+        <div class="swatch"><div class="box" style="background:#E55C00"></div><div class="meta"><span class="name">Primary Pressed</span><span class="hex">#E55C00</span></div></div>
+        <div class="swatch"><div class="box" style="background:#CC4A00"></div><div class="meta"><span class="name">Header Border (new)</span><span class="hex">#CC4A00</span></div></div>
+        <div class="swatch"><div class="box" style="background:#FFE8D6"></div><div class="meta"><span class="name">Secondary Accent (Light)</span><span class="hex">#FFE8D6</span></div></div>
+        <div class="swatch"><div class="box" style="background:#FFD2AE"></div><div class="meta"><span class="name">Secondary Accent (Dark)</span><span class="hex">#FFD2AE</span></div></div>
+        <div class="swatch"><div class="box" style="background:#FFFFFF"></div><div class="meta"><span class="name">Light Background</span><span class="hex">#FFFFFF</span></div></div>
+        <div class="swatch"><div class="box" style="background:#FFFFFF"></div><div class="meta"><span class="name">Light Surface</span><span class="hex">#FFFFFF</span></div></div>
+        <div class="swatch"><div class="box" style="background:#F0F0F3"></div><div class="meta"><span class="name">Light Background Element</span><span class="hex">#F0F0F3</span></div></div>
+        <div class="swatch"><div class="box" style="background:#B8BDC6"></div><div class="meta"><span class="name">Light Border</span><span class="hex">#B8BDC6</span></div></div>
+        <div class="swatch"><div class="box" style="background:#000000"></div><div class="meta"><span class="name">Light Text Primary</span><span class="hex">#000000</span></div></div>
+        <div class="swatch"><div class="box" style="background:#60646C"></div><div class="meta"><span class="name">Light Text Secondary</span><span class="hex">#60646C</span></div></div>
+        <div class="swatch"><div class="box" style="background:#202226"></div><div class="meta"><span class="name">Dark Background</span><span class="hex">#202226</span></div></div>
+        <div class="swatch"><div class="box" style="background:#000000"></div><div class="meta"><span class="name">Dark Surface</span><span class="hex">#000000</span></div></div>
+        <div class="swatch"><div class="box" style="background:#2E3135"></div><div class="meta"><span class="name">Dark Selected Background</span><span class="hex">#2E3135</span></div></div>
+        <div class="swatch"><div class="box" style="background:#FFFFFF"></div><div class="meta"><span class="name">Dark Text Primary</span><span class="hex">#FFFFFF</span></div></div>
+        <div class="swatch"><div class="box" style="background:#B0B4BA"></div><div class="meta"><span class="name">Dark Text Secondary</span><span class="hex">#B0B4BA</span></div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>State Colors</h2>
+      <div class="grid">
+        <div class="swatch"><div class="box" style="background:#1F7A1F"></div><div class="meta"><span class="name">Success</span><span class="hex">#1F7A1F</span></div></div>
+        <div class="swatch"><div class="box" style="background:#CFF5D8"></div><div class="meta"><span class="name">Success Background</span><span class="hex">#CFF5D8</span></div></div>
+        <div class="swatch"><div class="box" style="background:#C83434"></div><div class="meta"><span class="name">Error</span><span class="hex">#C83434</span></div></div>
+        <div class="swatch"><div class="box" style="background:#FCE8E8"></div><div class="meta"><span class="name">Error Background</span><span class="hex">#FCE8E8</span></div></div>
+        <div class="swatch"><div class="box" style="background:#C13E3E"></div><div class="meta"><span class="name">Danger Soft</span><span class="hex">#C13E3E</span></div></div>
+        <div class="swatch"><div class="box" style="background:#A73737"></div><div class="meta"><span class="name">Danger Soft Pressed</span><span class="hex">#A73737</span></div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Complete Token Palette (theme.ts)</h2>
+      <p class="muted">Inventaire complet des couleurs déclarées dans <code>src/constants/theme.ts</code>.</p>
+      <div class="grid">
+        <div class="swatch"><div class="box" style="background:#000000"></div><div class="meta"><span class="name">Colors.light.text</span><span class="hex">#000000</span></div></div>
+        <div class="swatch"><div class="box" style="background:#FFFFFF"></div><div class="meta"><span class="name">Colors.light.background</span><span class="hex">#FFFFFF</span></div></div>
+        <div class="swatch"><div class="box" style="background:#F0F0F3"></div><div class="meta"><span class="name">Colors.light.backgroundElement</span><span class="hex">#F0F0F3</span></div></div>
+        <div class="swatch"><div class="box" style="background:#E0E1E6"></div><div class="meta"><span class="name">Colors.light.backgroundSelected</span><span class="hex">#E0E1E6</span></div></div>
+        <div class="swatch"><div class="box" style="background:#60646C"></div><div class="meta"><span class="name">Colors.light.textSecondary</span><span class="hex">#60646C</span></div></div>
+        <div class="swatch"><div class="box" style="background:#ffffff"></div><div class="meta"><span class="name">Colors.dark.text</span><span class="hex">#ffffff</span></div></div>
+        <div class="swatch"><div class="box" style="background:#202226"></div><div class="meta"><span class="name">Colors.dark.background</span><span class="hex">#202226</span></div></div>
+        <div class="swatch"><div class="box" style="background:#000000"></div><div class="meta"><span class="name">Colors.dark.backgroundElement</span><span class="hex">#000000</span></div></div>
+        <div class="swatch"><div class="box" style="background:#2E3135"></div><div class="meta"><span class="name">Colors.dark.backgroundSelected</span><span class="hex">#2E3135</span></div></div>
+        <div class="swatch"><div class="box" style="background:#B0B4BA"></div><div class="meta"><span class="name">Colors.dark.textSecondary</span><span class="hex">#B0B4BA</span></div></div>
+
+        <div class="swatch"><div class="box" style="background:#FF6600"></div><div class="meta"><span class="name">UIColors.brand.primary</span><span class="hex">#FF6600</span></div></div>
+        <div class="swatch"><div class="box" style="background:#E55C00"></div><div class="meta"><span class="name">UIColors.brand.primaryPressed</span><span class="hex">#E55C00</span></div></div>
+        <div class="swatch"><div class="box" style="background:#CC4A00"></div><div class="meta"><span class="name">UIColors.brand.headerBorder</span><span class="hex">#CC4A00</span></div></div>
+        <div class="swatch"><div class="box" style="background:#FFE8D6"></div><div class="meta"><span class="name">UIColors.brand.secondary</span><span class="hex">#FFE8D6</span></div></div>
+        <div class="swatch"><div class="box" style="background:#FFD2AE"></div><div class="meta"><span class="name">UIColors.brand.secondaryDark</span><span class="hex">#FFD2AE</span></div></div>
+
+        <div class="swatch"><div class="box" style="background:#FFFFFF"></div><div class="meta"><span class="name">UIColors.neutral.white</span><span class="hex">#FFFFFF</span></div></div>
+        <div class="swatch"><div class="box" style="background:#000000"></div><div class="meta"><span class="name">UIColors.neutral.black</span><span class="hex">#000000</span></div></div>
+        <div class="swatch"><div class="box" style="background:#A0A6AE"></div><div class="meta"><span class="name">UIColors.input.placeholder</span><span class="hex">#A0A6AE</span></div></div>
+        <div class="swatch"><div class="box" style="background:#B8BDC6"></div><div class="meta"><span class="name">UIColors.input.borderLight</span><span class="hex">#B8BDC6</span></div></div>
+        <div class="swatch"><div class="box" style="background:#5B616B"></div><div class="meta"><span class="name">UIColors.input.borderDark</span><span class="hex">#5B616B</span></div></div>
+        <div class="swatch"><div class="box" style="background:#444444"></div><div class="meta"><span class="name">UIColors.input.borderDarkSubtle</span><span class="hex">#444444</span></div></div>
+        <div class="swatch"><div class="box" style="background:#3C87F7"></div><div class="meta"><span class="name">UIColors.text.linkPrimary</span><span class="hex">#3C87F7</span></div></div>
+        <div class="swatch"><div class="box" style="background:#1A1A1A"></div><div class="meta"><span class="name">UIColors.shadow.light</span><span class="hex">#1A1A1A</span></div></div>
+        <div class="swatch"><div class="box" style="background:#B0B4BA"></div><div class="meta"><span class="name">UIColors.shadow.dark</span><span class="hex">#B0B4BA</span></div></div>
+
+        <div class="swatch"><div class="box" style="background:#1F7A1F"></div><div class="meta"><span class="name">UIColors.feedback.success</span><span class="hex">#1F7A1F</span></div></div>
+        <div class="swatch"><div class="box" style="background:#CFF5D8"></div><div class="meta"><span class="name">UIColors.feedback.successBg</span><span class="hex">#CFF5D8</span></div></div>
+        <div class="swatch"><div class="box" style="background:#C83434"></div><div class="meta"><span class="name">UIColors.feedback.error</span><span class="hex">#C83434</span></div></div>
+        <div class="swatch"><div class="box" style="background:#FCE8E8"></div><div class="meta"><span class="name">UIColors.feedback.errorBg</span><span class="hex">#FCE8E8</span></div></div>
+        <div class="swatch"><div class="box" style="background:#C13E3E"></div><div class="meta"><span class="name">UIColors.danger.soft</span><span class="hex">#C13E3E</span></div></div>
+        <div class="swatch"><div class="box" style="background:#A73737"></div><div class="meta"><span class="name">UIColors.danger.softPressed</span><span class="hex">#A73737</span></div></div>
+        <div class="swatch"><div class="box" style="background:#000000"></div><div class="meta"><span class="name">UIColors.button.dark</span><span class="hex">#000000</span></div></div>
+        <div class="swatch"><div class="box" style="background:#1A1A1A"></div><div class="meta"><span class="name">UIColors.button.darkPressed</span><span class="hex">#1A1A1A</span></div></div>
+        <div class="swatch"><div class="box" style="background:#23262A"></div><div class="meta"><span class="name">UIColors.button.darkPressedStrong</span><span class="hex">#23262A</span></div></div>
+        <div class="swatch"><div class="box" style="background:#2E333A"></div><div class="meta"><span class="name">UIColors.state.disabledDark</span><span class="hex">#2E333A</span></div></div>
+        <div class="swatch"><div class="box" style="background:#DADDE3"></div><div class="meta"><span class="name">UIColors.state.disabledLight</span><span class="hex">#DADDE3</span></div></div>
+        <div class="swatch"><div class="box" style="background:#3C9FFE"></div><div class="meta"><span class="name">UIColors.splash.gradientStart</span><span class="hex">#3C9FFE</span></div></div>
+        <div class="swatch"><div class="box" style="background:#0274DF"></div><div class="meta"><span class="name">UIColors.splash.gradientEnd</span><span class="hex">#0274DF</span></div></div>
+        <div class="swatch"><div class="box" style="background:#208AEF"></div><div class="meta"><span class="name">UIColors.splash.background</span><span class="hex">#208AEF</span></div></div>
+
+        <div class="swatch"><div class="box" style="background:#D65500"></div><div class="meta"><span class="name">UIColors.icon.inactiveOnOrangeBar</span><span class="hex">#D65500</span></div></div>
+        <div class="swatch"><div class="box" style="background:#505760"></div><div class="meta"><span class="name">UIColors.icon.inactiveOnRecentLightBar</span><span class="hex">#505760</span></div></div>
+        <div class="swatch"><div class="box" style="background:#363B42"></div><div class="meta"><span class="name">UIColors.icon.inactiveOnRecentDarkBar</span><span class="hex">#363B42</span></div></div>
+
+        <div class="swatch"><div class="box" style="background:#FF6600"></div><div class="meta"><span class="name">noteCards.matching.band</span><span class="hex">#FF6600</span></div></div>
+        <div class="swatch"><div class="box" style="background:#FFE8D6"></div><div class="meta"><span class="name">noteCards.matching.background</span><span class="hex">#FFE8D6</span></div></div>
+        <div class="swatch"><div class="box" style="background:#FFD8B8"></div><div class="meta"><span class="name">noteCards.matching.backgroundPressed</span><span class="hex">#FFD8B8</span></div></div>
+        <div class="swatch"><div class="box" style="background:#000000"></div><div class="meta"><span class="name">noteCards.matching.label/valueText</span><span class="hex">#000000</span></div></div>
+        <div class="swatch"><div class="box" style="background:#FFFFFF"></div><div class="meta"><span class="name">noteCards.matching.artistText</span><span class="hex">#FFFFFF</span></div></div>
+
+        <div class="swatch"><div class="box" style="background:#000000"></div><div class="meta"><span class="name">noteCards.recent.light.band</span><span class="hex">#000000</span></div></div>
+        <div class="swatch"><div class="box" style="background:#F0F0F3"></div><div class="meta"><span class="name">noteCards.recent.light.background</span><span class="hex">#F0F0F3</span></div></div>
+        <div class="swatch"><div class="box" style="background:#E0E1E6"></div><div class="meta"><span class="name">noteCards.recent.light.backgroundPressed</span><span class="hex">#E0E1E6</span></div></div>
+        <div class="swatch"><div class="box" style="background:#000000"></div><div class="meta"><span class="name">noteCards.recent.light.label/valueText</span><span class="hex">#000000</span></div></div>
+        <div class="swatch"><div class="box" style="background:#FFFFFF"></div><div class="meta"><span class="name">noteCards.recent.light.artistText</span><span class="hex">#FFFFFF</span></div></div>
+
+        <div class="swatch"><div class="box" style="background:#5B616B"></div><div class="meta"><span class="name">noteCards.recent.dark.band</span><span class="hex">#5B616B</span></div></div>
+        <div class="swatch"><div class="box" style="background:#000000"></div><div class="meta"><span class="name">noteCards.recent.dark.background</span><span class="hex">#000000</span></div></div>
+        <div class="swatch"><div class="box" style="background:#1A1A1A"></div><div class="meta"><span class="name">noteCards.recent.dark.backgroundPressed</span><span class="hex">#1A1A1A</span></div></div>
+        <div class="swatch"><div class="box" style="background:#FFFFFF"></div><div class="meta"><span class="name">noteCards.recent.dark.label/value/artistText</span><span class="hex">#FFFFFF</span></div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Header Bar Preview (Halo + bord bas)</h2>
+      <div class="demo">
+        <div class="panel light">
+          <strong>Light theme</strong>
+          <div class="header-demo">
+            <div class="header-bar light">Capture New Note</div>
+            <div class="header-content">Le contenu défile visuellement sous la barre.</div>
+          </div>
+        </div>
+        <div class="panel dark">
+          <strong>Dark theme</strong>
+          <div class="header-demo">
+            <div class="header-bar dark">Search for Notes</div>
+            <div class="header-content">Halo orange léger, plus présent en mode sombre.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Icon Preview (No circles)</h2>
+      <p class="muted">Simulation en contexte des icônes focus/favori sans rond, avec conventions finales par écran/thème.</p>
+      <div class="icon-context">
+        <div class="mock">
+          <div class="mock-header bar-matching">
+            <div class="group">
+              <span class="icon-btn">⏮</span>
+              <span class="icon-btn">◀</span>
+              <span class="icon-btn">☰</span>
+            </div>
+            <span>NOTE</span>
+            <div class="group right">
+              <span class="icon-btn heart-off-orange">♥</span>
+              <span class="icon-btn">▶</span>
+              <span class="icon-btn">⏭</span>
+            </div>
+          </div>
+          <div class="mock-body">NOTE header: favorite OFF = #D65500, focus icon not used in this header.</div>
+        </div>
+
+        <div class="mock">
+          <div class="mock-header bar-matching">
+            <div class="group">
+              <span class="icon-btn">⏮</span>
+              <span class="icon-btn">◀</span>
+              <span class="icon-btn">☰</span>
+            </div>
+            <span>NOTE</span>
+            <div class="group right">
+              <span class="icon-btn heart-on-white">♥</span>
+              <span class="icon-btn">▶</span>
+              <span class="icon-btn">⏭</span>
+            </div>
+          </div>
+          <div class="mock-body">NOTE header: favorite ON = white.</div>
+        </div>
+
+        <div class="mock">
+          <div class="mock-header bar-matching">
+            <div class="group">
+              <span class="icon-btn icon-note-inactive">⏮</span>
+              <span class="icon-btn icon-note-inactive">◀</span>
+              <span class="icon-btn">☰</span>
+            </div>
+            <span>NOTE</span>
+            <div class="group right">
+              <span class="icon-btn heart-off-orange">♥</span>
+              <span class="icon-btn">▶</span>
+              <span class="icon-btn">⏭</span>
+            </div>
+          </div>
+          <div class="mock-body">NOTE header example: previous navigation buttons inactive (dimmed).</div>
+        </div>
+
+        <div class="mock">
+          <div class="mock-header bar-matching">
+            <div class="group">
+              <span class="icon-btn">⏮</span>
+              <span class="icon-btn">◀</span>
+              <span class="icon-btn">☰</span>
+            </div>
+            <span>NOTE</span>
+            <div class="group right">
+              <span class="icon-btn heart-on-white">♥</span>
+              <span class="icon-btn icon-note-inactive">▶</span>
+              <span class="icon-btn icon-note-inactive">⏭</span>
+            </div>
+          </div>
+          <div class="mock-body">NOTE header example: next navigation buttons inactive (dimmed).</div>
+        </div>
+
+        <div class="mock">
+          <div class="mock-header bar-matching">
+            <div class="group">
+              <span class="icon-btn icon-note-inactive">⏮</span>
+              <span class="icon-btn icon-note-inactive">◀</span>
+              <span class="icon-btn">☰</span>
+            </div>
+            <span>NOTE</span>
+            <div class="group right">
+              <span class="icon-btn heart-off-orange">♥</span>
+              <span class="icon-btn icon-note-inactive">▶</span>
+              <span class="icon-btn icon-note-inactive">⏭</span>
+            </div>
+          </div>
+          <div class="mock-body">NOTE header example: both sides inactive (single-note edge case).</div>
+        </div>
+
+        <div class="mock">
+          <div class="mock-header bar-matching">
+            <div class="artist-group">
+              <span class="artist-label">Artist</span>
+              <span class="artist-value">Aether Bloom</span>
+            </div>
+            <div class="group right">
+              <span class="icon-btn hand-white"><ion-icon name="hand-left"></ion-icon></span>
+              <span class="icon-btn heart-off-orange">♥</span>
+            </div>
+          </div>
+          <div class="mock-body">SEARCH result bar (orange): hand is placed at right, immediately left of heart (current app layout).</div>
+        </div>
+
+        <div class="mock">
+          <div class="mock-header bar-matching">
+            <div class="artist-group">
+              <span class="artist-label">Artist</span>
+              <span class="artist-value">Aether Bloom</span>
+            </div>
+            <div class="group right">
+              <span class="icon-btn hand-white"><ion-icon name="hand-left"></ion-icon></span>
+              <span class="icon-btn heart-on-white">♥</span>
+            </div>
+          </div>
+          <div class="mock-body">SEARCH result bar (orange): same placement, favorite ON in white.</div>
+        </div>
+
+        <div class="mock">
+          <div class="mock-header bar-recent-light">
+            <div class="artist-group">
+              <span class="artist-label">Artist</span>
+              <span class="artist-value">Aether Bloom</span>
+            </div>
+            <div class="group right">
+              <span class="icon-btn hand-white"><ion-icon name="hand-left"></ion-icon></span>
+              <span class="icon-btn heart-off-recent-light">♥</span>
+            </div>
+          </div>
+          <div class="mock-body">HOME/SEARCH recent (light, black bar): hand white, heart OFF = #505760.</div>
+        </div>
+
+        <div class="mock">
+          <div class="mock-header bar-recent-light">
+            <div class="artist-group">
+              <span class="artist-label">Artist</span>
+              <span class="artist-value">Aether Bloom</span>
+            </div>
+            <div class="group right">
+              <span class="icon-btn hand-white"><ion-icon name="hand-left"></ion-icon></span>
+              <span class="icon-btn heart-on-white">♥</span>
+            </div>
+          </div>
+          <div class="mock-body">HOME/SEARCH recent (light, black bar): heart ON = white.</div>
+        </div>
+
+        <div class="mock dark">
+          <div class="mock-header bar-recent-dark">
+            <div class="artist-group">
+              <span class="artist-label">Artist</span>
+              <span class="artist-value">Aether Bloom</span>
+            </div>
+            <div class="group right">
+              <span class="icon-btn hand-white"><ion-icon name="hand-left"></ion-icon></span>
+              <span class="icon-btn heart-off-recent-dark">♥</span>
+            </div>
+          </div>
+          <div class="mock-body">HOME/SEARCH recent (dark, gray bar): hand white, heart OFF = #363B42.</div>
+        </div>
+
+        <div class="mock dark">
+          <div class="mock-header bar-recent-dark">
+            <div class="artist-group">
+              <span class="artist-label">Artist</span>
+              <span class="artist-value">Aether Bloom</span>
+            </div>
+            <div class="group right">
+              <span class="icon-btn hand-white"><ion-icon name="hand-left"></ion-icon></span>
+              <span class="icon-btn heart-on-white">♥</span>
+            </div>
+          </div>
+          <div class="mock-body">HOME/SEARCH recent (dark, gray bar): heart ON = white.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+<script type="module" src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.esm.js"></script>
+<script nomodule src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.js"></script>
+</html>

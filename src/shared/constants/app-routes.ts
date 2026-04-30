@@ -3,5 +3,6 @@ export const APP_ROUTES = {
   capture: 'capture',
   search: 'search',
   tools: 'tools',
+  debug: 'debug',
   note: 'note',
 } as const;

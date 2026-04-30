@@ -20,14 +20,25 @@ export function CaptureScreen() {
   const router = useRouter();
   const navigation = useNavigation();
   const form = useCaptureForm();
-  const params = useLocalSearchParams<{ editNoteId?: string | string[] }>();
+  const params = useLocalSearchParams<{
+    editNoteId?: string | string[];
+    returnFrom?: string | string[];
+    returnSessionId?: string | string[];
+    returnOriginId?: string | string[];
+    returnQuery?: string | string[];
+  }>();
   const editNoteId = Array.isArray(params.editNoteId) ? params.editNoteId[0] : params.editNoteId;
+  const returnFrom = Array.isArray(params.returnFrom) ? params.returnFrom[0] : params.returnFrom;
+  const returnSessionId = Array.isArray(params.returnSessionId) ? params.returnSessionId[0] : params.returnSessionId;
+  const returnOriginId = Array.isArray(params.returnOriginId) ? params.returnOriginId[0] : params.returnOriginId;
+  const returnQuery = Array.isArray(params.returnQuery) ? params.returnQuery[0] : params.returnQuery;
   const insets = useSafeAreaInsets();
   const isDark = useColorScheme() === 'dark';
   const scrollRef = useRef<ScrollView>(null);
   const setInitialFormValuesRef = useRef(form.setInitialFormValues);
   const [showSavedBanner, setShowSavedBanner] = useState(false);
   const [isEditMode, setIsEditMode] = useState(false);
+  const [resolvedEditNoteId, setResolvedEditNoteId] = useState<string | null>(null);
   const redirectTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
@@ -39,34 +50,52 @@ export function CaptureScreen() {
       let isActive = true;
       if (!editNoteId) {
         setIsEditMode(false);
+        setResolvedEditNoteId(null);
         setInitialFormValuesRef.current(INITIAL_CAPTURE_VALUES);
         return () => {
           isActive = false;
         };
       }
-      void getNoteById(editNoteId).then((note) => {
-        if (!isActive || !note) {
-          return;
-        }
-        setIsEditMode(true);
-        setInitialFormValuesRef.current({
-          artist: note.artist,
-          album: note.album,
-          title: note.title,
-          genre: note.genre,
-          startTime: note.startTime,
-          endTime: note.endTime,
-          description: note.description,
-          year: note.year,
-          duration: note.duration,
-          trackNumber: note.trackNumber,
-          tempo: note.tempo,
-          label: note.label,
-          isCompilation: note.isCompilation,
-          isMix: note.isMix,
-          comments: note.comments,
+      void getNoteById(editNoteId)
+        .then((note) => {
+          if (!isActive) {
+            return;
+          }
+          if (!note) {
+            setIsEditMode(false);
+            setResolvedEditNoteId(null);
+            setInitialFormValuesRef.current(INITIAL_CAPTURE_VALUES);
+            return;
+          }
+          setIsEditMode(true);
+          setResolvedEditNoteId(note.id);
+          setInitialFormValuesRef.current({
+            artist: note.artist,
+            album: note.album,
+            title: note.title,
+            genre: note.genre,
+            startTime: note.startTime,
+            endTime: note.endTime,
+            description: note.description,
+            year: note.year,
+            duration: note.duration,
+            trackNumber: note.trackNumber,
+            tempo: note.tempo,
+            label: note.label,
+            isCompilation: note.isCompilation,
+            isMix: note.isMix,
+            comments: note.comments,
+          });
+        })
+        .catch(() => {
+          if (!isActive) {
+            return;
+          }
+          setIsEditMode(false);
+          setResolvedEditNoteId(null);
+          setInitialFormValuesRef.current(INITIAL_CAPTURE_VALUES);
+          Alert.alert('Unable to load note', 'This note could not be loaded for editing.');
         });
-      });
       return () => {
         isActive = false;
       };
@@ -111,7 +140,15 @@ export function CaptureScreen() {
       comments: form.values.comments,
     };
     if (editNoteId) {
-      await updateNoteById(editNoteId, payload);
+      if (resolvedEditNoteId !== editNoteId) {
+        Alert.alert('Note unavailable', 'This note no longer exists. Please go back and select another note.');
+        return;
+      }
+      const updated = await updateNoteById(editNoteId, payload);
+      if (!updated) {
+        Alert.alert('Update failed', 'This note could not be updated because it no longer exists.');
+        return;
+      }
       await refreshRecentNotes();
     } else {
       await addRecentNote(payload);
@@ -125,7 +162,16 @@ export function CaptureScreen() {
     redirectTimer.current = setTimeout(() => {
       setShowSavedBanner(false);
       if (editNoteId) {
-        router.push(`/${APP_ROUTES.note}/${editNoteId}`);
+        router.push({
+          pathname: `/${APP_ROUTES.note}/${editNoteId}`,
+          params: {
+            from: returnFrom ?? '',
+            sessionId: returnSessionId ?? '',
+            originId: returnOriginId ?? '',
+            focusedNoteId: editNoteId,
+            q: returnQuery ?? '',
+          },
+        });
         return;
       }
       router.push(`/${APP_ROUTES.home}`);

@@ -45,7 +45,7 @@ Rôle: transformer le PRD en epics, stories, critères d'acceptation, puis en pl
 ### D. Conception UX
 
 - `ux-design-specification.md`
-- `ui-color-preview.html`
+- `ui-preview.html`
 
 Rôle: définir la logique d'usage, la navigation, le système visuel, les wireflows, et le backlog UX exécutable.
 

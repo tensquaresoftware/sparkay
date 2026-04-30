@@ -41,6 +41,15 @@ export const UIColors = {
   input: {
     placeholder: '#A0A6AE',
     borderLight: '#B8BDC6',
+    borderDark: '#5B616B',
+    borderDarkSubtle: '#444444',
+  },
+  text: {
+    linkPrimary: '#3C87F7',
+  },
+  shadow: {
+    light: '#1A1A1A',
+    dark: '#B0B4BA',
   },
   feedback: {
     success: '#1F7A1F',
@@ -55,6 +64,21 @@ export const UIColors = {
   button: {
     dark: '#000000',
     darkPressed: '#1A1A1A',
+    darkPressedStrong: '#23262A',
+  },
+  state: {
+    disabledDark: '#2E333A',
+    disabledLight: '#DADDE3',
+  },
+  splash: {
+    gradientStart: '#3C9FFE',
+    gradientEnd: '#0274DF',
+    background: '#208AEF',
+  },
+  icon: {
+    inactiveOnOrangeBar: '#D65500',
+    inactiveOnRecentLightBar: '#505760',
+    inactiveOnRecentDarkBar: '#363B42',
   },
   noteCards: {
     matching: {

@@ -65,3 +65,11 @@ Conclusion : l'anticipation est **acceptable** et utile produit, mais doit être
 
 - Les artefacts de planning (`PRD`, `UX`, `Architecture`, `Epics`, `Readiness`) sont présents et alignés.
 - Le recheck readiness précédent indiquait `READY` ; l'enjeu est maintenant la discipline de cycle d'implémentation.
+
+## Addendum de synchronisation (2026-04-29 soirée)
+
+- Story `V1.7` livrée en code et passée en statut `Review` dans `sprint-status.yaml`.
+- Story `V1.8a` livrée en code et passée en statut `Review` dans `sprint-status.yaml`.
+- Story `V1.8` avancée (contexte retour liste/recherche) et positionnée `in-progress`.
+- Synchronisation docs UI effectuée : renommage preview vers `ui-preview.html` et mise à jour des références.
+- Écart process assumé : plusieurs ajustements UX ont été intégrés pendant le flux `Dev Story`, puis rattachés a posteriori aux stories V1.7/V1.8a pour préserver la traçabilité.

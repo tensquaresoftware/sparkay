@@ -24,10 +24,10 @@ export function HomeScreen() {
   const [focusedNoteId, setFocusedNoteId] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!focusedFromParams) {
+    if (focusedFromParams === undefined) {
       return;
     }
-    setFocusedNoteId(focusedFromParams);
+    setFocusedNoteId(focusedFromParams || null);
   }, [focusTick, focusedFromParams]);
 
   return (

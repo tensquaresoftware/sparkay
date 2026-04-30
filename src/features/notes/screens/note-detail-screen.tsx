@@ -10,6 +10,7 @@ import { ThemedView } from '@/components/themed-view';
 import { Spacing, UIColors } from '@/constants/theme';
 import { deleteNoteById, getNoteById, type PersistedNote } from '@/data/db/notes-db';
 import { refreshRecentNotes } from '@/features/home/store/recent-notes-store';
+import { toggleFavoriteNote, useFavoriteNoteIds } from '@/features/notes/store/favorite-notes-store';
 import { getNoteNavigationSession } from '@/features/notes/store/note-navigation-session-store';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { APP_ROUTES } from '@/shared/constants/app-routes';
@@ -44,6 +45,7 @@ export function NoteDetailScreen() {
   const [note, setNote] = useState<PersistedNote | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isDeleting, setIsDeleting] = useState(false);
+  const favoriteNoteIds = useFavoriteNoteIds();
   const session = getNoteNavigationSession(sessionId);
   const sourceIds =
     session?.ids ??
@@ -66,6 +68,7 @@ export function NoteDetailScreen() {
   const previousId = hasPrevious ? sourceIds[currentIndex - 1] : null;
   const nextId = hasNext ? sourceIds[currentIndex + 1] : null;
   const lastId = hasIndexedList ? sourceIds[sourceIds.length - 1] : null;
+  const isFavorite = note ? favoriteNoteIds.has(note.id) : false;
 
   useFocusEffect(
     useCallback(() => {
@@ -77,13 +80,22 @@ export function NoteDetailScreen() {
         };
       }
       setIsLoading(true);
-      void getNoteById(id).then((loaded) => {
-        if (!isActive) {
-          return;
-        }
-        setNote(loaded);
-        setIsLoading(false);
-      });
+      void getNoteById(id)
+        .then((loaded) => {
+          if (!isActive) {
+            return;
+          }
+          setNote(loaded);
+          setIsLoading(false);
+        })
+        .catch(() => {
+          if (!isActive) {
+            return;
+          }
+          setNote(null);
+          setIsLoading(false);
+          Alert.alert('Unable to load note', 'An error occurred while loading this note.');
+        });
       return () => {
         isActive = false;
       };
@@ -126,6 +138,8 @@ export function NoteDetailScreen() {
               return;
             }
             router.replace(`/${APP_ROUTES.home}`);
+          } catch {
+            Alert.alert('Delete failed', 'This note could not be deleted. Please try again.');
           } finally {
             setIsDeleting(false);
           }
@@ -138,15 +152,25 @@ export function NoteDetailScreen() {
     if (!note) {
       return;
     }
-    router.push({ pathname: `/${APP_ROUTES.capture}`, params: { editNoteId: note.id } });
+    router.push({
+      pathname: `/${APP_ROUTES.capture}`,
+      params: {
+        editNoteId: note.id,
+        returnFrom: source ?? '',
+        returnSessionId: sessionId ?? '',
+        returnOriginId: sourceOriginId,
+        returnQuery: sourceQuery ?? '',
+      },
+    });
   }
 
   function handleReturnToList() {
+    const focusedTargetId = id ?? sourceOriginId;
     if (source === APP_ROUTES.search) {
       router.push({
         pathname: `/${APP_ROUTES.search}`,
         params: {
-          focusedNoteId: sourceOriginId,
+          focusedNoteId: focusedTargetId,
           focusTick: String(Date.now()),
           q: sourceQuery ?? '',
         },
@@ -157,13 +181,13 @@ export function NoteDetailScreen() {
       router.push({
         pathname: `/${APP_ROUTES.home}`,
         params: {
-          focusedNoteId: sourceOriginId,
+          focusedNoteId: focusedTargetId,
           focusTick: String(Date.now()),
         },
       });
       return;
     }
-    router.back();
+    router.replace(`/${APP_ROUTES.home}`);
   }
 
   function handlePrevious() {
@@ -248,7 +272,7 @@ export function NoteDetailScreen() {
               <Ionicons
                 name="play-skip-back"
                 size={16}
-                color={!hasFirst ? '#F07A2A' : UIColors.neutral.white}
+                color={!hasFirst ? UIColors.icon.inactiveOnOrangeBar : UIColors.neutral.white}
               />
             </Pressable>
             <Pressable
@@ -257,9 +281,10 @@ export function NoteDetailScreen() {
               hitSlop={8}
               style={[styles.backButton, !hasPrevious ? styles.navButtonDisabled : null]}>
               <Ionicons
-                name="caret-back"
+                name="play"
                 size={16}
-                color={!hasPrevious ? '#F07A2A' : UIColors.neutral.white}
+                style={styles.previousTriangleIcon}
+                color={!hasPrevious ? UIColors.icon.inactiveOnOrangeBar : UIColors.neutral.white}
               />
             </Pressable>
             <Pressable onPress={handleReturnToList} hitSlop={8} style={styles.listButton}>
@@ -268,15 +293,26 @@ export function NoteDetailScreen() {
           </View>
           <ThemedText style={styles.headerTitle}>Note</ThemedText>
           <View style={styles.rightActions}>
+            {note ? (
+              <Pressable onPress={() => toggleFavoriteNote(note.id)} hitSlop={8} style={styles.favoriteHeaderButton}>
+                <Ionicons
+                  name={isFavorite ? 'heart' : 'heart'}
+                  size={17}
+                  style={styles.favoriteHeaderIcon}
+                  color={isFavorite ? UIColors.neutral.white : UIColors.icon.inactiveOnOrangeBar}
+                />
+              </Pressable>
+            ) : null}
             <Pressable
               onPress={handleNext}
               disabled={!hasNext}
               hitSlop={8}
               style={[styles.nextButton, !hasNext ? styles.navButtonDisabled : null]}>
               <Ionicons
-              name="caret-forward"
+              name="play"
                 size={16}
-                color={!hasNext ? '#F07A2A' : UIColors.neutral.white}
+                style={styles.nextTriangleIcon}
+                color={!hasNext ? UIColors.icon.inactiveOnOrangeBar : UIColors.neutral.white}
               />
             </Pressable>
             <Pressable
@@ -287,7 +323,7 @@ export function NoteDetailScreen() {
               <Ionicons
                 name="play-skip-forward"
                 size={16}
-                color={!hasLast ? '#F07A2A' : UIColors.neutral.white}
+                color={!hasLast ? UIColors.icon.inactiveOnOrangeBar : UIColors.neutral.white}
               />
             </Pressable>
           </View>
@@ -323,7 +359,9 @@ export function NoteDetailScreen() {
                     MUSICAL EVENT
                   </ThemedText>
                 </View>
-                <ThemedText type="small" style={styles.sectionBodyText}>
+                <ThemedText
+                  type="small"
+                  style={[styles.sectionBodyText, { color: UIColors.neutral.black }]}>
                   {note.description}
                 </ThemedText>
               </ThemedView>
@@ -378,7 +416,7 @@ export function NoteDetailScreen() {
                     styles.secondaryAction,
                     {
                       backgroundColor: isDeleting
-                        ? (isDark ? '#2E333A' : '#DADDE3')
+                        ? (isDark ? UIColors.state.disabledDark : UIColors.state.disabledLight)
                         : pressed
                           ? UIColors.danger.softPressed
                           : UIColors.danger.soft,
@@ -446,49 +484,44 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   backButton: {
-    width: 26,
-    height: 26,
-    borderRadius: 13,
-    backgroundColor: 'rgba(0,0,0,0.16)',
+    width: 18,
+    height: 18,
     alignItems: 'center',
     justifyContent: 'center',
     zIndex: 2,
   },
   leftActions: {
     position: 'absolute',
-    left: -12,
+    left: 0,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: Spacing.one,
+    gap: Spacing.two,
     zIndex: 2,
   },
   rightActions: {
     position: 'absolute',
-    right: -12,
+    right: 0,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: Spacing.one,
+    gap: Spacing.two,
     zIndex: 2,
   },
   listButton: {
-    width: 26,
-    height: 26,
-    borderRadius: 13,
-    backgroundColor: 'rgba(0,0,0,0.16)',
+    width: 18,
+    height: 18,
     alignItems: 'center',
     justifyContent: 'center',
+    transform: [{ translateX: 5 }],
   },
   nextButton: {
-    width: 26,
-    height: 26,
-    borderRadius: 13,
-    backgroundColor: 'rgba(0,0,0,0.16)',
+    width: 18,
+    height: 18,
     alignItems: 'center',
     justifyContent: 'center',
     zIndex: 2,
   },
   navButtonDisabled: {
-    backgroundColor: 'rgba(0,0,0,0.16)',
+    opacity: 1,
   },
   content: {
     width: '100%',
@@ -518,9 +551,25 @@ const styles = StyleSheet.create({
   sectionTitleBarText: {
     color: UIColors.neutral.white,
   },
+  favoriteHeaderButton: {
+    width: 18,
+    height: 18,
+    alignItems: 'center',
+    justifyContent: 'center',
+    zIndex: 2,
+    transform: [{ translateX: -3 }],
+  },
+  favoriteHeaderIcon: {
+    marginTop: 1,
+  },
+  previousTriangleIcon: {
+    transform: [{ scaleX: -1 }, { translateX: -1 }],
+  },
+  nextTriangleIcon: {
+    transform: [{ translateX: 1 }],
+  },
   sectionBodyText: {
     paddingHorizontal: Spacing.two,
-    color: UIColors.neutral.black,
   },
   row: {
     flexDirection: 'row',

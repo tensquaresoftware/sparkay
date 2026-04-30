@@ -52,7 +52,12 @@ export function toggleFavoriteNote(id: string) {
   }
   favoriteIds = next;
   emit();
-  void setNoteFavoriteStatus(id, willBeFavorite).catch(() => {
-    void refreshFavoriteNoteIds();
-  });
+  void setNoteFavoriteStatus(id, willBeFavorite)
+    .then(() => {
+      // Always reconcile with DB to avoid cross-screen stale states.
+      void refreshFavoriteNoteIds();
+    })
+    .catch(() => {
+      void refreshFavoriteNoteIds();
+    });
 }

@@ -168,6 +168,7 @@ export async function importNotesStrictFromRows(notes: NewNoteInput[]) {
 export async function clearAllNotes() {
   await initNotesDb();
   const db = await getDb();
+  await db.runAsync('DELETE FROM favorite_notes');
   await db.runAsync('DELETE FROM notes');
 }
 
@@ -200,11 +201,11 @@ export async function getNoteById(id: string): Promise<PersistedNote | null> {
   };
 }
 
-export async function updateNoteById(id: string, note: NewNoteInput) {
+export async function updateNoteById(id: string, note: NewNoteInput): Promise<boolean> {
   await initNotesDb();
   const db = await getDb();
   const now = Date.now();
-  await db.runAsync(
+  const result = await db.runAsync(
     `UPDATE notes SET
       artist = ?,
       album = ?,
@@ -243,6 +244,7 @@ export async function updateNoteById(id: string, note: NewNoteInput) {
       id,
     ]
   );
+  return (result.changes ?? 0) > 0;
 }
 
 export async function deleteNoteById(id: string) {
@@ -277,6 +279,7 @@ export async function setNoteFavoriteStatus(noteId: string, isFavorite: boolean)
 export async function resetNotesDatabase() {
   const db = await getDb();
   await db.execAsync(`
+    DROP TABLE IF EXISTS favorite_notes;
     DROP TABLE IF EXISTS notes;
   `);
   initialized = false;

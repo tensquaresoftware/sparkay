@@ -2,7 +2,7 @@
 
 ## Statut
 
-Ready for Dev
+done
 
 ## Pourquoi cette story maintenant
 
@@ -101,3 +101,21 @@ afin de comparer rapidement plusieurs notes sans casser mon flow créatif.
 - AC 1 à 8 validés
 - Tests manuels exécutés
 - Régression lint/test: OK
+
+## Synchronisation BMAD (2026-04-29)
+
+- Implémentation réalisée et étendue :
+  - navigation séquentielle depuis détail (précédente/suivante)
+  - ajout navigation rapide première/dernière note
+  - bouton dédié de retour direct à la liste source
+  - conservation du contexte source (`home/search`, ids, query, origine)
+- Marqueur de note d'origine rendu dans la barre artiste des vignettes (icône main), avec retour contextualisé.
+- Statut mis à `Review` pour enclencher la suite BMAD recommandée : `[CR] Code Review`.
+
+### Review Findings
+
+- [x] [Review][Decision] Comportement du bouton gauche non aligné avec la règle UX story — décision prise: conserver l'UI actuelle (bouton précédente + bouton retour liste séparé) et considérer la story alignée sur ce résultat produit.
+- [x] [Review][Decision] Navigation rapide `première/dernière` ajoutée hors portée initiale — décision prise: conserver officiellement cette extension dans V1.8a.
+
+- [x] [Review][Patch] Retour vers liste doit focaliser la note courante, pas la note d'origine [`src/features/notes/screens/note-detail-screen.tsx`]
+- [x] [Review][Patch] Prévoir un fallback explicite vers `home` si retour liste sans source exploitable (`router.back()` insuffisant en deep-link) [`src/features/notes/screens/note-detail-screen.tsx`]

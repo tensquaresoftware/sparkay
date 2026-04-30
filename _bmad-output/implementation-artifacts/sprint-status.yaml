@@ -1,5 +1,5 @@
 # generated: 2026-04-29T19:13:53Z
-# last_updated: 2026-04-29T20:37:26Z
+# last_updated: 2026-04-30T20:12:00Z
 # project: Sparkae
 # project_key: NOKEY
 # tracking_system: file-system
@@ -35,7 +35,7 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 
 generated: 2026-04-29T19:13:53Z
-last_updated: 2026-04-29T20:37:26Z
+last_updated: 2026-05-01T01:19:00Z
 project: Sparkae
 project_key: NOKEY
 tracking_system: file-system
@@ -81,9 +81,15 @@ development_status:
   v1-4-afficher-le-feedback-de-sauvegarde-et-les-suites-daction: done
   v1-5-implementer-la-recherche-texte-plus-aide-operateurs: done
   v1-6-ajouter-filtres-rapides-et-liste-de-resultats-compacte: in-progress
-  v1-7-construire-detail-note-avec-edition-suppression-securisees: ready-for-dev
-  v1-8-preserver-le-contexte-de-recherche-au-retour-du-detail: backlog
-  v1-8a-navigation-sequentielle-depuis-detail: ready-for-dev
+  v1-7-construire-detail-note-avec-edition-suppression-securisees: done
+  v1-8-preserver-le-contexte-de-recherche-au-retour-du-detail: in-progress
+  v1-8a-navigation-sequentielle-depuis-detail: done
   v1-9-ajouter-les-parametres-utilitaires-v1: in-progress
   v1-10-couvrir-les-exigences-transverses-offline-et-accessibilite: in-progress
+  v1-11-ajouter-favori-depuis-vue-detail: review
+  v1-12-mode-pagination-toggle-home-search: ready-for-dev
+  v1-13-polish-pagination-etats-limites: ready-for-dev
+  v1-14-ajouter-bouton-clear-rapide-dans-search: review
+  v1-15-ajouter-bouton-clear-favorites-dans-system: ready-for-dev
+  v1-16-gerer-favoris-actif-inactif-dans-import-export-csv: ready-for-dev
   epic-v1-retrospective: optional

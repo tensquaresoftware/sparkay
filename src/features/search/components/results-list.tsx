@@ -26,20 +26,14 @@ export function ResultsList({ notes, variant, onPressNote, focusedNoteId }: Resu
       ? UIColors.noteCards.recent.dark
       : UIColors.noteCards.recent.light;
 
-  const favoriteButtonBackgroundColor = isMatching
-    ? 'rgba(0,0,0,0.16)'
-    : isDark
-      ? 'rgba(0,0,0,0.26)'
-      : '#2F3339';
-
   function getFavoriteIconColor(isFavorite: boolean) {
     if (isMatching) {
-      return isFavorite ? UIColors.neutral.white : '#F07A2A';
+      return isFavorite ? UIColors.neutral.white : UIColors.icon.inactiveOnOrangeBar;
     }
     if (isDark) {
-      return isFavorite ? UIColors.brand.primary : Colors.dark.textSecondary;
+      return isFavorite ? UIColors.neutral.white : UIColors.icon.inactiveOnRecentDarkBar;
     }
-    return isFavorite ? UIColors.brand.primary : Colors.dark.textSecondary;
+    return isFavorite ? UIColors.neutral.white : UIColors.icon.inactiveOnRecentLightBar;
   }
 
   if (notes.length === 0) {
@@ -85,13 +79,13 @@ export function ResultsList({ notes, variant, onPressNote, focusedNoteId }: Resu
                 </View>
                 <View style={styles.rightIcons}>
                   {note.id === focusedNoteId ? (
-                    <View style={[styles.originMarker, { backgroundColor: favoriteButtonBackgroundColor }]}>
+                    <View style={styles.originMarker}>
                       <Ionicons name="hand-left" size={13} color={UIColors.neutral.white} style={styles.originHandIcon} />
                     </View>
                   ) : null}
                   <Pressable
                     hitSlop={8}
-                    style={[styles.favoriteButton, { backgroundColor: favoriteButtonBackgroundColor }]}
+                    style={styles.favoriteButton}
                     onPress={(event) => {
                       event.stopPropagation();
                       toggleFavoriteNote(note.id);
@@ -129,7 +123,9 @@ export function ResultsList({ notes, variant, onPressNote, focusedNoteId }: Resu
                 {note.genre}
               </ThemedText>
             </View>
-            <ThemedText type="small" style={styles.createdAt}>
+            <ThemedText
+              type="small"
+              style={[styles.createdAt, { color: Colors.light.textSecondary }]}>
               Note created on {formatCreatedAt(note.createdAt)}
             </ThemedText>
           </Pressable>
@@ -148,7 +144,7 @@ function formatCreatedAt(timestamp: number) {
 
 const styles = StyleSheet.create({
   list: {
-    gap: Spacing.two,
+    gap: Spacing.three,
   },
   itemWrapper: {
     position: 'relative',
@@ -181,9 +177,6 @@ const styles = StyleSheet.create({
     marginRight: -4,
   },
   originMarker: {
-    width: 20,
-    height: 20,
-    borderRadius: 10,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -191,10 +184,7 @@ const styles = StyleSheet.create({
     marginLeft: 1,
   },
   favoriteButton: {
-    width: 20,
-    height: 20,
-    borderRadius: 10,
-    backgroundColor: 'rgba(0,0,0,0.16)',
+    paddingHorizontal: 1,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -223,7 +213,6 @@ const styles = StyleSheet.create({
     fontSize: 11,
     marginTop: 2,
     paddingHorizontal: Spacing.two,
-    color: Colors.light.textSecondary,
   },
   artistLine: {
     fontWeight: 700,

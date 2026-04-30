@@ -61,7 +61,7 @@ export function ToolsScreen() {
   const [exportReport, setExportReport] = useState<ExportReport | null>(null);
   const [statsReport, setStatsReport] = useState<StatsReport | null>(null);
   const neutralCardBorderColor =
-    theme.background === Colors.dark.background ? '#5B616B' : UIColors.input.borderLight;
+    theme.background === Colors.dark.background ? UIColors.input.borderDark : UIColors.input.borderLight;
 
   const loadDatabaseStats = useCallback(async () => {
     const stats = await getNotesDatabaseStats();
@@ -260,7 +260,7 @@ export function ToolsScreen() {
                   backgroundColor:
                     theme.background === Colors.dark.background
                       ? pressed
-                        ? '#23262A'
+                        ? UIColors.button.darkPressedStrong
                         : theme.backgroundSelected
                       : pressed
                         ? UIColors.button.darkPressed
@@ -605,7 +605,7 @@ const styles = StyleSheet.create({
     padding: Spacing.two,
     gap: Spacing.two,
     borderWidth: 1,
-    borderColor: '#B8BDC6',
+    borderColor: UIColors.input.borderLight,
   },
   primaryAction: {
     flex: 1,
@@ -650,11 +650,11 @@ const styles = StyleSheet.create({
     paddingRight: Spacing.five,
     gap: Spacing.one,
     borderWidth: 1,
-    borderColor: '#B8BDC6',
+    borderColor: UIColors.input.borderLight,
   },
   databaseStateCard: {
-    backgroundColor: UIColors.feedback.successBg,
-    borderColor: UIColors.feedback.success,
+    backgroundColor: UIColors.noteCards.matching.background,
+    borderColor: UIColors.noteCards.matching.band,
   },
   successBanner: {
     borderRadius: 12,

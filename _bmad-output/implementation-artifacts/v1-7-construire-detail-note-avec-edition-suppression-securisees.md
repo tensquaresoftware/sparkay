@@ -2,7 +2,7 @@
 
 ## Statut
 
-Ready for Dev
+done
 
 ## Pourquoi cette story maintenant
 
@@ -19,7 +19,7 @@ afin de relire rapidement tout le contexte créatif (champs obligatoires + optio
 - Navigation vers un écran détail depuis toute vignette cliquable
 - Affichage de **tous les champs** d'une note :
   - obligatoires : artist, album, title, genre, startTime, endTime, description
-  - optionnels : trackNumber, duration, tempo, label, year, grouping, comments, isCompilation, isMix
+  - optionnels : trackNumber, duration, tempo, label, year, comments, isCompilation, isMix
 - Actions depuis le détail :
   - Modifier (ouvre capture pré-remplie)
   - Supprimer (confirmation explicite)
@@ -84,3 +84,25 @@ afin de relire rapidement tout le contexte créatif (champs obligatoires + optio
 - AC 1 à 8 validés
 - Tests manuels du plan ci-dessus exécutés
 - Aucune régression visible sur capture/recherche/export/import
+
+## Synchronisation BMAD (2026-04-29)
+
+- Implémentation réalisée côté application :
+  - route détail `note/[id]`
+  - affichage complet des champs
+  - actions modifier/supprimer
+  - cohérence visuelle Light/Dark
+- Des ajustements UX additionnels ont été livrés pendant l'implémentation (navigation détail enrichie, marqueur de note d'origine, favoris).
+- Statut mis à `Review` pour refléter un code livré mais encore en attente de revue BMAD formelle (`[CR] Code Review`).
+
+### Review Findings
+
+- [x] [Review][Decision] Champ `grouping` absent du flux détail/capture — décision prise: `grouping` est abandonné produit, remplacé par `isMix` et `isCompilation`; l'AC sera aligné sur ce périmètre.
+- [x] [Review][Decision] Changement de schéma (`favorite_notes`) hors portée story — décision prise: extension de scope acceptée officiellement dans V1.7 (fonctionnalité Favoris conservée dans cette story).
+
+- [x] [Review][Patch] Succès d'édition possible sur note inexistante + état formulaire périmé [`src/features/capture/screens/capture-screen.tsx`, `src/data/db/notes-db.ts`]
+- [x] [Review][Patch] Perte de contexte recherche après édition (params source/query non propagés) [`src/features/capture/screens/capture-screen.tsx`, `src/features/notes/screens/note-detail-screen.tsx`]
+- [x] [Review][Patch] Reset de focus ignoré quand `focusedNoteId=''` après suppression [`src/features/home/screens/home-screen.tsx`, `src/features/search/screens/search-screen.tsx`, `src/features/notes/screens/note-detail-screen.tsx`]
+- [x] [Review][Patch] Erreurs DB asynchrones non gérées sur chargement/suppression détail [`src/features/notes/screens/note-detail-screen.tsx`]
+- [x] [Review][Patch] Contrastes dark mode régressés (input recherche + texte de détail + metadata date) [`src/features/search/screens/search-screen.tsx`, `src/features/notes/screens/note-detail-screen.tsx`, `src/features/search/components/results-list.tsx`]
+- [x] [Review][Patch] Risque de favoris orphelins après clear/reset DB [`src/data/db/notes-db.ts`]
