@@ -10,6 +10,7 @@ import { ThemedView } from '@/components/themed-view';
 import { Spacing, UIColors } from '@/constants/theme';
 import { deleteNoteById, getNoteById, type PersistedNote } from '@/data/db/notes-db';
 import { refreshRecentNotes } from '@/features/home/store/recent-notes-store';
+import { getNoteNavigationSession } from '@/features/notes/store/note-navigation-session-store';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { APP_ROUTES } from '@/shared/constants/app-routes';
 import { getHeaderBarShadowStyle } from '@/shared/styles/header-bar-shadow';
@@ -24,6 +25,7 @@ export function NoteDetailScreen() {
     from?: string | string[];
     focusedNoteId?: string | string[];
     originId?: string | string[];
+    sessionId?: string | string[];
     ids?: string | string[];
     q?: string | string[];
   }>();
@@ -31,6 +33,7 @@ export function NoteDetailScreen() {
   const from = Array.isArray(params.from) ? params.from[0] : params.from;
   const focusedNoteId = Array.isArray(params.focusedNoteId) ? params.focusedNoteId[0] : params.focusedNoteId;
   const originId = Array.isArray(params.originId) ? params.originId[0] : params.originId;
+  const sessionId = Array.isArray(params.sessionId) ? params.sessionId[0] : params.sessionId;
   const idsParam = Array.isArray(params.ids) ? params.ids[0] : params.ids;
   const queryFromParams = Array.isArray(params.q) ? params.q[0] : params.q;
   const router = useRouter();
@@ -41,12 +44,18 @@ export function NoteDetailScreen() {
   const [note, setNote] = useState<PersistedNote | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isDeleting, setIsDeleting] = useState(false);
-  const sourceIds = idsParam
-    ? idsParam
-        .split(',')
-        .map((entry) => entry.trim())
-        .filter(Boolean)
-    : [];
+  const session = getNoteNavigationSession(sessionId);
+  const sourceIds =
+    session?.ids ??
+    (idsParam
+      ? idsParam
+          .split(',')
+          .map((entry) => entry.trim())
+          .filter(Boolean)
+      : []);
+  const source = session?.source ?? from;
+  const sourceQuery = session?.query ?? queryFromParams;
+  const sourceOriginId = session?.originId ?? originId ?? focusedNoteId ?? id ?? '';
   const currentIndex = id ? sourceIds.indexOf(id) : -1;
   const hasIndexedList = sourceIds.length > 0 && currentIndex >= 0;
   const hasFirst = hasIndexedList && currentIndex > 0;
@@ -95,7 +104,28 @@ export function NoteDetailScreen() {
           try {
             await deleteNoteById(note.id);
             await refreshRecentNotes();
-            router.replace(`/${APP_ROUTES.search}`);
+            if (source === APP_ROUTES.search) {
+              router.replace({
+                pathname: `/${APP_ROUTES.search}`,
+                params: {
+                  focusedNoteId: sourceOriginId === note.id ? '' : sourceOriginId,
+                  focusTick: String(Date.now()),
+                  q: sourceQuery ?? '',
+                },
+              });
+              return;
+            }
+            if (source === APP_ROUTES.home) {
+              router.replace({
+                pathname: `/${APP_ROUTES.home}`,
+                params: {
+                  focusedNoteId: sourceOriginId === note.id ? '' : sourceOriginId,
+                  focusTick: String(Date.now()),
+                },
+              });
+              return;
+            }
+            router.replace(`/${APP_ROUTES.home}`);
           } finally {
             setIsDeleting(false);
           }
@@ -112,22 +142,22 @@ export function NoteDetailScreen() {
   }
 
   function handleReturnToList() {
-    if (from === APP_ROUTES.search) {
+    if (source === APP_ROUTES.search) {
       router.push({
         pathname: `/${APP_ROUTES.search}`,
         params: {
-          focusedNoteId: originId ?? focusedNoteId ?? id,
+          focusedNoteId: sourceOriginId,
           focusTick: String(Date.now()),
-          q: queryFromParams ?? '',
+          q: sourceQuery ?? '',
         },
       });
       return;
     }
-    if (from === APP_ROUTES.home) {
+    if (source === APP_ROUTES.home) {
       router.push({
         pathname: `/${APP_ROUTES.home}`,
         params: {
-          focusedNoteId: originId ?? focusedNoteId ?? id,
+          focusedNoteId: sourceOriginId,
           focusTick: String(Date.now()),
         },
       });
@@ -145,9 +175,10 @@ export function NoteDetailScreen() {
       params: {
         from: from ?? '',
         focusedNoteId: previousId,
-        originId: originId ?? focusedNoteId ?? id,
+        originId: sourceOriginId,
+        sessionId: sessionId ?? '',
         ids: idsParam ?? '',
-        q: queryFromParams ?? '',
+        q: sourceQuery ?? '',
       },
     });
   }
@@ -161,9 +192,10 @@ export function NoteDetailScreen() {
       params: {
         from: from ?? '',
         focusedNoteId: firstId,
-        originId: originId ?? focusedNoteId ?? id,
+        originId: sourceOriginId,
+        sessionId: sessionId ?? '',
         ids: idsParam ?? '',
-        q: queryFromParams ?? '',
+        q: sourceQuery ?? '',
       },
     });
   }
@@ -177,9 +209,10 @@ export function NoteDetailScreen() {
       params: {
         from: from ?? '',
         focusedNoteId: nextId,
-        originId: originId ?? focusedNoteId ?? id,
+        originId: sourceOriginId,
+        sessionId: sessionId ?? '',
         ids: idsParam ?? '',
-        q: queryFromParams ?? '',
+        q: sourceQuery ?? '',
       },
     });
   }
@@ -193,9 +226,10 @@ export function NoteDetailScreen() {
       params: {
         from: from ?? '',
         focusedNoteId: lastId,
-        originId: originId ?? focusedNoteId ?? id,
+        originId: sourceOriginId,
+        sessionId: sessionId ?? '',
         ids: idsParam ?? '',
-        q: queryFromParams ?? '',
+        q: sourceQuery ?? '',
       },
     });
   }

@@ -78,6 +78,10 @@ export async function initNotesDb() {
     );
 
     CREATE INDEX IF NOT EXISTS idx_notes_created_at ON notes(created_at DESC);
+    CREATE TABLE IF NOT EXISTS favorite_notes (
+      note_id TEXT PRIMARY KEY NOT NULL,
+      created_at INTEGER NOT NULL
+    );
   `);
   initialized = true;
 }
@@ -244,7 +248,30 @@ export async function updateNoteById(id: string, note: NewNoteInput) {
 export async function deleteNoteById(id: string) {
   await initNotesDb();
   const db = await getDb();
+  await db.runAsync(`DELETE FROM favorite_notes WHERE note_id = ?`, [id]);
   await db.runAsync(`DELETE FROM notes WHERE id = ?`, [id]);
+}
+
+export async function listFavoriteNoteIds(): Promise<string[]> {
+  await initNotesDb();
+  const db = await getDb();
+  const rows = await db.getAllAsync<{ note_id: string }>(
+    `SELECT note_id FROM favorite_notes ORDER BY created_at DESC`
+  );
+  return rows.map((row) => row.note_id);
+}
+
+export async function setNoteFavoriteStatus(noteId: string, isFavorite: boolean) {
+  await initNotesDb();
+  const db = await getDb();
+  if (isFavorite) {
+    await db.runAsync(
+      `INSERT OR REPLACE INTO favorite_notes (note_id, created_at) VALUES (?, ?)`,
+      [noteId, Date.now()]
+    );
+    return;
+  }
+  await db.runAsync(`DELETE FROM favorite_notes WHERE note_id = ?`, [noteId]);
 }
 
 export async function resetNotesDatabase() {

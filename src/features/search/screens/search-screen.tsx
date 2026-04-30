@@ -6,6 +6,7 @@ import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Colors, Spacing, UIColors } from '@/constants/theme';
 import { useRecentNotes } from '@/features/home/store/recent-notes-store';
+import { createNoteNavigationSession } from '@/features/notes/store/note-navigation-session-store';
 import { ResultsList } from '@/features/search/components/results-list';
 import { SearchHelpCard } from '@/features/search/components/search-help-card';
 import { useSearch } from '@/features/search/hooks/use-search';
@@ -79,18 +80,24 @@ export function SearchScreen() {
             notes={filteredNotes}
             variant={hasQuery ? 'matching' : 'recent'}
             focusedNoteId={focusedNoteId}
-            onPressNote={(note) =>
+            onPressNote={(note) => {
+              const sessionId = createNoteNavigationSession({
+                source: 'search',
+                ids: filteredNotes.map((entry) => entry.id),
+                originId: note.id,
+                query,
+              });
               router.push({
                 pathname: `/${APP_ROUTES.note}/${note.id}`,
                 params: {
+                  sessionId,
                   from: APP_ROUTES.search,
                   focusedNoteId: note.id,
                   originId: note.id,
-                  ids: filteredNotes.map((entry) => entry.id).join(','),
                   q: query,
                 },
-              })
-            }
+              });
+            }}
           />
         </Pressable>
       </ThemedView>

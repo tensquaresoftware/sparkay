@@ -8,6 +8,7 @@ import { ThemedView } from '@/components/themed-view';
 import { Spacing, UIColors } from '@/constants/theme';
 import { APP_ROUTES } from '@/shared/constants/app-routes';
 import { useRecentNotes } from '@/features/home/store/recent-notes-store';
+import { createNoteNavigationSession } from '@/features/notes/store/note-navigation-session-store';
 import { ResultsList } from '@/features/search/components/results-list';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { getHeaderBarShadowStyle } from '@/shared/styles/header-bar-shadow';
@@ -83,17 +84,22 @@ export function HomeScreen() {
               notes={recentNotes}
               variant="recent"
               focusedNoteId={focusedNoteId}
-              onPressNote={(note) =>
+              onPressNote={(note) => {
+                const sessionId = createNoteNavigationSession({
+                  source: 'home',
+                  ids: recentNotes.map((entry) => entry.id),
+                  originId: note.id,
+                });
                 router.push({
                   pathname: `/${APP_ROUTES.note}/${note.id}`,
                   params: {
+                    sessionId,
                     from: APP_ROUTES.home,
                     focusedNoteId: note.id,
                     originId: note.id,
-                    ids: recentNotes.map((entry) => entry.id).join(','),
                   },
-                })
-              }
+                });
+              }}
             />
           </View>
         </Pressable>
