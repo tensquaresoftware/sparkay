@@ -11,8 +11,8 @@ export const Colors = {
   light: {
     text: '#000000',
     background: '#FFFFFF',
-    backgroundElement: '#F0F0F3',
-    backgroundSelected: '#E0E1E6',
+    backgroundElement: '#EBECF1',
+    backgroundSelected: '#DBDDE4',
     textSecondary: '#60646C',
   },
   dark: {
@@ -92,8 +92,8 @@ export const UIColors = {
     recent: {
       light: {
         band: '#000000',
-        background: '#F0F0F3',
-        backgroundPressed: '#E0E1E6',
+        background: '#EBECF1',
+        backgroundPressed: '#DBDDE4',
         labelText: '#000000',
         valueText: '#000000',
         artistText: '#FFFFFF',

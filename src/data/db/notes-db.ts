@@ -25,6 +25,7 @@ export type NewNoteInput = Omit<PersistedNote, 'id' | 'createdAt' | 'updatedAt'>
 export type ImportNoteInput = NewNoteInput & { isFavorite: boolean };
 export type NotesDatabaseStats = {
   totalNotes: number;
+  totalFavorites: number;
   distinctArtists: number;
   distinctAlbums: number;
   distinctTitles: number;
@@ -379,6 +380,7 @@ export async function listAllNotes(): Promise<PersistedNote[]> {
 
 type StatsRow = {
   total_notes: number;
+  total_favorites: number;
   distinct_artists: number;
   distinct_albums: number;
   distinct_titles: number;
@@ -393,6 +395,7 @@ export async function getNotesDatabaseStats(): Promise<NotesDatabaseStats> {
   const row = await db.getFirstAsync<StatsRow>(`
     SELECT
       COUNT(*) AS total_notes,
+      (SELECT COUNT(*) FROM favorite_notes) AS total_favorites,
       COUNT(DISTINCT artist) AS distinct_artists,
       COUNT(DISTINCT album) AS distinct_albums,
       COUNT(DISTINCT title) AS distinct_titles,
@@ -404,6 +407,7 @@ export async function getNotesDatabaseStats(): Promise<NotesDatabaseStats> {
 
   return {
     totalNotes: row?.total_notes ?? 0,
+    totalFavorites: row?.total_favorites ?? 0,
     distinctArtists: row?.distinct_artists ?? 0,
     distinctAlbums: row?.distinct_albums ?? 0,
     distinctTitles: row?.distinct_titles ?? 0,

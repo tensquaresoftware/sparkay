@@ -65,6 +65,8 @@ export function ToolsScreen() {
   const [statsReport, setStatsReport] = useState<StatsReport | null>(null);
   const neutralCardBorderColor =
     theme.background === Colors.dark.background ? UIColors.input.borderDark : UIColors.input.borderLight;
+  const neutralTitleBarColor =
+    theme.background === Colors.dark.background ? UIColors.noteCards.recent.dark.band : UIColors.noteCards.recent.light.band;
 
   const loadDatabaseStats = useCallback(async () => {
     const stats = await getNotesDatabaseStats();
@@ -283,138 +285,155 @@ export function ToolsScreen() {
           <ThemedView
             type="backgroundElement"
             style={[styles.sectionCard, { borderColor: neutralCardBorderColor }]}>
-            <ThemedText type="smallBold">SETTINGS</ThemedText>
-            <ThemedText type="small" themeColor="textSecondary">
-              Configure app behavior and preferences.
-            </ThemedText>
-            <Pressable
-              onPress={() => router.push('/settings')}
-              style={({ pressed }) => [
-                styles.secondaryAction,
-                {
-                  backgroundColor:
-                    theme.background === Colors.dark.background
-                      ? pressed
-                        ? UIColors.button.darkPressedStrong
-                        : theme.backgroundSelected
-                      : pressed
-                        ? UIColors.button.darkPressed
-                        : UIColors.button.dark,
-                },
-              ]}>
-              <ThemedText style={styles.secondaryActionText} numberOfLines={1}>
-                Open Settings
+            <View style={[styles.sectionTitleBar, { backgroundColor: neutralTitleBarColor }]}>
+              <ThemedText type="smallBold" style={styles.sectionTitleText}>
+                SETTINGS
               </ThemedText>
-            </Pressable>
+            </View>
+            <View style={styles.sectionBody}>
+              <ThemedText type="small" themeColor="textSecondary">
+                Configure app behavior and preferences.
+              </ThemedText>
+              <Pressable
+                onPress={() => router.push('/settings')}
+                style={({ pressed }) => [
+                  styles.secondaryAction,
+                  {
+                    backgroundColor:
+                      theme.background === Colors.dark.background
+                        ? pressed
+                          ? UIColors.button.darkPressedStrong
+                          : theme.backgroundSelected
+                        : pressed
+                          ? UIColors.button.darkPressed
+                          : UIColors.button.dark,
+                  },
+                ]}>
+                <ThemedText style={styles.secondaryActionText} numberOfLines={1}>
+                  Open Settings
+                </ThemedText>
+              </Pressable>
+            </View>
           </ThemedView>
 
           <ThemedView
             type="backgroundElement"
             style={[styles.sectionCard, { borderColor: neutralCardBorderColor }]}>
-            <ThemedText type="smallBold">DATABASE</ThemedText>
-            <ThemedText type="small" themeColor="textSecondary">
-              Import, export, clean and maintain your local note database.
-            </ThemedText>
-
-            <View style={styles.primaryActionsRow}>
-              <Pressable
-                disabled={isImporting}
-                onPress={() => void handleImportCsv()}
-                style={({ pressed }) => [
-                  styles.primaryAction,
-                  {
-                    backgroundColor: isImporting
-                      ? theme.backgroundSelected
-                      : pressed
-                        ? UIColors.brand.primaryPressed
-                        : UIColors.brand.primary,
-                    opacity: isImporting ? 0.6 : 1,
-                  },
-                ]}>
-                <ThemedText style={styles.primaryActionText} numberOfLines={1}>
-                  {isImporting ? 'Importing…' : 'Import CSV'}
-                </ThemedText>
-              </Pressable>
-
-              <Pressable
-                disabled={isExporting}
-                onPress={() => void handleExportCsv()}
-                style={({ pressed }) => [
-                  styles.primaryAction,
-                  {
-                    backgroundColor: isExporting
-                      ? theme.backgroundSelected
-                      : pressed
-                        ? UIColors.brand.primaryPressed
-                        : UIColors.brand.primary,
-                    opacity: isExporting ? 0.6 : 1,
-                  },
-                ]}>
-                <ThemedText style={styles.primaryActionText} numberOfLines={1}>
-                  {isExporting ? 'Exporting…' : 'Export CSV'}
-                </ThemedText>
-              </Pressable>
+            <View style={[styles.sectionTitleBar, { backgroundColor: neutralTitleBarColor }]}>
+              <ThemedText type="smallBold" style={styles.sectionTitleText}>
+                DATABASE
+              </ThemedText>
             </View>
+            <View style={styles.sectionBody}>
+              <ThemedText type="small" themeColor="textSecondary">
+                Import, export, clean and maintain your local note database.
+              </ThemedText>
 
-            <ThemedText type="smallBold" style={styles.dangerTitle}>
-              DANGER ZONE
-            </ThemedText>
-            <ThemedText type="small" themeColor="textSecondary">
-              Use only when you intentionally want a fresh local database!
-            </ThemedText>
-            <View style={styles.secondaryActionsRow}>
-              <Pressable
-                disabled={isClearingFavorites}
-                onPress={handleClearFavorites}
-                style={({ pressed }) => [
-                  styles.secondaryAction,
-                  {
-                    backgroundColor: isClearingFavorites
-                      ? theme.backgroundSelected
-                      : pressed
+              <View style={styles.primaryActionsRow}>
+                <Pressable
+                  disabled={isImporting}
+                  onPress={() => void handleImportCsv()}
+                  style={({ pressed }) => [
+                    styles.primaryAction,
+                    {
+                      backgroundColor: isImporting
+                        ? theme.backgroundSelected
+                        : pressed
+                          ? UIColors.brand.primaryPressed
+                          : UIColors.brand.primary,
+                      opacity: isImporting ? 0.6 : 1,
+                    },
+                  ]}>
+                  <ThemedText style={styles.primaryActionText} numberOfLines={1}>
+                    {isImporting ? 'Importing…' : 'Import CSV'}
+                  </ThemedText>
+                </Pressable>
+
+                <Pressable
+                  disabled={isExporting}
+                  onPress={() => void handleExportCsv()}
+                  style={({ pressed }) => [
+                    styles.primaryAction,
+                    {
+                      backgroundColor: isExporting
+                        ? theme.backgroundSelected
+                        : pressed
+                          ? UIColors.brand.primaryPressed
+                          : UIColors.brand.primary,
+                      opacity: isExporting ? 0.6 : 1,
+                    },
+                  ]}>
+                  <ThemedText style={styles.primaryActionText} numberOfLines={1}>
+                    {isExporting ? 'Exporting…' : 'Export CSV'}
+                  </ThemedText>
+                </Pressable>
+              </View>
+
+              <View style={styles.dangerTitleRow}>
+                <ThemedText type="smallBold" style={styles.dangerTitle}>
+                  DANGER ZONE
+                </ThemedText>
+                <ThemedText type="smallBold" style={styles.dangerTitleEmoji}>
+                  ⚠️
+                </ThemedText>
+              </View>
+              <ThemedText type="small" themeColor="textSecondary">
+                Use only when you intentionally want a fresh local database!
+              </ThemedText>
+              <View style={styles.secondaryActionsRow}>
+                <Pressable
+                  disabled={isClearingFavorites}
+                  onPress={handleClearFavorites}
+                  style={({ pressed }) => [
+                    styles.secondaryAction,
+                    {
+                      backgroundColor: isClearingFavorites
+                        ? theme.backgroundSelected
+                        : pressed
+                          ? UIColors.danger.softPressed
+                          : UIColors.danger.soft,
+                      opacity: isClearingFavorites ? 0.6 : 1,
+                    },
+                  ]}>
+                  <ThemedText style={styles.secondaryActionText} numberOfLines={1}>
+                    {isClearingFavorites ? 'Clearing…' : 'Clear Favs'}
+                  </ThemedText>
+                </Pressable>
+                <Pressable
+                  onPress={handleClearNotes}
+                  style={({ pressed }) => [
+                    styles.secondaryAction,
+                    {
+                      backgroundColor: pressed
                         ? UIColors.danger.softPressed
                         : UIColors.danger.soft,
-                    opacity: isClearingFavorites ? 0.6 : 1,
-                  },
-                ]}>
-                <ThemedText style={styles.secondaryActionText} numberOfLines={1}>
-                  {isClearingFavorites ? 'Clearing…' : 'Clear Favs'}
-                </ThemedText>
-              </Pressable>
-              <Pressable
-                onPress={handleClearNotes}
-                style={({ pressed }) => [
-                  styles.secondaryAction,
-                  {
-                    backgroundColor: pressed
-                      ? UIColors.danger.softPressed
-                      : UIColors.danger.soft,
-                  },
-                ]}>
-                <ThemedText style={styles.secondaryActionText} numberOfLines={1}>
-                  Clear Notes
-                </ThemedText>
-              </Pressable>
-            </View>
-            <View style={styles.resetRow}>
-              <Pressable
-                disabled={isResettingDatabase}
-                onPress={handleResetDatabase}
-                style={({ pressed }) => [
-                  styles.fullWidthAction,
-                  {
-                    backgroundColor: isResettingDatabase
-                      ? theme.backgroundSelected
-                      : pressed
-                        ? UIColors.danger.softPressed
-                        : UIColors.danger.soft,
-                    opacity: isResettingDatabase ? 0.6 : 1,
-                  },
-                ]}>
-                <ThemedText style={styles.secondaryActionText} numberOfLines={1}>
-                  {isResettingDatabase ? 'Resetting…' : 'Reset DB'}
-                </ThemedText>
-              </Pressable>
+                    },
+                  ]}>
+                  <ThemedText style={styles.secondaryActionText} numberOfLines={1}>
+                    Clear Notes
+                  </ThemedText>
+                </Pressable>
+              </View>
+              <View style={styles.resetRow}>
+                <Pressable
+                  disabled={isResettingDatabase}
+                  onPress={handleResetDatabase}
+                  style={({ pressed }) => [
+                    styles.fullWidthAction,
+                    {
+                      backgroundColor: isResettingDatabase
+                        ? theme.backgroundSelected
+                        : pressed
+                          ? UIColors.danger.softPressed
+                          : UIColors.danger.soft,
+                      opacity: isResettingDatabase ? 0.6 : 1,
+                    },
+                  ]}>
+                  <ThemedText style={styles.secondaryActionText} numberOfLines={1}>
+                    {isResettingDatabase ? 'Resetting…' : 'Reset Database'}
+                  </ThemedText>
+                </Pressable>
+              </View>
             </View>
           </ThemedView>
 
@@ -425,9 +444,10 @@ export function ToolsScreen() {
                 hitSlop={8}
                 style={({ pressed }) => [
                   styles.dismissButtonAbsolute,
+                  styles.dismissButtonSuccess,
                   pressed ? styles.dismissPressed : null,
                 ]}>
-                <ThemedText type="smallBold" style={styles.dismissTextLight}>
+                <ThemedText type="smallBold" style={styles.dismissTextOnColor}>
                   ×
                 </ThemedText>
               </Pressable>
@@ -444,9 +464,10 @@ export function ToolsScreen() {
                 hitSlop={8}
                 style={({ pressed }) => [
                   styles.dismissButtonAbsolute,
+                  styles.dismissButtonError,
                   pressed ? styles.dismissPressed : null,
                 ]}>
-                <ThemedText type="smallBold" style={styles.dismissTextLight}>
+                <ThemedText type="smallBold" style={styles.dismissTextOnColor}>
                   ×
                 </ThemedText>
               </Pressable>
@@ -475,9 +496,10 @@ export function ToolsScreen() {
                 hitSlop={8}
                 style={({ pressed }) => [
                   styles.dismissButtonAbsolute,
+                  styles.dismissButtonNeutral,
                   pressed ? styles.dismissPressed : null,
                 ]}>
-                <ThemedText type="smallBold" style={styles.dismissTextLight}>
+                <ThemedText type="smallBold" style={styles.dismissTextOnColor}>
                   ×
                 </ThemedText>
               </Pressable>
@@ -493,29 +515,62 @@ export function ToolsScreen() {
           {statsReport ? (
             <ThemedView
               type="backgroundElement"
-              style={[
-                styles.exportReportCard,
-                { borderColor: neutralCardBorderColor },
-                styles.databaseStateCard,
-              ]}>
-              <ThemedText type="smallBold" style={styles.databaseStateText}>
-                DATABASE STATE
-              </ThemedText>
-              <ThemedText type="small" style={styles.databaseStateText}>
-                • Total notes: {statsReport.stats.totalNotes}
-              </ThemedText>
-              <ThemedText type="small" style={styles.databaseStateText}>
-                • Artists: {statsReport.stats.distinctArtists}
-              </ThemedText>
-              <ThemedText type="small" style={styles.databaseStateText}>
-                • Albums: {statsReport.stats.distinctAlbums}
-              </ThemedText>
-              <ThemedText type="small" style={styles.databaseStateText}>
-                • Tracks: {statsReport.stats.distinctTitles}
-              </ThemedText>
-              <ThemedText type="small" style={styles.databaseStateText}>
-                • Genres: {statsReport.stats.distinctGenres}
-              </ThemedText>
+              style={styles.databaseStateCard}>
+              <View style={styles.databaseStateTitleBar}>
+                <ThemedText type="smallBold" style={styles.databaseStateTitleText}>
+                  DATABASE STATE
+                </ThemedText>
+              </View>
+              <View style={styles.databaseStateBody}>
+                <View style={styles.databaseStateRow}>
+                  <ThemedText type="small" style={styles.databaseStateLabel}>
+                    Total notes
+                  </ThemedText>
+                  <ThemedText type="small" style={styles.databaseStateValue}>
+                    {statsReport.stats.totalNotes}
+                  </ThemedText>
+                </View>
+                <View style={styles.databaseStateRow}>
+                  <ThemedText type="small" style={styles.databaseStateLabel}>
+                    Artists
+                  </ThemedText>
+                  <ThemedText type="small" style={styles.databaseStateValue}>
+                    {statsReport.stats.distinctArtists}
+                  </ThemedText>
+                </View>
+                <View style={styles.databaseStateRow}>
+                  <ThemedText type="small" style={styles.databaseStateLabel}>
+                    Albums
+                  </ThemedText>
+                  <ThemedText type="small" style={styles.databaseStateValue}>
+                    {statsReport.stats.distinctAlbums}
+                  </ThemedText>
+                </View>
+                <View style={styles.databaseStateRow}>
+                  <ThemedText type="small" style={styles.databaseStateLabel}>
+                    Tracks
+                  </ThemedText>
+                  <ThemedText type="small" style={styles.databaseStateValue}>
+                    {statsReport.stats.distinctTitles}
+                  </ThemedText>
+                </View>
+                <View style={styles.databaseStateRow}>
+                  <ThemedText type="small" style={styles.databaseStateLabel}>
+                    Genres
+                  </ThemedText>
+                  <ThemedText type="small" style={styles.databaseStateValue}>
+                    {statsReport.stats.distinctGenres}
+                  </ThemedText>
+                </View>
+                <View style={styles.databaseStateRow}>
+                  <ThemedText type="small" style={styles.databaseStateLabel}>
+                    Favorites
+                  </ThemedText>
+                  <ThemedText type="small" style={styles.databaseStateValue}>
+                    {statsReport.stats.totalFavorites}
+                  </ThemedText>
+                </View>
+              </View>
             </ThemedView>
           ) : null}
         </View>
@@ -627,6 +682,7 @@ const styles = StyleSheet.create({
   },
   scrollContent: {
     flexGrow: 1,
+    paddingBottom: Spacing.three,
   },
   container: {
     flex: 1,
@@ -635,7 +691,7 @@ const styles = StyleSheet.create({
   },
   headerBar: {
     backgroundColor: UIColors.brand.primary,
-    paddingBottom: Spacing.one,
+    paddingBottom: Spacing.one + 7,
     paddingHorizontal: Spacing.three,
   },
   headerTitle: {
@@ -645,30 +701,43 @@ const styles = StyleSheet.create({
     letterSpacing: 1.2,
     textTransform: 'uppercase',
     fontWeight: 700,
-    marginTop: -5,
+    marginTop: -1,
   },
   content: {
     width: '100%',
     maxWidth: 480,
-    gap: Spacing.two,
+    gap: Spacing.three,
     alignSelf: 'center',
     paddingHorizontal: Spacing.three,
     marginTop: Spacing.three,
   },
   sectionCard: {
     borderRadius: 14,
-    padding: Spacing.two,
-    gap: Spacing.two,
     borderWidth: 1,
     borderColor: UIColors.input.borderLight,
+    overflow: 'hidden',
+  },
+  sectionBody: {
+    paddingHorizontal: Spacing.two,
+    paddingBottom: Spacing.two,
+    gap: Spacing.two,
+  },
+  sectionTitleBar: {
+    paddingHorizontal: Spacing.two,
+    paddingVertical: Spacing.one,
+    marginBottom: Spacing.one,
+  },
+  sectionTitleText: {
+    color: UIColors.neutral.white,
   },
   primaryAction: {
     flex: 1,
-    minHeight: 44,
+    height: 40,
     borderRadius: 12,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: Spacing.three,
+    paddingHorizontal: Spacing.two,
+    paddingVertical: Spacing.two,
   },
   primaryActionsRow: {
     flexDirection: 'row',
@@ -681,11 +750,12 @@ const styles = StyleSheet.create({
   },
   secondaryAction: {
     flex: 1,
-    minHeight: 44,
+    height: 40,
     borderRadius: 12,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: Spacing.two,
+    paddingVertical: Spacing.two,
   },
   secondaryActionsRow: {
     flexDirection: 'row',
@@ -695,11 +765,12 @@ const styles = StyleSheet.create({
     marginTop: 0,
   },
   fullWidthAction: {
-    minHeight: 44,
+    height: 40,
     borderRadius: 12,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: Spacing.two,
+    paddingVertical: Spacing.two,
     width: '100%',
   },
   secondaryActionText: {
@@ -708,7 +779,16 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   dangerTitle: {
+    marginTop: 0,
+  },
+  dangerTitleRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
     marginTop: Spacing.one,
+  },
+  dangerTitleEmoji: {
+    marginLeft: Spacing.one + 1,
+    marginTop: -2,
   },
   exportReportCard: {
     borderRadius: 12,
@@ -719,18 +799,52 @@ const styles = StyleSheet.create({
     borderColor: UIColors.input.borderLight,
   },
   databaseStateCard: {
+    borderRadius: 12,
+    borderWidth: 1,
     backgroundColor: UIColors.noteCards.matching.background,
     borderColor: UIColors.noteCards.matching.band,
+    padding: 0,
+    overflow: 'hidden',
+  },
+  databaseStateTitleBar: {
+    backgroundColor: UIColors.noteCards.matching.band,
+    paddingHorizontal: Spacing.two,
+    paddingVertical: Spacing.one,
+    marginBottom: Spacing.one,
+  },
+  databaseStateTitleText: {
+    color: UIColors.neutral.white,
+  },
+  databaseStateBody: {
+    gap: Spacing.one,
+    paddingHorizontal: Spacing.two,
+    paddingBottom: Spacing.one,
+  },
+  databaseStateRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: Spacing.one,
+  },
+  databaseStateLabel: {
+    color: UIColors.neutral.black,
+    width: 92,
+  },
+  databaseStateValue: {
+    color: UIColors.neutral.black,
+    fontWeight: 700,
+    flex: 1,
   },
   successBanner: {
     borderRadius: 12,
-    backgroundColor: UIColors.feedback.success,
+    backgroundColor: UIColors.feedback.successBg,
+    borderWidth: 1,
+    borderColor: UIColors.feedback.success,
     paddingHorizontal: Spacing.three,
     paddingVertical: Spacing.two,
     paddingRight: Spacing.five,
   },
   successText: {
-    color: UIColors.neutral.white,
+    color: UIColors.feedback.success,
     fontWeight: 700,
   },
   errorCard: {
@@ -756,18 +870,23 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     zIndex: 2,
-    backgroundColor: UIColors.neutral.white,
+  },
+  dismissButtonSuccess: {
+    backgroundColor: UIColors.feedback.success,
+  },
+  dismissButtonError: {
+    backgroundColor: UIColors.feedback.error,
+  },
+  dismissButtonNeutral: {
+    backgroundColor: UIColors.button.dark,
   },
   dismissPressed: {
     opacity: 0.65,
   },
-  dismissTextLight: {
-    color: UIColors.neutral.black,
+  dismissTextOnColor: {
+    color: UIColors.neutral.white,
     fontSize: 12,
     lineHeight: 12,
     textAlign: 'center',
-  },
-  databaseStateText: {
-    color: UIColors.neutral.black,
   },
 });

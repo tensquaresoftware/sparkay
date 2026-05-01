@@ -114,6 +114,7 @@ const styles = StyleSheet.create({
   },
   scrollContent: {
     flexGrow: 1,
+    paddingBottom: Spacing.three,
   },
   container: {
     flex: 1,
@@ -122,7 +123,7 @@ const styles = StyleSheet.create({
   },
   headerBar: {
     backgroundColor: UIColors.brand.primary,
-    paddingBottom: Spacing.one,
+    paddingBottom: Spacing.one + 7,
     paddingHorizontal: Spacing.three,
   },
   headerTitle: {
@@ -132,7 +133,7 @@ const styles = StyleSheet.create({
     letterSpacing: 1.2,
     textTransform: 'uppercase',
     fontWeight: 700,
-    marginTop: -5,
+    marginTop: -1,
   },
   content: {
     width: '100%',
@@ -157,23 +158,25 @@ const styles = StyleSheet.create({
   },
   primaryCta: {
     flex: 1,
-    minHeight: 50,
-    borderRadius: 14,
+    height: 40,
+    borderRadius: 12,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: Spacing.three,
+    paddingHorizontal: Spacing.two,
+    paddingVertical: Spacing.two,
   },
   primaryCtaText: {
     fontWeight: 700,
   },
   secondaryCta: {
     flex: 1,
-    minHeight: 50,
-    borderRadius: 14,
+    height: 40,
+    borderRadius: 12,
     borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: Spacing.three,
+    paddingHorizontal: Spacing.two,
+    paddingVertical: Spacing.two,
   },
   recentSection: {
     gap: Spacing.two,

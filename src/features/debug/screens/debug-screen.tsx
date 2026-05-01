@@ -18,6 +18,10 @@ export function DebugScreen() {
   const theme = useTheme();
   const isDark = useColorScheme() === 'dark';
   const [isOpeningDirectNote, setIsOpeningDirectNote] = useState(false);
+  const neutralCardBorderColor =
+    theme.background === Colors.dark.background ? UIColors.input.borderDark : UIColors.input.borderLight;
+  const neutralTitleBarColor =
+    theme.background === Colors.dark.background ? UIColors.noteCards.recent.dark.band : UIColors.noteCards.recent.light.band;
 
   async function handleOpenDirectNote() {
     setIsOpeningDirectNote(true);
@@ -43,7 +47,14 @@ export function DebugScreen() {
   return (
     <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollContent} stickyHeaderIndices={[0]}>
       <View
-        style={[styles.headerBar, { paddingTop: insets.top + Spacing.half }, getHeaderBarShadowStyle(isDark)]}>
+        style={[
+          styles.headerBar,
+          { paddingTop: insets.top + Spacing.half },
+          getHeaderBarShadowStyle(isDark, {
+            borderBottomColor: UIColors.danger.softPressed,
+            shadowColor: UIColors.danger.soft,
+          }),
+        ]}>
         <ThemedText style={styles.headerTitle}>Debug</ThemedText>
       </View>
       <ThemedView style={styles.container}>
@@ -53,32 +64,37 @@ export function DebugScreen() {
             style={[
               styles.sectionCard,
               {
-                borderColor:
-                  theme.background === Colors.dark.background ? UIColors.input.borderDark : UIColors.input.borderLight,
+                borderColor: neutralCardBorderColor,
               },
             ]}>
-            <ThemedText type="smallBold">NAVIGATION TESTS</ThemedText>
-            <ThemedText type="small" themeColor="textSecondary">
-              Use temporary actions to validate edge-case navigation behavior.
-            </ThemedText>
-            <Pressable
-              disabled={isOpeningDirectNote}
-              onPress={() => void handleOpenDirectNote()}
-              style={({ pressed }) => [
-                styles.primaryAction,
-                {
-                  backgroundColor: isOpeningDirectNote
-                    ? theme.backgroundSelected
-                    : pressed
-                      ? UIColors.danger.softPressed
-                      : UIColors.danger.soft,
-                  opacity: isOpeningDirectNote ? 0.6 : 1,
-                },
-              ]}>
-              <ThemedText style={styles.primaryActionText}>
-                {isOpeningDirectNote ? 'Opening…' : 'Open Direct Note'}
+            <View style={[styles.sectionTitleBar, { backgroundColor: neutralTitleBarColor }]}>
+              <ThemedText type="smallBold" style={styles.sectionTitleText}>
+                NAVIGATION TESTS
               </ThemedText>
-            </Pressable>
+            </View>
+            <View style={styles.sectionBody}>
+              <ThemedText type="small" themeColor="textSecondary">
+                Use temporary actions to validate edge-case navigation behavior.
+              </ThemedText>
+              <Pressable
+                disabled={isOpeningDirectNote}
+                onPress={() => void handleOpenDirectNote()}
+                style={({ pressed }) => [
+                  styles.primaryAction,
+                  {
+                    backgroundColor: isOpeningDirectNote
+                      ? theme.backgroundSelected
+                      : pressed
+                        ? UIColors.danger.softPressed
+                        : UIColors.danger.soft,
+                    opacity: isOpeningDirectNote ? 0.6 : 1,
+                  },
+                ]}>
+                <ThemedText style={styles.primaryActionText}>
+                  {isOpeningDirectNote ? 'Opening…' : 'Open Direct Note'}
+                </ThemedText>
+              </Pressable>
+            </View>
           </ThemedView>
         </View>
       </ThemedView>
@@ -92,6 +108,7 @@ const styles = StyleSheet.create({
   },
   scrollContent: {
     flexGrow: 1,
+    paddingBottom: Spacing.three,
   },
   container: {
     flex: 1,
@@ -100,7 +117,7 @@ const styles = StyleSheet.create({
   },
   headerBar: {
     backgroundColor: UIColors.danger.soft,
-    paddingBottom: Spacing.one,
+    paddingBottom: Spacing.one + 7,
     paddingHorizontal: Spacing.three,
   },
   headerTitle: {
@@ -110,7 +127,7 @@ const styles = StyleSheet.create({
     letterSpacing: 1.2,
     textTransform: 'uppercase',
     fontWeight: 700,
-    marginTop: -5,
+    marginTop: -1,
   },
   content: {
     width: '100%',
@@ -122,16 +139,29 @@ const styles = StyleSheet.create({
   },
   sectionCard: {
     borderRadius: 14,
-    padding: Spacing.two,
-    gap: Spacing.two,
     borderWidth: 1,
+    overflow: 'hidden',
+  },
+  sectionTitleBar: {
+    paddingHorizontal: Spacing.two,
+    paddingVertical: Spacing.one,
+    marginBottom: Spacing.one,
+  },
+  sectionTitleText: {
+    color: UIColors.neutral.white,
+  },
+  sectionBody: {
+    paddingHorizontal: Spacing.two,
+    paddingBottom: Spacing.two,
+    gap: Spacing.two,
   },
   primaryAction: {
-    minHeight: 44,
+    height: 40,
     borderRadius: 12,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: Spacing.three,
+    paddingHorizontal: Spacing.two,
+    paddingVertical: Spacing.two,
   },
   primaryActionText: {
     color: UIColors.neutral.white,

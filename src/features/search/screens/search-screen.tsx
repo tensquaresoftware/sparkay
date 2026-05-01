@@ -60,7 +60,7 @@ export function SearchScreen() {
               value={query}
               onChangeText={setQuery}
               placeholder="Example: +ambient -drum choir"
-              placeholderTextColor={isDark ? Colors.dark.textSecondary : Colors.light.textSecondary}
+              placeholderTextColor={Colors.light.textSecondary}
               style={[
                 styles.searchInput,
                 {
@@ -124,6 +124,7 @@ const styles = StyleSheet.create({
   },
   scrollContent: {
     flexGrow: 1,
+    paddingBottom: Spacing.three,
   },
   container: {
     flex: 1,
@@ -132,7 +133,7 @@ const styles = StyleSheet.create({
   },
   headerBar: {
     backgroundColor: UIColors.brand.primary,
-    paddingBottom: Spacing.one,
+    paddingBottom: Spacing.one + 7,
     paddingHorizontal: Spacing.three,
   },
   headerTitle: {
@@ -142,7 +143,7 @@ const styles = StyleSheet.create({
     letterSpacing: 1.2,
     textTransform: 'uppercase',
     fontWeight: 700,
-    marginTop: -5,
+    marginTop: -1,
   },
   content: {
     width: '100%',
