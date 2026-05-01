@@ -16,6 +16,10 @@ import { useColorScheme } from '@/hooks/use-color-scheme';
 import { APP_ROUTES } from '@/shared/constants/app-routes';
 import { getHeaderBarShadowStyle } from '@/shared/styles/header-bar-shadow';
 
+const FIRST_BUTTON_X_OFFSET = -4;
+const LAST_BUTTON_X_OFFSET = 4;
+const FAVORITE_BUTTON_X_OFFSET = -6;
+
 function formatValue(value: string) {
   return value.trim() ? value : '—';
 }
@@ -268,7 +272,7 @@ export function NoteDetailScreen() {
               onPress={handleFirst}
               disabled={!hasFirst}
               hitSlop={8}
-              style={[styles.backButton, !hasFirst ? styles.navButtonDisabled : null]}>
+              style={[styles.backButton, styles.firstButton, !hasFirst ? styles.navButtonDisabled : null]}>
               <Ionicons
                 name="play-skip-back"
                 size={16}
@@ -319,7 +323,7 @@ export function NoteDetailScreen() {
               onPress={handleLast}
               disabled={!hasLast}
               hitSlop={8}
-              style={[styles.nextButton, !hasLast ? styles.navButtonDisabled : null]}>
+              style={[styles.nextButton, styles.lastButton, !hasLast ? styles.navButtonDisabled : null]}>
               <Ionicons
                 name="play-skip-forward"
                 size={16}
@@ -490,6 +494,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     zIndex: 2,
   },
+  firstButton: {
+    transform: [{ translateX: FIRST_BUTTON_X_OFFSET }],
+  },
   leftActions: {
     position: 'absolute',
     left: 0,
@@ -519,6 +526,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     zIndex: 2,
+  },
+  lastButton: {
+    transform: [{ translateX: LAST_BUTTON_X_OFFSET }],
   },
   navButtonDisabled: {
     opacity: 1,
@@ -557,7 +567,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     zIndex: 2,
-    transform: [{ translateX: -3 }],
+    transform: [{ translateX: FAVORITE_BUTTON_X_OFFSET }],
   },
   favoriteHeaderIcon: {
     marginTop: 1,
