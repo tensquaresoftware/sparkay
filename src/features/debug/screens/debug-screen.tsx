@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
-import { Colors, Spacing, UIColors } from '@/constants/theme';
+import { Spacing, UIColors } from '@/constants/theme';
 import { listNotes } from '@/data/db/notes-db';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useTheme } from '@/hooks/use-theme';
@@ -18,8 +18,6 @@ export function DebugScreen() {
   const theme = useTheme();
   const isDark = useColorScheme() === 'dark';
   const [isOpeningDirectNote, setIsOpeningDirectNote] = useState(false);
-  const neutralCardBorderColor =
-    theme.background === Colors.dark.background ? UIColors.input.borderDark : UIColors.input.borderLight;
 
   async function handleOpenDirectNote() {
     setIsOpeningDirectNote(true);
@@ -64,45 +62,36 @@ export function DebugScreen() {
       </View>
       <ThemedView style={styles.container}>
         <View style={styles.content}>
-          <ThemedView
-            type="backgroundElement"
-            style={[
-              styles.sectionCard,
-              {
-                borderColor: neutralCardBorderColor,
-              },
-            ]}>
-            <View style={styles.sectionBody}>
-              <Pressable
-                disabled={isOpeningDirectNote}
-                onPress={() => void handleOpenDirectNote()}
-                style={({ pressed }) => [
-                  styles.primaryAction,
-                  {
-                    backgroundColor: isOpeningDirectNote
-                      ? theme.backgroundSelected
-                      : pressed
-                        ? UIColors.danger.softPressed
-                        : UIColors.danger.soft,
-                    opacity: isOpeningDirectNote ? 0.6 : 1,
-                  },
-                ]}>
-                <ThemedText style={styles.primaryActionText}>
-                  {isOpeningDirectNote ? 'Opening…' : 'Open Direct Note'}
-                </ThemedText>
-              </Pressable>
-              <Pressable
-                onPress={handlePreviewExportErrorBubble}
-                style={({ pressed }) => [
-                  styles.primaryAction,
-                  {
-                    backgroundColor: pressed ? UIColors.danger.softPressed : UIColors.danger.soft,
-                  },
-                ]}>
-                <ThemedText style={styles.primaryActionText}>Preview Export Error</ThemedText>
-              </Pressable>
-            </View>
-          </ThemedView>
+          <View style={styles.sectionBody}>
+            <Pressable
+              disabled={isOpeningDirectNote}
+              onPress={() => void handleOpenDirectNote()}
+              style={({ pressed }) => [
+                styles.primaryAction,
+                {
+                  backgroundColor: isOpeningDirectNote
+                    ? theme.backgroundSelected
+                    : pressed
+                      ? UIColors.danger.softPressed
+                      : UIColors.danger.soft,
+                  opacity: isOpeningDirectNote ? 0.6 : 1,
+                },
+              ]}>
+              <ThemedText style={styles.primaryActionText}>
+                {isOpeningDirectNote ? 'Opening…' : 'Open Direct Note'}
+              </ThemedText>
+            </Pressable>
+            <Pressable
+              onPress={handlePreviewExportErrorBubble}
+              style={({ pressed }) => [
+                styles.primaryAction,
+                {
+                  backgroundColor: pressed ? UIColors.danger.softPressed : UIColors.danger.soft,
+                },
+              ]}>
+              <ThemedText style={styles.primaryActionText}>Preview Export Error</ThemedText>
+            </Pressable>
+          </View>
         </View>
       </ThemedView>
     </ScrollView>
@@ -144,14 +133,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.three,
     marginTop: Spacing.three,
   },
-  sectionCard: {
-    borderRadius: 14,
-    borderWidth: 1,
-    overflow: 'hidden',
-  },
   sectionBody: {
-    paddingHorizontal: Spacing.two,
-    paddingVertical: Spacing.two,
     gap: Spacing.two,
   },
   primaryAction: {

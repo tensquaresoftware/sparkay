@@ -203,6 +203,39 @@
     .bar-matching { background: #FF6600; }
     .bar-recent-light { background: #000000; }
     .bar-recent-dark { background: #5B616B; }
+    .mode-icon-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .mode-option {
+      border: 1px solid rgba(0,0,0,0.14);
+      border-radius: 10px;
+      overflow: hidden;
+      background: #fff;
+    }
+    .mode-option-title {
+      padding: 8px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      border-bottom: 1px solid rgba(0,0,0,0.08);
+      background: #f8f9fb;
+    }
+    .mode-option-bar {
+      background: #FF6600;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      padding: 8px 10px;
+    }
+    .mode-option-caption {
+      padding: 8px 10px;
+      font-size: 12px;
+      color: #3d4650;
+      background: #fff;
+    }
   </style>
 </head>
 <body>
@@ -506,6 +539,84 @@
             </div>
           </div>
           <div class="mock-body">HOME/SEARCH recent (dark, gray bar): heart ON = white.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Mode Icons (Scroll vs Pages)</h2>
+      <p class="muted">Comparatif rapide de pictos <strong>Pages</strong> (carrés pleins) à côté du picto <strong>Scroll</strong>. Règle: actif = blanc, inactif = orange foncé.</p>
+      <div class="mode-icon-grid">
+        <div class="mode-option">
+          <div class="mode-option-title">Option A - grid (actuelle)</div>
+          <div class="mode-option-bar">
+            <span class="icon-btn heart-on-white"><ion-icon name="reorder-three"></ion-icon></span>
+            <span class="icon-btn icon-note-inactive"><ion-icon name="grid"></ion-icon></span>
+          </div>
+          <div class="mode-option-caption">Scroll actif, Pages inactif.</div>
+        </div>
+        <div class="mode-option">
+          <div class="mode-option-title">Option B - apps</div>
+          <div class="mode-option-bar">
+            <span class="icon-btn icon-note-inactive"><ion-icon name="reorder-three"></ion-icon></span>
+            <span class="icon-btn heart-on-white"><ion-icon name="apps"></ion-icon></span>
+          </div>
+          <div class="mode-option-caption">Pages actif, Scroll inactif.</div>
+        </div>
+        <div class="mode-option">
+          <div class="mode-option-title">Option C - copy</div>
+          <div class="mode-option-bar">
+            <span class="icon-btn icon-note-inactive"><ion-icon name="reorder-three"></ion-icon></span>
+            <span class="icon-btn heart-on-white"><ion-icon name="copy"></ion-icon></span>
+          </div>
+          <div class="mode-option-caption">Connotation pages/documents.</div>
+        </div>
+        <div class="mode-option">
+          <div class="mode-option-title">Option D - albums</div>
+          <div class="mode-option-bar">
+            <span class="icon-btn icon-note-inactive"><ion-icon name="reorder-three"></ion-icon></span>
+            <span class="icon-btn heart-on-white"><ion-icon name="albums"></ion-icon></span>
+          </div>
+          <div class="mode-option-caption">Connotation vue en blocs/cartes.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Scroll Icon Alternatives</h2>
+      <p class="muted">Comparatif rapide d’alternatives pour le picto <strong>Scroll</strong>, avec le picto <strong>Pages</strong> fixé sur <code>grid</code>.</p>
+      <div class="mode-icon-grid">
+        <div class="mode-option">
+          <div class="mode-option-title">Option S1 - reorder-three (actuelle)</div>
+          <div class="mode-option-bar">
+            <span class="icon-btn heart-on-white"><ion-icon name="reorder-three"></ion-icon></span>
+            <span class="icon-btn icon-note-inactive"><ion-icon name="grid"></ion-icon></span>
+          </div>
+          <div class="mode-option-caption">Très lisible, bonne connotation liste verticale.</div>
+        </div>
+        <div class="mode-option">
+          <div class="mode-option-title">Option S2 - list</div>
+          <div class="mode-option-bar">
+            <span class="icon-btn heart-on-white"><ion-icon name="list"></ion-icon></span>
+            <span class="icon-btn icon-note-inactive"><ion-icon name="grid"></ion-icon></span>
+          </div>
+          <div class="mode-option-caption">Explicite “liste”, bon compromis sémantique.</div>
+        </div>
+        <div class="mode-option">
+          <div class="mode-option-title">Option S3 - menu</div>
+          <div class="mode-option-bar">
+            <span class="icon-btn heart-on-white"><ion-icon name="menu"></ion-icon></span>
+            <span class="icon-btn icon-note-inactive"><ion-icon name="grid"></ion-icon></span>
+          </div>
+          <div class="mode-option-caption">Ultra compact, mais un peu plus générique.</div>
+        </div>
+        <div class="mode-option">
+          <div class="mode-option-title">Option S4 - swap-vertical</div>
+          <div class="mode-option-bar">
+            <span class="icon-btn heart-on-white"><ion-icon name="swap-vertical"></ion-icon></span>
+            <span class="icon-btn icon-note-inactive"><ion-icon name="grid"></ion-icon></span>
+          </div>
+          <div class="mode-option-caption">Évoque le mouvement vertical (moins standard).</div>
         </div>
       </div>
     </div>

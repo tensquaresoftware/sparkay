@@ -292,7 +292,7 @@ export function NoteDetailScreen() {
               />
             </Pressable>
             <Pressable onPress={handleReturnToList} hitSlop={8} style={styles.listButton}>
-              <Ionicons name="list" size={15} color={UIColors.neutral.white} />
+              <Ionicons name="reorder-four" size={15} color={UIColors.neutral.white} />
             </Pressable>
           </View>
           <ThemedText style={styles.headerTitle}>Note</ThemedText>

@@ -1,6 +1,7 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
@@ -10,6 +11,7 @@ import { createNoteNavigationSession } from '@/features/notes/store/note-navigat
 import { ResultsList } from '@/features/search/components/results-list';
 import { SearchHelpCard } from '@/features/search/components/search-help-card';
 import { useSearch } from '@/features/search/hooks/use-search';
+import { setListDisplayMode, useListDisplayMode } from '@/features/search/store/list-display-mode-store';
 import { useTheme } from '@/hooks/use-theme';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { APP_ROUTES } from '@/shared/constants/app-routes';
@@ -27,6 +29,7 @@ export function SearchScreen() {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const isDark = useColorScheme() === 'dark';
+  const listDisplayMode = useListDisplayMode();
   const [focusedNoteId, setFocusedNoteId] = useState<string | null>(null);
 
   useEffect(() => {
@@ -50,11 +53,35 @@ export function SearchScreen() {
       stickyHeaderIndices={[0]}>
       <View
         style={[styles.headerBar, { paddingTop: insets.top + Spacing.half }, getHeaderBarShadowStyle(isDark)]}>
-        <ThemedText style={styles.headerTitle}>Search for Notes</ThemedText>
+        <View style={styles.headerContent}>
+          <ThemedText style={styles.headerTitle}>Find Notes</ThemedText>
+          <View style={styles.modeToggleGroup}>
+            <Pressable
+              onPress={() => setListDisplayMode('infinite')}
+              hitSlop={8}
+              style={({ pressed }) => [styles.modeIconButton, pressed ? styles.modeTogglePressed : null]}>
+              <Ionicons
+                name="swap-vertical-outline"
+                size={17}
+                color={listDisplayMode === 'infinite' ? UIColors.neutral.white : UIColors.icon.inactiveOnOrangeBar}
+              />
+            </Pressable>
+            <Pressable
+              onPress={() => setListDisplayMode('pagination')}
+              hitSlop={8}
+              style={({ pressed }) => [styles.modeIconButton, pressed ? styles.modeTogglePressed : null]}>
+              <Ionicons
+                name="grid"
+                size={15}
+                color={listDisplayMode === 'pagination' ? UIColors.neutral.white : UIColors.icon.inactiveOnOrangeBar}
+              />
+            </Pressable>
+          </View>
+        </View>
       </View>
       <ThemedView style={styles.container}>
         <Pressable style={styles.content} onPress={() => setFocusedNoteId(null)}>
-          <ThemedText type="smallBold">Find Inspiration</ThemedText>
+          <ThemedText type="smallBold">Look For Inspiration...</ThemedText>
           <View style={styles.searchInputWrapper}>
             <TextInput
               value={query}
@@ -92,6 +119,7 @@ export function SearchScreen() {
           <ResultsList
             notes={filteredNotes}
             variant={hasQuery ? 'matching' : 'recent'}
+            displayMode={listDisplayMode}
             focusedNoteId={focusedNoteId}
             onPressNote={(note) => {
               const sessionId = createNoteNavigationSession({
@@ -144,6 +172,29 @@ const styles = StyleSheet.create({
     textTransform: 'uppercase',
     fontWeight: 700,
     marginTop: -1,
+  },
+  headerContent: {
+    minHeight: 24,
+    justifyContent: 'center',
+    alignItems: 'center',
+    position: 'relative',
+  },
+  modeToggleGroup: {
+    position: 'absolute',
+    right: 0,
+    height: 24,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.one,
+  },
+  modeIconButton: {
+    width: 18,
+    height: 18,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  modeTogglePressed: {
+    opacity: 0.7,
   },
   content: {
     width: '100%',

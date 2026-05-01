@@ -1,4 +1,5 @@
 import { Pressable, StyleSheet, View } from 'react-native';
+import { useEffect, useMemo, useState } from 'react';
 import { Ionicons } from '@expo/vector-icons';
 
 import { ThemedText } from '@/components/themed-text';
@@ -6,20 +7,32 @@ import { ThemedView } from '@/components/themed-view';
 import { Colors, Spacing, UIColors } from '@/constants/theme';
 import type { RecentNote } from '@/features/home/store/recent-notes-store';
 import { toggleFavoriteNote, useFavoriteNoteIds } from '@/features/notes/store/favorite-notes-store';
+import { PaginationControls } from '@/features/search/components/pagination-controls';
 import { useColorScheme } from '@/hooks/use-color-scheme';
+import type { ListDisplayMode } from '@/features/search/store/list-display-mode-store';
 
 type ResultsListProps = {
   notes: RecentNote[];
   variant: 'matching' | 'recent';
+  displayMode?: ListDisplayMode;
   onPressNote?: (note: RecentNote) => void;
   focusedNoteId?: string | null;
 };
 
-export function ResultsList({ notes, variant, onPressNote, focusedNoteId }: ResultsListProps) {
+const PAGINATION_PAGE_SIZE = 3;
+
+export function ResultsList({
+  notes,
+  variant,
+  displayMode = 'infinite',
+  onPressNote,
+  focusedNoteId,
+}: ResultsListProps) {
   const colorScheme = useColorScheme();
   const isDark = colorScheme === 'dark';
   const isMatching = variant === 'matching';
   const favoriteNoteIds = useFavoriteNoteIds();
+  const [currentPage, setCurrentPage] = useState(1);
   const cardPalette = isMatching
     ? UIColors.noteCards.matching
     : colorScheme === 'dark'
@@ -36,21 +49,41 @@ export function ResultsList({ notes, variant, onPressNote, focusedNoteId }: Resu
     return isFavorite ? UIColors.neutral.white : UIColors.icon.inactiveOnRecentLightBar;
   }
 
+  const totalPages = Math.max(1, Math.ceil(notes.length / PAGINATION_PAGE_SIZE));
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [displayMode, notes.length]);
+
+  useEffect(() => {
+    if (currentPage > totalPages) {
+      setCurrentPage(totalPages);
+    }
+  }, [currentPage, totalPages]);
+
+  const displayedNotes = useMemo(() => {
+    if (displayMode !== 'pagination') {
+      return notes;
+    }
+    const start = (currentPage - 1) * PAGINATION_PAGE_SIZE;
+    return notes.slice(start, start + PAGINATION_PAGE_SIZE);
+  }, [currentPage, displayMode, notes]);
+
   if (notes.length === 0) {
     return (
       <ThemedView type="backgroundElement" style={styles.emptyCard}>
         <ThemedText type="smallBold">No result found</ThemedText>
         <ThemedText type="small">Try one of these:</ThemedText>
-        <ThemedText type="small">• remove one required `+word`</ThemedText>
-        <ThemedText type="small">• remove one excluded `-word`</ThemedText>
-        <ThemedText type="small">• try a broader word</ThemedText>
+        <ThemedText type="small">• Remove one required `+word`</ThemedText>
+        <ThemedText type="small">• Remove one excluded `-word`</ThemedText>
+        <ThemedText type="small">• Try a broader word</ThemedText>
       </ThemedView>
     );
   }
 
   return (
     <View style={styles.list}>
-      {notes.map((note) => (
+      {displayedNotes.map((note) => (
         <View
           key={note.id}
           style={styles.itemWrapper}>
@@ -103,7 +136,11 @@ export function ResultsList({ notes, variant, onPressNote, focusedNoteId }: Resu
               <ThemedText type="small" style={[styles.labelCell, { color: cardPalette.labelText }]}>
                 Album
               </ThemedText>
-              <ThemedText type="small" style={[styles.valueCell, styles.valueStrong, { color: cardPalette.valueText }]}>
+              <ThemedText
+                type="small"
+                numberOfLines={1}
+                ellipsizeMode="tail"
+                style={[styles.valueCell, styles.valueStrong, { color: cardPalette.valueText }]}>
                 {note.album}
               </ThemedText>
             </View>
@@ -111,7 +148,11 @@ export function ResultsList({ notes, variant, onPressNote, focusedNoteId }: Resu
               <ThemedText type="small" style={[styles.labelCell, { color: cardPalette.labelText }]}>
                 Title
               </ThemedText>
-              <ThemedText type="small" style={[styles.valueCell, styles.valueStrong, { color: cardPalette.valueText }]}>
+              <ThemedText
+                type="small"
+                numberOfLines={1}
+                ellipsizeMode="tail"
+                style={[styles.valueCell, styles.valueStrong, { color: cardPalette.valueText }]}>
                 {note.noteTitle}
               </ThemedText>
             </View>
@@ -119,7 +160,11 @@ export function ResultsList({ notes, variant, onPressNote, focusedNoteId }: Resu
               <ThemedText type="small" style={[styles.labelCell, { color: cardPalette.labelText }]}>
                 Genre
               </ThemedText>
-              <ThemedText type="small" style={[styles.valueCell, styles.valueStrong, { color: cardPalette.valueText }]}>
+              <ThemedText
+                type="small"
+                numberOfLines={1}
+                ellipsizeMode="tail"
+                style={[styles.valueCell, styles.valueStrong, { color: cardPalette.valueText }]}>
                 {note.genre}
               </ThemedText>
             </View>
@@ -131,6 +176,13 @@ export function ResultsList({ notes, variant, onPressNote, focusedNoteId }: Resu
           </Pressable>
         </View>
       ))}
+      {displayMode === 'pagination' ? (
+        <PaginationControls
+          currentPage={currentPage}
+          totalPages={totalPages}
+          onChangePage={(page) => setCurrentPage(page)}
+        />
+      ) : null}
     </View>
   );
 }
@@ -193,6 +245,7 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
     paddingHorizontal: Spacing.two,
     gap: Spacing.one,
+    minWidth: 0,
   },
   infoRowBand: {
     flexDirection: 'row',
@@ -206,6 +259,7 @@ const styles = StyleSheet.create({
   },
   valueCell: {
     flex: 1,
+    minWidth: 0,
   },
   createdAt: {
     fontStyle: 'italic',
