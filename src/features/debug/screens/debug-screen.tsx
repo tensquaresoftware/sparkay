@@ -20,8 +20,6 @@ export function DebugScreen() {
   const [isOpeningDirectNote, setIsOpeningDirectNote] = useState(false);
   const neutralCardBorderColor =
     theme.background === Colors.dark.background ? UIColors.input.borderDark : UIColors.input.borderLight;
-  const neutralTitleBarColor =
-    theme.background === Colors.dark.background ? UIColors.noteCards.recent.dark.band : UIColors.noteCards.recent.light.band;
 
   async function handleOpenDirectNote() {
     setIsOpeningDirectNote(true);
@@ -42,6 +40,13 @@ export function DebugScreen() {
     } finally {
       setIsOpeningDirectNote(false);
     }
+  }
+
+  function handlePreviewExportErrorBubble() {
+    router.push({
+      pathname: `/${APP_ROUTES.tools}`,
+      params: { simulateExportError: String(Date.now()) },
+    });
   }
 
   return (
@@ -67,15 +72,7 @@ export function DebugScreen() {
                 borderColor: neutralCardBorderColor,
               },
             ]}>
-            <View style={[styles.sectionTitleBar, { backgroundColor: neutralTitleBarColor }]}>
-              <ThemedText type="smallBold" style={styles.sectionTitleText}>
-                NAVIGATION TESTS
-              </ThemedText>
-            </View>
             <View style={styles.sectionBody}>
-              <ThemedText type="small" themeColor="textSecondary">
-                Use temporary actions to validate edge-case navigation behavior.
-              </ThemedText>
               <Pressable
                 disabled={isOpeningDirectNote}
                 onPress={() => void handleOpenDirectNote()}
@@ -93,6 +90,16 @@ export function DebugScreen() {
                 <ThemedText style={styles.primaryActionText}>
                   {isOpeningDirectNote ? 'Opening…' : 'Open Direct Note'}
                 </ThemedText>
+              </Pressable>
+              <Pressable
+                onPress={handlePreviewExportErrorBubble}
+                style={({ pressed }) => [
+                  styles.primaryAction,
+                  {
+                    backgroundColor: pressed ? UIColors.danger.softPressed : UIColors.danger.soft,
+                  },
+                ]}>
+                <ThemedText style={styles.primaryActionText}>Preview Export Error</ThemedText>
               </Pressable>
             </View>
           </ThemedView>
@@ -142,17 +149,9 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     overflow: 'hidden',
   },
-  sectionTitleBar: {
-    paddingHorizontal: Spacing.two,
-    paddingVertical: Spacing.one,
-    marginBottom: Spacing.one,
-  },
-  sectionTitleText: {
-    color: UIColors.neutral.white,
-  },
   sectionBody: {
     paddingHorizontal: Spacing.two,
-    paddingBottom: Spacing.two,
+    paddingVertical: Spacing.two,
     gap: Spacing.two,
   },
   primaryAction: {

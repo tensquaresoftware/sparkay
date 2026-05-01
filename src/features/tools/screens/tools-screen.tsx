@@ -1,9 +1,9 @@
 import * as DocumentPicker from 'expo-document-picker';
 import * as FileSystem from 'expo-file-system/legacy';
 import * as Sharing from 'expo-sharing';
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useFocusEffect } from '@react-navigation/native';
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -33,12 +33,12 @@ import { getHeaderBarShadowStyle } from '@/shared/styles/header-bar-shadow';
 
 type ImportStatus =
   | { type: 'idle' }
-  | { type: 'success'; message: string }
+  | { type: 'success'; message: string; exportReport?: ExportReport }
   | { type: 'error'; message: string; details: string[] };
 
 type ExportReport = {
   fileName: string;
-  exportedAt: number;
+  exportedAt: string;
   rows: number;
 };
 
@@ -51,8 +51,28 @@ type CsvPreflightResult =
   | { ok: true; validation: Extract<CsvImportValidationResult, { ok: true }> }
   | { ok: false; errors: string[] };
 
+function formatExportTimestamp(date: Date) {
+  const year = String(date.getFullYear());
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  const hours = String(date.getHours()).padStart(2, '0');
+  const minutes = String(date.getMinutes()).padStart(2, '0');
+  const seconds = String(date.getSeconds()).padStart(2, '0');
+  return `${year}-${month}-${day}-${hours}-${minutes}-${seconds}`;
+}
+
+function formatExportTimestampForDisplay(timestamp: string) {
+  const parts = timestamp.split('-');
+  if (parts.length !== 6) {
+    return timestamp;
+  }
+  const [year, month, day, hours, minutes, seconds] = parts;
+  return `${year}-${month}-${day} @ ${hours}:${minutes}:${seconds}`;
+}
+
 export function ToolsScreen() {
   const router = useRouter();
+  const params = useLocalSearchParams<{ simulateExportError?: string | string[] }>();
   const insets = useSafeAreaInsets();
   const theme = useTheme();
   const isDark = useColorScheme() === 'dark';
@@ -61,12 +81,14 @@ export function ToolsScreen() {
   const [isClearingFavorites, setIsClearingFavorites] = useState(false);
   const [isResettingDatabase, setIsResettingDatabase] = useState(false);
   const [status, setStatus] = useState<ImportStatus>({ type: 'idle' });
-  const [exportReport, setExportReport] = useState<ExportReport | null>(null);
   const [statsReport, setStatsReport] = useState<StatsReport | null>(null);
   const neutralCardBorderColor =
     theme.background === Colors.dark.background ? UIColors.input.borderDark : UIColors.input.borderLight;
   const neutralTitleBarColor =
     theme.background === Colors.dark.background ? UIColors.noteCards.recent.dark.band : UIColors.noteCards.recent.light.band;
+  const simulateExportErrorParam = Array.isArray(params.simulateExportError)
+    ? params.simulateExportError[0]
+    : params.simulateExportError;
 
   const loadDatabaseStats = useCallback(async () => {
     const stats = await getNotesDatabaseStats();
@@ -79,10 +101,24 @@ export function ToolsScreen() {
     }, [loadDatabaseStats])
   );
 
+  useEffect(() => {
+    if (!simulateExportErrorParam) {
+      return;
+    }
+    setStatus({
+      type: 'error',
+      message: 'Export failed (simulated preview).',
+      details: [
+        'This is a debug preview of the export error bubble.',
+        'No export operation was executed.',
+        'Use Export CSV in SYSTEM to run the real workflow.',
+      ],
+    });
+  }, [simulateExportErrorParam]);
+
   async function handleImportCsv() {
     setIsImporting(true);
     setStatus({ type: 'idle' });
-    setExportReport(null);
 
     try {
       const raw = await pickCsvFileContent();
@@ -123,7 +159,6 @@ export function ToolsScreen() {
   async function handleExportCsv() {
     setIsExporting(true);
     setStatus({ type: 'idle' });
-    setExportReport(null);
 
     try {
       const notes = await listAllNotes();
@@ -138,7 +173,8 @@ export function ToolsScreen() {
       }
 
       const csvContent = buildNotesCsv(notes, favoriteIds);
-      const fileName = `sparkae-notes-export-${Date.now()}.csv`;
+      const exportedAt = formatExportTimestamp(new Date());
+      const fileName = `sparkae-notes-export-${exportedAt}.csv`;
       const targetUri = `${FileSystem.cacheDirectory}${fileName}`;
       await FileSystem.writeAsStringAsync(targetUri, csvContent, {
         encoding: FileSystem.EncodingType.UTF8,
@@ -154,12 +190,8 @@ export function ToolsScreen() {
 
       setStatus({
         type: 'success',
-        message: `Export completed: ${notes.length} notes written to CSV.`,
-      });
-      setExportReport({
-        fileName,
-        exportedAt: Date.now(),
-        rows: notes.length,
+        message: 'Export completed',
+        exportReport: { fileName, rows: notes.length, exportedAt },
       });
     } catch (error) {
       setStatus({
@@ -216,7 +248,6 @@ export function ToolsScreen() {
                       await resetNotesDatabase();
                       await refreshRecentNotes();
                       await loadDatabaseStats();
-                      setExportReport(null);
                       setStatus({
                         type: 'success',
                         message: 'Database reset completed successfully.',
@@ -454,6 +485,34 @@ export function ToolsScreen() {
               <ThemedText type="small" style={styles.successText}>
                 {status.message}
               </ThemedText>
+              {status.exportReport ? (
+                <View style={styles.successReportBody}>
+                  <View style={styles.successReportRow}>
+                    <ThemedText type="small" style={styles.successReportLabel}>
+                      File
+                    </ThemedText>
+                    <ThemedText type="small" style={styles.successReportValue}>
+                      {status.exportReport.fileName}
+                    </ThemedText>
+                  </View>
+                  <View style={styles.successReportRow}>
+                    <ThemedText type="small" style={styles.successReportLabel}>
+                      Notes
+                    </ThemedText>
+                    <ThemedText type="small" style={styles.successReportValue}>
+                      {status.exportReport.rows}
+                    </ThemedText>
+                  </View>
+                  <View style={styles.successReportRow}>
+                    <ThemedText type="small" style={styles.successReportLabel}>
+                      Date
+                    </ThemedText>
+                    <ThemedText type="small" style={styles.successReportValue}>
+                      {formatExportTimestampForDisplay(status.exportReport.exportedAt)}
+                    </ThemedText>
+                  </View>
+                </View>
+              ) : null}
             </View>
           ) : null}
 
@@ -485,31 +544,6 @@ export function ToolsScreen() {
                 </ThemedText>
               ) : null}
             </View>
-          ) : null}
-
-          {exportReport ? (
-            <ThemedView
-              type="backgroundElement"
-              style={[styles.exportReportCard, { borderColor: neutralCardBorderColor }]}>
-              <Pressable
-                onPress={() => setExportReport(null)}
-                hitSlop={8}
-                style={({ pressed }) => [
-                  styles.dismissButtonAbsolute,
-                  styles.dismissButtonNeutral,
-                  pressed ? styles.dismissPressed : null,
-                ]}>
-                <ThemedText type="smallBold" style={styles.dismissTextOnColor}>
-                  ×
-                </ThemedText>
-              </Pressable>
-              <ThemedText type="smallBold">Last export report</ThemedText>
-              <ThemedText type="small">• File: {exportReport.fileName}</ThemedText>
-              <ThemedText type="small">• Rows: {exportReport.rows}</ThemedText>
-              <ThemedText type="small">
-                • Date: {new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeStyle: 'short' }).format(exportReport.exportedAt)}
-              </ThemedText>
-            </ThemedView>
           ) : null}
 
           {statsReport ? (
@@ -790,13 +824,23 @@ const styles = StyleSheet.create({
     marginLeft: Spacing.one + 1,
     marginTop: -2,
   },
-  exportReportCard: {
-    borderRadius: 12,
-    padding: Spacing.two,
-    paddingRight: Spacing.five,
+  successReportBody: {
+    marginTop: Spacing.one,
     gap: Spacing.one,
-    borderWidth: 1,
-    borderColor: UIColors.input.borderLight,
+  },
+  successReportRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: Spacing.one,
+  },
+  successReportLabel: {
+    color: UIColors.feedback.success,
+    width: 44,
+  },
+  successReportValue: {
+    color: UIColors.feedback.success,
+    fontWeight: 700,
+    flex: 1,
   },
   databaseStateCard: {
     borderRadius: 12,
@@ -876,9 +920,6 @@ const styles = StyleSheet.create({
   },
   dismissButtonError: {
     backgroundColor: UIColors.feedback.error,
-  },
-  dismissButtonNeutral: {
-    backgroundColor: UIColors.button.dark,
   },
   dismissPressed: {
     opacity: 0.65,
