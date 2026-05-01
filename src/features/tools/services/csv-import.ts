@@ -1,4 +1,4 @@
-import type { NewNoteInput } from '@/data/db/notes-db';
+import type { ImportNoteInput, NewNoteInput } from '@/data/db/notes-db';
 import {
   INITIAL_CAPTURE_VALUES,
   type CaptureFormValues,
@@ -20,13 +20,14 @@ const EXPECTED_HEADERS = [
   'label',
   'isCompilation',
   'isMix',
+  'favorite',
   'comments',
 ] as const;
 
 type ExpectedHeader = (typeof EXPECTED_HEADERS)[number];
 
 export type CsvImportValidationResult =
-  | { ok: true; notes: NewNoteInput[]; totalRows: number }
+  | { ok: true; notes: ImportNoteInput[]; totalRows: number }
   | { ok: false; errors: string[] };
 
 function parseTimeToSeconds(raw: string) {
@@ -93,6 +94,17 @@ function toBoolean(value: string) {
   return null;
 }
 
+function parseFavoriteValue(value: string) {
+  const lowered = value.trim().toLowerCase();
+  if (lowered === 'true' || lowered === '1' || lowered === 'yes' || lowered === 'y' || lowered === 'oui') {
+    return true;
+  }
+  if (lowered === 'false' || lowered === '0' || lowered === 'no' || lowered === 'n' || lowered === 'non') {
+    return false;
+  }
+  return null;
+}
+
 function parseRowToCaptureValues(row: Record<ExpectedHeader, string>): CaptureFormValues {
   const values: CaptureFormValues = {
     ...INITIAL_CAPTURE_VALUES,
@@ -124,7 +136,7 @@ function parseRowToCaptureValues(row: Record<ExpectedHeader, string>): CaptureFo
   return values;
 }
 
-function toImportNote(values: CaptureFormValues): NewNoteInput {
+function toImportNote(values: CaptureFormValues, isFavorite: boolean): ImportNoteInput {
   return {
     artist: values.artist.trim(),
     album: values.album.trim(),
@@ -140,6 +152,7 @@ function toImportNote(values: CaptureFormValues): NewNoteInput {
     label: values.label.trim(),
     isCompilation: values.isCompilation,
     isMix: values.isMix,
+    isFavorite,
     comments: values.comments.trim(),
   };
 }
@@ -176,7 +189,7 @@ export function validateCsvForStrictImport(rawContent: string): CsvImportValidat
     }
   }
 
-  const notes: NewNoteInput[] = [];
+  const notes: ImportNoteInput[] = [];
   const errors: string[] = [];
 
   for (let lineIndex = 1; lineIndex < lines.length; lineIndex += 1) {
@@ -207,6 +220,12 @@ export function validateCsvForStrictImport(rawContent: string): CsvImportValidat
       continue;
     }
 
+    const isFavorite = parseFavoriteValue(row.favorite);
+    if (isFavorite === null) {
+      errors.push(`Line ${csvLine}: "favorite" must be one of true/false/1/0/yes/no.`);
+      continue;
+    }
+
     const captureValues = parseRowToCaptureValues(row);
     const validationErrors = validateCaptureForm(captureValues);
 
@@ -217,7 +236,7 @@ export function validateCsvForStrictImport(rawContent: string): CsvImportValidat
       continue;
     }
 
-    notes.push(toImportNote(captureValues));
+    notes.push(toImportNote(captureValues, isFavorite));
   }
 
   if (errors.length > 0) {

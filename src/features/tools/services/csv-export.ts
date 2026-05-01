@@ -16,6 +16,7 @@ const EXPORT_HEADERS = [
   'label',
   'isCompilation',
   'isMix',
+  'favorite',
   'comments',
 ] as const;
 
@@ -26,7 +27,7 @@ function escapeCsvValue(value: string) {
   return value;
 }
 
-export function buildNotesCsv(notes: PersistedNote[]) {
+export function buildNotesCsv(notes: PersistedNote[], favoriteIds: Set<string>) {
   const lines: string[] = [EXPORT_HEADERS.join(';')];
 
   for (const note of notes) {
@@ -45,6 +46,7 @@ export function buildNotesCsv(notes: PersistedNote[]) {
       note.label,
       String(note.isCompilation),
       String(note.isMix),
+      favoriteIds.has(note.id) ? 'true' : 'false',
       note.comments,
     ].map((value) => escapeCsvValue(value ?? ''));
 

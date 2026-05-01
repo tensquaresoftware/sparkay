@@ -14,11 +14,13 @@ import {
   clearAllNotes,
   getNotesDatabaseStats,
   importNotesStrictFromRows,
+  listFavoriteNoteIds,
   listAllNotes,
   resetNotesDatabase,
   type NotesDatabaseStats,
 } from '@/data/db/notes-db';
 import { refreshRecentNotes } from '@/features/home/store/recent-notes-store';
+import { clearFavoriteNotes, syncFavoriteNotesFromDb } from '@/features/notes/store/favorite-notes-store';
 import { buildNotesCsv } from '@/features/tools/services/csv-export';
 import {
   buildNoteDuplicateKey,
@@ -56,6 +58,7 @@ export function ToolsScreen() {
   const isDark = useColorScheme() === 'dark';
   const [isImporting, setIsImporting] = useState(false);
   const [isExporting, setIsExporting] = useState(false);
+  const [isClearingFavorites, setIsClearingFavorites] = useState(false);
   const [isResettingDatabase, setIsResettingDatabase] = useState(false);
   const [status, setStatus] = useState<ImportStatus>({ type: 'idle' });
   const [exportReport, setExportReport] = useState<ExportReport | null>(null);
@@ -98,6 +101,7 @@ export function ToolsScreen() {
 
       await importNotesStrictFromRows(preflight.validation.notes);
       await refreshRecentNotes();
+      await syncFavoriteNotesFromDb();
       await loadDatabaseStats();
       setStatus({
         type: 'success',
@@ -121,6 +125,7 @@ export function ToolsScreen() {
 
     try {
       const notes = await listAllNotes();
+      const favoriteIds = new Set(await listFavoriteNoteIds());
       if (notes.length === 0) {
         setStatus({
           type: 'error',
@@ -130,7 +135,7 @@ export function ToolsScreen() {
         return;
       }
 
-      const csvContent = buildNotesCsv(notes);
+      const csvContent = buildNotesCsv(notes, favoriteIds);
       const fileName = `sparkae-notes-export-${Date.now()}.csv`;
       const targetUri = `${FileSystem.cacheDirectory}${fileName}`;
       await FileSystem.writeAsStringAsync(targetUri, csvContent, {
@@ -233,6 +238,36 @@ export function ToolsScreen() {
     );
   }
 
+  function handleClearFavorites() {
+    Alert.alert(
+      'Clear all favorites?',
+      'This will remove the favorite status from every note. Notes will not be deleted.',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Clear Favorites',
+          style: 'destructive',
+          onPress: async () => {
+            setIsClearingFavorites(true);
+            try {
+              await clearFavoriteNotes();
+              await loadDatabaseStats();
+              setStatus({ type: 'success', message: 'All favorites were cleared successfully.' });
+            } catch (error) {
+              setStatus({
+                type: 'error',
+                message: 'Clear favorites failed.',
+                details: [error instanceof Error ? error.message : String(error)],
+              });
+            } finally {
+              setIsClearingFavorites(false);
+            }
+          },
+        },
+      ]
+    );
+  }
+
   return (
     <ScrollView
       style={styles.scroll}
@@ -329,6 +364,24 @@ export function ToolsScreen() {
             </ThemedText>
             <View style={styles.secondaryActionsRow}>
               <Pressable
+                disabled={isClearingFavorites}
+                onPress={handleClearFavorites}
+                style={({ pressed }) => [
+                  styles.secondaryAction,
+                  {
+                    backgroundColor: isClearingFavorites
+                      ? theme.backgroundSelected
+                      : pressed
+                        ? UIColors.danger.softPressed
+                        : UIColors.danger.soft,
+                    opacity: isClearingFavorites ? 0.6 : 1,
+                  },
+                ]}>
+                <ThemedText style={styles.secondaryActionText} numberOfLines={1}>
+                  {isClearingFavorites ? 'Clearing…' : 'Clear Favs'}
+                </ThemedText>
+              </Pressable>
+              <Pressable
                 onPress={handleClearNotes}
                 style={({ pressed }) => [
                   styles.secondaryAction,
@@ -342,11 +395,13 @@ export function ToolsScreen() {
                   Clear Notes
                 </ThemedText>
               </Pressable>
+            </View>
+            <View style={styles.resetRow}>
               <Pressable
                 disabled={isResettingDatabase}
                 onPress={handleResetDatabase}
                 style={({ pressed }) => [
-                  styles.secondaryAction,
+                  styles.fullWidthAction,
                   {
                     backgroundColor: isResettingDatabase
                       ? theme.backgroundSelected
@@ -635,6 +690,17 @@ const styles = StyleSheet.create({
   secondaryActionsRow: {
     flexDirection: 'row',
     gap: Spacing.two,
+  },
+  resetRow: {
+    marginTop: 0,
+  },
+  fullWidthAction: {
+    minHeight: 44,
+    borderRadius: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: Spacing.two,
+    width: '100%',
   },
   secondaryActionText: {
     color: UIColors.neutral.white,

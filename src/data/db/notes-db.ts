@@ -22,6 +22,7 @@ export type PersistedNote = {
 };
 
 export type NewNoteInput = Omit<PersistedNote, 'id' | 'createdAt' | 'updatedAt'>;
+export type ImportNoteInput = NewNoteInput & { isFavorite: boolean };
 export type NotesDatabaseStats = {
   totalNotes: number;
   distinctArtists: number;
@@ -121,7 +122,7 @@ export async function insertNote(note: NewNoteInput) {
   );
 }
 
-export async function importNotesStrictFromRows(notes: NewNoteInput[]) {
+export async function importNotesStrictFromRows(notes: ImportNoteInput[]) {
   await initNotesDb();
   const db = await getDb();
   const now = Date.now();
@@ -157,6 +158,12 @@ export async function importNotesStrictFromRows(notes: NewNoteInput[]) {
           now,
         ]
       );
+      if (note.isFavorite) {
+        await db.runAsync(
+          `INSERT OR REPLACE INTO favorite_notes (note_id, created_at) VALUES (?, ?)`,
+          [id, now]
+        );
+      }
     }
     await db.execAsync('COMMIT;');
   } catch (error) {
@@ -274,6 +281,12 @@ export async function setNoteFavoriteStatus(noteId: string, isFavorite: boolean)
     return;
   }
   await db.runAsync(`DELETE FROM favorite_notes WHERE note_id = ?`, [noteId]);
+}
+
+export async function clearAllFavorites() {
+  await initNotesDb();
+  const db = await getDb();
+  await db.runAsync('DELETE FROM favorite_notes');
 }
 
 export async function resetNotesDatabase() {

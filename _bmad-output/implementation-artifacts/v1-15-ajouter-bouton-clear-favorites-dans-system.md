@@ -2,7 +2,7 @@
 
 ## Statut
 
-ready-for-dev
+review
 
 ## Pourquoi cette story maintenant
 
@@ -58,3 +58,24 @@ afin de remettre a zero tous les favoris en une action.
 - AC 1 a 7 valides.
 - Tests manuels executes.
 - Lint OK.
+
+## Dev Agent Record
+
+### Completion Notes
+
+- Ajout d'une action `Clear Favorites` dans la zone `DANGER ZONE` de la page `SYSTEM`.
+- Ajout d'une confirmation avant action destructive.
+- L'action vide uniquement les favoris (pas les notes) via une operation DB dediee.
+- Synchronisation immediate de l'etat des coeurs en memoire via le store favoris.
+- Feedback succes/erreur affiche dans la zone de status de la page.
+- Verification technique executee: `npm run lint` OK.
+
+### File List
+
+- `src/data/db/notes-db.ts`
+- `src/features/notes/store/favorite-notes-store.ts`
+- `src/features/tools/screens/tools-screen.tsx`
+
+### Change Log
+
+- 2026-05-01: implementation V1.15 (Clear Favorites dans SYSTEM + synchro store/DB).

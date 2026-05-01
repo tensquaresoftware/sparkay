@@ -1,6 +1,6 @@
 import { useEffect, useSyncExternalStore } from 'react';
 
-import { listFavoriteNoteIds, setNoteFavoriteStatus } from '@/data/db/notes-db';
+import { clearAllFavorites, listFavoriteNoteIds, setNoteFavoriteStatus } from '@/data/db/notes-db';
 
 let favoriteIds = new Set<string>();
 const listeners = new Set<() => void>();
@@ -42,6 +42,10 @@ export function useFavoriteNoteIds() {
   return snapshot;
 }
 
+export async function syncFavoriteNotesFromDb() {
+  await refreshFavoriteNoteIds();
+}
+
 export function toggleFavoriteNote(id: string) {
   const next = new Set(favoriteIds);
   const willBeFavorite = !next.has(id);
@@ -60,4 +64,14 @@ export function toggleFavoriteNote(id: string) {
     .catch(() => {
       void refreshFavoriteNoteIds();
     });
+}
+
+export async function clearFavoriteNotes() {
+  favoriteIds = new Set();
+  emit();
+  try {
+    await clearAllFavorites();
+  } finally {
+    await refreshFavoriteNoteIds();
+  }
 }

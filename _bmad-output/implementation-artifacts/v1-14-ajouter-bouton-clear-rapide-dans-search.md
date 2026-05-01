@@ -2,7 +2,7 @@
 
 ## Statut
 
-review
+done
 
 ## Pourquoi cette story maintenant
 
