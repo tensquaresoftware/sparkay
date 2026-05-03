@@ -120,6 +120,7 @@ export function SearchScreen() {
             notes={filteredNotes}
             variant={hasQuery ? 'matching' : 'recent'}
             displayMode={listDisplayMode}
+            paginationResetKey={hasQuery ? `q:${query}` : 'recent'}
             focusedNoteId={focusedNoteId}
             onPressNote={(note) => {
               const sessionId = createNoteNavigationSession({

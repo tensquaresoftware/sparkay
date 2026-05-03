@@ -30,6 +30,7 @@ export function PaginationControls({ currentPage, totalPages, onChangePage }: Pa
         onPress={() => onChangePage(1)}
         disabled={!canGoPrevious}
         accessibilityRole="button"
+        accessibilityState={{ disabled: !canGoPrevious }}
         accessibilityLabel="Go to first page"
         style={({ pressed }) => [
           styles.navButton,
@@ -43,6 +44,7 @@ export function PaginationControls({ currentPage, totalPages, onChangePage }: Pa
         onPress={() => onChangePage(Math.max(1, currentPage - 1))}
         disabled={!canGoPrevious}
         accessibilityRole="button"
+        accessibilityState={{ disabled: !canGoPrevious }}
         accessibilityLabel="Go to previous page"
         style={({ pressed }) => [
           styles.navButton,
@@ -83,6 +85,7 @@ export function PaginationControls({ currentPage, totalPages, onChangePage }: Pa
         onPress={() => onChangePage(Math.min(totalPages, currentPage + 1))}
         disabled={!canGoNext}
         accessibilityRole="button"
+        accessibilityState={{ disabled: !canGoNext }}
         accessibilityLabel="Go to next page"
         style={({ pressed }) => [
           styles.navButton,
@@ -101,6 +104,7 @@ export function PaginationControls({ currentPage, totalPages, onChangePage }: Pa
         onPress={() => onChangePage(totalPages)}
         disabled={!canGoNext}
         accessibilityRole="button"
+        accessibilityState={{ disabled: !canGoNext }}
         accessibilityLabel="Go to last page"
         style={({ pressed }) => [
           styles.navButton,
@@ -159,6 +163,7 @@ const styles = StyleSheet.create({
   buttonDisabled: {
     borderColor: UIColors.input.borderLight,
     backgroundColor: UIColors.state.disabledLight,
+    opacity: 0.55,
   },
   buttonPressed: {
     opacity: 0.8,

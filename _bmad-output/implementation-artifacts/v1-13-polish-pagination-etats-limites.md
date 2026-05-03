@@ -2,7 +2,7 @@
 
 ## Statut
 
-ready-for-dev
+review
 
 ## Pourquoi cette story maintenant
 
@@ -60,3 +60,23 @@ afin de garder un flux de navigation fiable pendant ma session.
 - AC 1 à 7 validés.
 - Tests manuels exécutés.
 - Lint OK.
+
+## Dev Agent Record
+
+### Completion Notes
+
+- Pagination : reset page 1 uniquement au changement de mode liste ou de `paginationResetKey` (Search : requête / mode matching vs recent), plus au passage liste vide.
+- Garde-fou bornes : `currentPage` clampée dans `[1, totalPages]` quand le nombre de pages ou d’éléments change (suppression, import, etc.) sans forcer page 1 à chaque mutation de longueur sur Home.
+- Contrôles : `accessibilityState.disabled` sur les flèches + opacité renforcée sur l’état disabled pour un rendu plus explicite.
+- Mode scroll infini inchangé (aucune logique pagination quand `displayMode !== 'pagination'`).
+- `npm run lint` exécuté avec succès.
+
+### File List
+
+- `src/features/search/components/results-list.tsx`
+- `src/features/search/components/pagination-controls.tsx`
+- `src/features/search/screens/search-screen.tsx`
+
+### Change Log
+
+- 2026-05-03 : implémentation V1.13 (polish pagination, clé reset Search, clamp page, accessibilité / disabled visuel).

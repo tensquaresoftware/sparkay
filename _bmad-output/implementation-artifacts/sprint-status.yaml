@@ -35,7 +35,7 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 
 generated: 2026-04-29T19:13:53Z
-last_updated: 2026-05-01T12:08:00Z
+last_updated: 2026-05-03T12:00:00Z
 project: Sparkae
 project_key: NOKEY
 tracking_system: file-system
@@ -87,8 +87,8 @@ development_status:
   v1-9-ajouter-les-parametres-utilitaires-v1: in-progress
   v1-10-couvrir-les-exigences-transverses-offline-et-accessibilite: in-progress
   v1-11-ajouter-favori-depuis-vue-detail: done
-  v1-12-mode-pagination-toggle-home-search: ready-for-dev
-  v1-13-polish-pagination-etats-limites: ready-for-dev
+  v1-12-mode-pagination-toggle-home-search: review
+  v1-13-polish-pagination-etats-limites: review
   v1-14-ajouter-bouton-clear-rapide-dans-search: done
   v1-15-ajouter-bouton-clear-favorites-dans-system: review
   v1-16-gerer-favoris-actif-inactif-dans-import-export-csv: review

@@ -15,6 +15,8 @@ type ResultsListProps = {
   notes: RecentNote[];
   variant: 'matching' | 'recent';
   displayMode?: ListDisplayMode;
+  /** When this value changes (e.g. search query), pagination resets to page 1. Omit on Home if only the list mutates. */
+  paginationResetKey?: string;
   onPressNote?: (note: RecentNote) => void;
   focusedNoteId?: string | null;
 };
@@ -25,6 +27,7 @@ export function ResultsList({
   notes,
   variant,
   displayMode = 'infinite',
+  paginationResetKey,
   onPressNote,
   focusedNoteId,
 }: ResultsListProps) {
@@ -53,13 +56,23 @@ export function ResultsList({
 
   useEffect(() => {
     setCurrentPage(1);
-  }, [displayMode, notes.length]);
+  }, [displayMode, paginationResetKey]);
 
   useEffect(() => {
-    if (currentPage > totalPages) {
-      setCurrentPage(totalPages);
+    if (notes.length === 0) {
+      setCurrentPage(1);
+      return;
     }
-  }, [currentPage, totalPages]);
+    setCurrentPage((page) => {
+      if (page < 1) {
+        return 1;
+      }
+      if (page > totalPages) {
+        return totalPages;
+      }
+      return page;
+    });
+  }, [notes.length, totalPages]);
 
   const displayedNotes = useMemo(() => {
     if (displayMode !== 'pagination') {
