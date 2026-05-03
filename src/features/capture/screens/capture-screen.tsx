@@ -179,8 +179,16 @@ export function CaptureScreen() {
   }
 
   function handleFieldFocusTarget(fieldId: string, target: number) {
-    const autocompleteFields = new Set(['artist', 'album', 'title', 'genre', 'label']);
-    const additionalOffset = autocompleteFields.has(fieldId) ? 235 : fieldId === 'description' ? 120 : 55;
+    // Smaller offset = less upward scroll. Artist sits under the sticky header; a large
+    // shared offset (e.g. 235) hid the "Artist" label behind "Capture New Note".
+    let additionalOffset = 52;
+    if (fieldId === 'artist') {
+      additionalOffset = 78;
+    } else if (fieldId === 'album' || fieldId === 'title' || fieldId === 'genre' || fieldId === 'label') {
+      additionalOffset = 168;
+    } else if (fieldId === 'description') {
+      additionalOffset = 118;
+    }
     const scrollResponder = (scrollRef.current as any)?.getScrollResponder?.();
     scrollResponder?.scrollResponderScrollNativeHandleToKeyboard?.(target, additionalOffset, true);
   }
@@ -213,6 +221,7 @@ export function CaptureScreen() {
               form={form}
               onSave={handleSave}
               onFieldFocusTarget={handleFieldFocusTarget}
+              focusArtistOnScreenFocus={!editNoteId}
             />
           </View>
         </ThemedView>

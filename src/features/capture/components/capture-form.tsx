@@ -1,6 +1,16 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from 'react';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useFocusEffect } from '@react-navigation/native';
-import { Alert, KeyboardTypeOptions, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import {
+  Alert,
+  InteractionManager,
+  KeyboardTypeOptions,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  TextInput,
+  View,
+} from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
@@ -28,6 +38,7 @@ function Field({
   onFieldBlur,
   hideLabel = false,
   autoFocus = false,
+  inputRef,
   suggestions = [],
 }: {
   label: string;
@@ -43,6 +54,7 @@ function Field({
   onFieldBlur?: (fieldId: string) => void;
   hideLabel?: boolean;
   autoFocus?: boolean;
+  inputRef?: RefObject<TextInput | null>;
   suggestions?: string[];
 }) {
   const theme = useTheme();
@@ -50,6 +62,7 @@ function Field({
     theme.background === Colors.light.background ? UIColors.input.borderLight : theme.backgroundSelected;
   const [isFocused, setIsFocused] = useState(false);
   const interactingWithSuggestionsRef = useRef(false);
+
   const normalizedValue = useMemo(() => normalizeForAutocomplete(value), [value]);
   const visibleSuggestions = useMemo(() => {
     if (!isFocused || multiline || normalizedValue.length === 0) {
@@ -80,36 +93,54 @@ function Field({
           {label}
         </ThemedText>
       ) : null}
-      <TextInput
-        value={value}
-        onChangeText={onChangeText}
-        onFocus={(event) => {
-          setIsFocused(true);
-          onFieldFocusTarget?.(fieldId, event.nativeEvent.target);
-        }}
-        onBlur={() => {
-          if (interactingWithSuggestionsRef.current) {
-            return;
-          }
-          setIsFocused(false);
-          onFieldBlur?.(fieldId);
-        }}
-        placeholder={isFocused ? '' : placeholder}
-        placeholderTextColor={UIColors.input.placeholder}
-        multiline={multiline}
-        keyboardType={keyboardType}
-        autoFocus={autoFocus}
-        style={[
-          styles.input,
-          multiline && styles.inputMultiline,
-          {
-            color: theme.text,
-            borderColor: error ? UIColors.feedback.error : fieldBorderColor,
-            backgroundColor:
-              theme.background === Colors.dark.background ? Colors.dark.backgroundElement : theme.background,
-          },
-        ]}
-      />
+      <View style={styles.fieldInputWrapper}>
+        <TextInput
+          ref={inputRef}
+          value={value}
+          onChangeText={onChangeText}
+          onFocus={(event) => {
+            setIsFocused(true);
+            onFieldFocusTarget?.(fieldId, event.nativeEvent.target);
+          }}
+          onBlur={() => {
+            if (interactingWithSuggestionsRef.current) {
+              return;
+            }
+            setIsFocused(false);
+            onFieldBlur?.(fieldId);
+          }}
+          placeholder={isFocused ? '' : placeholder}
+          placeholderTextColor={UIColors.input.placeholder}
+          multiline={multiline}
+          keyboardType={keyboardType}
+          autoFocus={autoFocus}
+          style={[
+            styles.input,
+            multiline && styles.inputMultiline,
+            value.length > 0 && styles.inputWithClear,
+            {
+              color: theme.text,
+              borderColor: error ? UIColors.feedback.error : fieldBorderColor,
+              backgroundColor:
+                theme.background === Colors.dark.background ? Colors.dark.backgroundElement : theme.background,
+            },
+          ]}
+        />
+        {value.length > 0 ? (
+          <Pressable
+            onPress={() => onChangeText('')}
+            hitSlop={8}
+            accessibilityRole="button"
+            accessibilityLabel={`Clear ${label.replace(/\s*\*$/, '').trim()}`}
+            style={({ pressed }) => [
+              styles.fieldClearButton,
+              multiline ? styles.fieldClearButtonMultiline : styles.fieldClearButtonSingleLine,
+              pressed ? styles.fieldClearButtonPressed : null,
+            ]}>
+            <ThemedText style={styles.fieldClearButtonText}>×</ThemedText>
+          </Pressable>
+        ) : null}
+      </View>
       {visibleSuggestions.length > 0 ? (
         <View style={[styles.suggestionsBox, { borderColor: fieldBorderColor, backgroundColor: theme.background }]}>
           <ScrollView
@@ -155,6 +186,8 @@ type CaptureFormProps = {
   form: CaptureFormController;
   onSave: () => void;
   onFieldFocusTarget?: (fieldId: string, target: number) => void;
+  /** When true, focuses Artist after navigation (stack keeps screen mounted; autoFocus alone is not enough). */
+  focusArtistOnScreenFocus?: boolean;
 };
 
 const PRIMARY_ACCENT = UIColors.brand.primary;
@@ -197,7 +230,12 @@ function normalizeTimeInput(raw: string) {
   return segments.join(':');
 }
 
-export function CaptureForm({ form, onSave, onFieldFocusTarget }: CaptureFormProps) {
+export function CaptureForm({
+  form,
+  onSave,
+  onFieldFocusTarget,
+  focusArtistOnScreenFocus = false,
+}: CaptureFormProps) {
   const theme = useTheme();
   const accentSurfaceColor =
     theme.background === Colors.dark.background ? UIColors.brand.secondaryDark : UIColors.brand.secondary;
@@ -219,6 +257,7 @@ export function CaptureForm({ form, onSave, onFieldFocusTarget }: CaptureFormPro
   const accentLabelColor = UIColors.neutral.black;
   const [autocompleteValues, setAutocompleteValues] =
     useState<CaptureAutocompleteValues>(EMPTY_AUTOCOMPLETE_VALUES);
+  const artistInputRef = useRef<TextInput>(null);
 
   useEffect(() => {
     let isActive = true;
@@ -242,10 +281,25 @@ export function CaptureForm({ form, onSave, onFieldFocusTarget }: CaptureFormPro
         }
         setAutocompleteValues(next);
       });
+
+      let cancelFocusTask: (() => void) | undefined;
+      if (focusArtistOnScreenFocus) {
+        const interaction = InteractionManager.runAfterInteractions(() => {
+          if (!isActive) {
+            return;
+          }
+          requestAnimationFrame(() => {
+            artistInputRef.current?.focus();
+          });
+        });
+        cancelFocusTask = () => interaction.cancel();
+      }
+
       return () => {
         isActive = false;
+        cancelFocusTask?.();
       };
-    }, [])
+    }, [focusArtistOnScreenFocus])
   );
 
   const displayedErrors: Partial<Record<keyof typeof values, string>> = {};
@@ -298,7 +352,7 @@ export function CaptureForm({ form, onSave, onFieldFocusTarget }: CaptureFormPro
           labelColor={accentLabelColor}
           onFieldFocusTarget={onFieldFocusTarget}
           onFieldBlur={handleFieldBlur}
-          autoFocus
+          inputRef={artistInputRef}
           suggestions={autocompleteValues.artists}
         />
 
@@ -478,10 +532,13 @@ export function CaptureForm({ form, onSave, onFieldFocusTarget }: CaptureFormPro
                     styles.checkboxBox,
                     {
                       borderColor: fieldBorderColor,
-                      backgroundColor: values.isCompilation ? theme.text : theme.background,
+                      backgroundColor: theme.background,
                     },
-                  ]}
-                />
+                  ]}>
+                  {values.isCompilation ? (
+                    <MaterialCommunityIcons name="check-bold" size={15} color={PRIMARY_ACCENT} />
+                  ) : null}
+                </View>
                 <ThemedText type="small" style={styles.darkLabel}>
                   Compilation
                 </ThemedText>
@@ -498,10 +555,13 @@ export function CaptureForm({ form, onSave, onFieldFocusTarget }: CaptureFormPro
                     styles.checkboxBox,
                     {
                       borderColor: fieldBorderColor,
-                      backgroundColor: values.isMix ? theme.text : theme.background,
+                      backgroundColor: theme.background,
                     },
-                  ]}
-                />
+                  ]}>
+                  {values.isMix ? (
+                    <MaterialCommunityIcons name="check-bold" size={15} color={PRIMARY_ACCENT} />
+                  ) : null}
+                </View>
                 <ThemedText type="small" style={styles.darkLabel}>
                   Mix
                 </ThemedText>
@@ -592,6 +652,10 @@ const styles = StyleSheet.create({
   field: {
     gap: Spacing.one,
   },
+  fieldInputWrapper: {
+    position: 'relative',
+    justifyContent: 'center',
+  },
   input: {
     borderWidth: 1,
     borderRadius: 12,
@@ -601,9 +665,38 @@ const styles = StyleSheet.create({
     fontSize: 15,
     lineHeight: 20,
   },
+  inputWithClear: {
+    paddingRight: 38,
+  },
   inputMultiline: {
     minHeight: 56,
     textAlignVertical: 'top',
+  },
+  fieldClearButton: {
+    position: 'absolute',
+    right: Spacing.two,
+    width: 22,
+    height: 22,
+    borderRadius: 11,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: UIColors.brand.primary,
+  },
+  fieldClearButtonSingleLine: {
+    top: 7,
+  },
+  fieldClearButtonMultiline: {
+    top: 10,
+  },
+  fieldClearButtonPressed: {
+    backgroundColor: UIColors.brand.primaryPressed,
+  },
+  fieldClearButtonText: {
+    color: UIColors.neutral.white,
+    fontSize: 16,
+    lineHeight: 16,
+    fontWeight: '700',
+    textAlign: 'center',
   },
   suggestionsBox: {
     borderWidth: 1,
@@ -677,10 +770,12 @@ const styles = StyleSheet.create({
     paddingVertical: Spacing.one,
   },
   checkboxBox: {
-    width: 16,
-    height: 16,
+    width: 18,
+    height: 18,
     borderRadius: 4,
     borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   actions: {
     flexDirection: 'row',
