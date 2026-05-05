@@ -81,22 +81,22 @@ development_status:
   v1-4-afficher-le-feedback-de-sauvegarde-et-les-suites-daction: done
   v1-5-implementer-la-recherche-texte-plus-aide-operateurs: done
   v1-6-ajouter-filtres-rapides-et-liste-de-resultats-compacte: in-progress
-  v1-7-construire-detail-note-avec-edition-suppression-securisees: done
+  v1-7-build-note-detail-with-safe-edit-delete: done
   v1-8-preserver-le-contexte-de-recherche-au-retour-du-detail: in-progress
-  v1-8a-navigation-sequentielle-depuis-detail: done
+  v1-8a-sequential-navigation-from-detail-view: done
   v1-9-ajouter-les-parametres-utilitaires-v1: in-progress
   v1-10-couvrir-les-exigences-transverses-offline-et-accessibilite: in-progress
-  v1-11-ajouter-favori-depuis-vue-detail: done
+  v1-11-add-favorite-action-from-detail-view: done
   v1-12-mode-pagination-toggle-home-search: review
-  v1-13-polish-pagination-etats-limites: review
-  v1-14-ajouter-bouton-clear-rapide-dans-search: done
-  v1-15-ajouter-bouton-clear-favorites-dans-system: review
-  v1-16-gerer-favoris-actif-inactif-dans-import-export-csv: review
+  v1-13-polish-pagination-and-edge-case-handling: review
+  v1-14-add-quick-clear-button-in-search-bar: done
+  v1-15-add-clear-favorites-button-in-system-page: review
+  v1-16-handle-active-inactive-favorite-state-in-csv-import-export: review
   v1-17-creer-une-note-dinspiration-avec-les-champs-obligatoires: in-progress
   v1-18-enrichir-une-note-avec-champs-optionnels-et-commentaires: in-progress
   v1-19-associer-et-ajuster-tags-et-timecodes-additionnels: in-progress
   v1-20-filtrer-les-resultats-par-tags-et-metadonnees: in-progress
   v1-21-combiner-plusieurs-criteres-de-recherche: in-progress
   v1-22-partager-une-note-ou-un-ensemble-de-notes: in-progress
-  v1-23-persister-le-mode-scroll-ou-pages-entre-les-sessions: review
+  v1-23-persist-scroll-pages-display-mode-across-sessions: review
   epic-v1-retrospective: optional

@@ -1,86 +1,86 @@
-# Story V1.12 - Ajouter un mode Pagination avec toggle dans Home et Search
+# Story V1.12 - Add a Pagination Mode with a Home/Search toggle
 
-## Statut
+## Status
 
 review
 
-## Pourquoi cette story maintenant
+## Why this story now
 
-Le mode scroll continu fonctionne bien, mais certains usages gagnent en lisibilité avec des pages courtes et stables. Cette story introduit un mode pagination activable à la demande, sans supprimer le scroll infini.
+Infinite scroll works well, but some usage patterns benefit from short and stable pages. This story introduces an on-demand pagination mode without removing infinite scroll.
 
 ## User Story
 
-En tant que producteur,  
-je veux basculer entre scroll infini et pagination dans Home/Search,  
-afin d’adapter la navigation des notes à mon confort de lecture.
+As a producer,  
+I want to switch between infinite scroll and pagination in Home/Search,  
+so I can adapt note browsing to my reading comfort.
 
-## Portée
+## Scope
 
-- Ajouter un bouton de bascule dans le header de Home et Search.
-- Deux modes disponibles:
-  - Scroll infini (comportement actuel)
+- Add a display mode toggle action in Home and Search headers.
+- Two available modes:
+  - Infinite scroll (current behavior)
   - Pagination
-- En mode pagination:
-  - 3 vignettes par page,
-  - contrôles de page `1, 2, 3, ...`,
-  - accès direct première et dernière page.
-- Placer les contrôles sous la 3e vignette (bas de liste visible).
-- Conserver le mode actif pendant la session.
+- In pagination mode:
+  - 3 cards per page
+  - page controls `1, 2, 3, ...`
+  - direct first/last page access
+- Place pagination controls under the third card (visible at the bottom of list content).
+- Keep the selected mode active during the session.
 
-## Hors portée
+## Out of scope
 
-- Persistance du mode entre redémarrages app.
-- Personnalisation du nombre de vignettes par page.
-- Tri/filtrage avancé dédié à la pagination.
+- Persisting mode across app restarts.
+- Custom page size.
+- Advanced sort/filter behavior specific to pagination.
 
-## Acceptance Criteria (techniques)
+## Acceptance Criteria (technical)
 
-1. Home et Search affichent une action header pour changer de mode d’affichage.
-2. Le mode Scroll infini conserve le comportement existant.
-3. Le mode Pagination affiche exactement 3 vignettes par page.
-4. Les contrôles de pagination permettent:
-   - aller à une page donnée,
-   - aller à la première page,
-   - aller à la dernière page.
-5. Les contrôles sont rendus sous les vignettes listées.
-6. Le changement de mode est immédiat et sans crash.
-7. Navigation vers détail depuis les deux modes reste fonctionnelle.
-8. Comportement cohérent iOS/Android, Light/Dark.
+1. Home and Search expose a header action to switch display mode.
+2. Infinite scroll mode keeps existing behavior.
+3. Pagination mode renders exactly 3 cards per page.
+4. Pagination controls allow:
+   - going to a specific page,
+   - going to first page,
+   - going to last page.
+5. Controls are rendered below listed cards.
+6. Mode switching is immediate and crash-free.
+7. Opening detail from either mode remains functional.
+8. Behavior is consistent across iOS/Android and Light/Dark themes.
 
-## Plan d’implémentation (suggestion)
+## Implementation plan (suggested)
 
-1. Introduire un state de mode liste partagé Home/Search.
-2. Créer un composant de contrôle pagination réutilisable.
-3. Adapter `ResultsList` pour supporter deux stratégies d’affichage.
-4. Calculer `pageCount`, `currentPageItems`, `first/last`.
-5. Conserver compatibilité avec le flux détail existant.
+1. Introduce a shared Home/Search list mode state.
+2. Create a reusable pagination controls component.
+3. Adapt `ResultsList` to support two rendering strategies.
+4. Compute `pageCount`, `currentPageItems`, `first/last`.
+5. Keep compatibility with existing detail navigation flow.
 
-## Test Plan minimum
+## Minimum Test Plan
 
-- Basculer mode sur Home, vérifier rendu instantané.
-- Basculer mode sur Search, vérifier rendu instantané.
-- Vérifier 3 cartes exactes par page en mode pagination.
-- Tester boutons page index + première + dernière.
-- Ouvrir une note depuis chaque mode, retour sans crash.
-- Vérifier rendu controls en Light/Dark.
+- Toggle mode on Home and verify immediate rendering.
+- Toggle mode on Search and verify immediate rendering.
+- Verify exactly 3 cards per page in pagination mode.
+- Test indexed page buttons + first/last navigation.
+- Open a note from each mode and return without crash.
+- Verify controls rendering in Light/Dark.
 
 ## Definition of Done story
 
-- AC 1 à 8 validés.
-- Tests manuels exécutés.
+- AC 1 to 8 validated.
+- Manual tests executed.
 - Lint OK.
 
 ## Dev Agent Record
 
 ### Completion Notes
 
-- Implémentation d'un mode d'affichage partagé `infinite/pagination` entre Home et Search, actif pendant la session.
-- Ajout de contrôles de pagination compacts réutilisables, avec navigation première/précédente/suivante/dernière, pages numériques et `...` contextuels.
-- Affichage strict de 3 vignettes par page en mode pagination, avec contrôles rendus sous la liste.
-- Ajout d'actions de bascule de mode dans les headers Home/Search via pictos dédiés (`swap-vertical-outline` pour Scroll, `grid` pour Pages) avec état actif/inactif par couleur.
-- Stabilisation UX pagination: réduction des retours à la ligne sur Album/Titre/Genre (`numberOfLines=1`, ellipsis tail), évitant les décalages verticaux perturbants.
-- Ajustements de compacité et d'alignement horizontal de la barre de pagination pour iPhone.
-- Vérification technique exécutée: `npm run lint` OK.
+- Implemented shared `infinite/pagination` display mode across Home and Search for the current session.
+- Added reusable compact pagination controls with first/previous/next/last navigation, numbered pages, and contextual `...`.
+- Enforced strict 3-cards-per-page rendering in pagination mode, with controls shown under the list.
+- Added display-mode toggle actions in Home/Search headers via dedicated icons (`swap-vertical-outline` for Scroll, `grid` for Pages) with active/inactive colors.
+- Stabilized pagination UX by limiting line wraps for Album/Title/Genre (`numberOfLines=1`, tail ellipsis), avoiding disruptive vertical jumps.
+- Refined compactness and horizontal alignment of pagination controls for iPhone layouts.
+- Technical verification executed: `npm run lint` OK.
 
 ### File List
 
@@ -93,4 +93,4 @@ afin d’adapter la navigation des notes à mon confort de lecture.
 
 ### Change Log
 
-- 2026-05-01: implémentation V1.12 (toggle Scroll/Pagination Home+Search, pagination 3 cartes/page, contrôles compacts et ajustements UX associés).
+- 2026-05-01: V1.12 implementation (Home+Search Scroll/Pagination toggle, 3-cards-per-page pagination, compact controls, and related UX adjustments).

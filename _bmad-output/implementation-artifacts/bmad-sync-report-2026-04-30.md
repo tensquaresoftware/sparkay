@@ -1,52 +1,52 @@
 # BMAD Sync Report - 2026-04-30
 
-## Objectif
+## Goal
 
-Resynchroniser les artefacts BMAD avec l'état réel de l'application après la phase d'itérations UX/UI et navigation détaillée des notes.
+Resynchronize BMAD artifacts with the real application state after the UX/UI iteration phase and detailed-note navigation delivery.
 
-## Portée de la vérification
+## Verification scope
 
 - `sprint-status.yaml`
-- Stories implémentation:
-  - `v1-7-construire-detail-note-avec-edition-suppression-securisees.md`
-  - `v1-8a-navigation-sequentielle-depuis-detail.md`
-- État git et derniers commits
-- Validation technique rapide (lint)
+- Implementation stories:
+  - `v1-7-build-note-detail-with-safe-edit-delete.md`
+  - `v1-8a-sequential-navigation-from-detail-view.md`
+- Git state and recent commits
+- Quick technical validation (lint)
 
-## Résultat de synchronisation
+## Synchronization result
 
-### 1) Statuts stories alignés
+### 1) Story statuses aligned
 
-- `V1.7` -> `review` (fonctionnalité livrée côté code, attente revue BMAD formelle)
-- `V1.8a` -> `review` (fonctionnalité livrée côté code, attente revue BMAD formelle)
-- `V1.8` -> `in-progress` (conservation/contexte retour liste-recherche partiellement absorbé via les itérations)
+- `V1.7` -> `review` (feature delivered in code, waiting for formal BMAD review)
+- `V1.8a` -> `review` (feature delivered in code, waiting for formal BMAD review)
+- `V1.8` -> `in-progress` (list/search return-context preservation partially absorbed during iterations)
 
-### 2) Écarts process réconciliés
+### 2) Process gaps reconciled
 
-- Les ajouts livrés "au fil de l'eau" (navigation séquentielle, marqueur origine, favoris UI, polish thème) sont désormais rattachés explicitement aux stories d'implémentation.
-- Les fichiers de story incluent une section de synchronisation pour tracer ce rattrapage.
+- Features delivered incrementally (sequential navigation, origin marker, favorites UI, theme polish) are now explicitly mapped to implementation stories.
+- Story files include a synchronization section to track this alignment step.
 
-### 3) Qualité technique
+### 3) Technical quality
 
 - Lint: OK
-- Aucun blocage critique identifié dans la passe de contrôle rapide.
+- No critical blocker identified in this quick control pass.
 
-## Risques résiduels (non bloquants)
+## Residual risks (non-blocking)
 
-1. **Traçabilité fine des tests manuels**
-   - Les tests ont été faits en continu, mais pas encore consolidés dans une checklist unique par story.
-2. **Découpage V1.8 / V1.8a**
-   - Une partie de V1.8 a été absorbée dans les itérations V1.8a; il faut clarifier la frontière fonctionnelle avant passage à `done`.
+1. **Fine-grained manual-test traceability**
+   - Tests were run continuously, but not yet consolidated into one checklist per story.
+2. **V1.8 / V1.8a split**
+   - Part of V1.8 was absorbed into V1.8a iterations; functional boundary should be clarified before moving to `done`.
 
-## Recommandations BMAD immédiates
+## Immediate BMAD recommendations
 
-1. Exécuter `[CR] Code Review` sur le lot `V1.7 + V1.8a` (fresh context recommandé).
-2. Clôturer explicitement la checklist de test par story.
-3. Mettre à jour `sprint-status.yaml`:
-   - passer `V1.7` et `V1.8a` à `done` uniquement après review validée,
-   - soit terminer `V1.8`, soit la fusionner officiellement dans `V1.8a` (décision unique).
+1. Run `[CR] Code Review` on `V1.7 + V1.8a` batch (fresh context recommended).
+2. Explicitly close test checklist for each story.
+3. Update `sprint-status.yaml`:
+   - move `V1.7` and `V1.8a` to `done` only after validated review,
+   - either finish `V1.8` or officially merge it into `V1.8a` (single decision).
 
 ## Conclusion
 
-La base BMAD est resynchronisée et exploitable.
-Le risque principal (dérive process) est désormais maîtrisé, sous réserve d'une revue BMAD finale et d'une clôture propre des statuts.
+BMAD baseline is resynchronized and operational.
+The main risk (process drift) is now controlled, pending final BMAD review and clean status closure.
