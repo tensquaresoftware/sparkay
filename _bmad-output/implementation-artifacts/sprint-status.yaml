@@ -43,60 +43,60 @@ story_location: "{project-root}/_bmad-output/implementation-artifacts"
 
 development_status:
   epic-1: in-progress
-  1-1-creer-une-note-dinspiration-avec-les-champs-obligatoires: in-progress
-  1-2-enrichir-une-note-avec-champs-optionnels-et-commentaires: in-progress
-  1-3-associer-et-ajuster-tags-et-timecodes-additionnels: in-progress
-  1-4-modifier-et-supprimer-une-note-existante: backlog
-  1-5-saisie-mobile-rapide-clavier-plus-dictee-native-en-mode-offline: backlog
+  1-1-create-an-inspiration-note-with-required-fields: in-progress
+  1-2-enrich-a-note-with-optional-fields-and-comments: in-progress
+  1-3-attach-and-adjust-tags-and-additional-timecodes: in-progress
+  1-4-edit-and-delete-an-existing-note: backlog
+  1-5-fast-mobile-input-keyboard-plus-native-dictation-offline: backlog
   epic-1-retrospective: optional
 
   epic-2: in-progress
-  2-1-lister-les-notes-et-lancer-une-recherche-texte-souple: done
-  2-2-filtrer-les-resultats-par-tags-et-metadonnees: in-progress
-  2-3-combiner-plusieurs-criteres-de-recherche: in-progress
-  2-4-ouvrir-une-note-de-resultat-et-exploiter-son-contenu: backlog
-  2-5-garantir-parite-ios-android-sur-le-flux-de-recuperation: backlog
+  2-1-list-notes-and-run-flexible-text-search: done
+  2-2-filter-results-by-tags-and-metadata: in-progress
+  2-3-combine-multiple-search-criteria: in-progress
+  2-4-open-a-result-note-and-use-its-content: backlog
+  2-5-guarantee-ios-android-parity-on-retrieval-flow: backlog
   epic-2-retrospective: optional
 
   epic-3: backlog
-  3-1-maintenir-la-taxonomie-de-tags-sans-casser-lexistant: backlog
-  3-2-corriger-la-qualite-des-notes-et-tags-cote-utilisateur: backlog
-  3-3-outiller-le-support-pour-diagnostiquer-les-echecs-de-recuperation: backlog
-  3-4-mesurer-les-usages-cles-de-capture-recherche-et-reutilisation: backlog
-  3-5-controler-la-coherence-du-flux-de-support-et-pilotage-entre-ios-android: backlog
+  3-1-maintain-tag-taxonomy-without-breaking-existing-data: backlog
+  3-2-fix-user-side-note-and-tag-quality: backlog
+  3-3-equip-support-to-diagnose-retrieval-failures: backlog
+  3-4-measure-key-usage-of-capture-search-and-reuse: backlog
+  3-5-control-support-and-governance-flow-coherence-between-ios-android: backlog
   epic-3-retrospective: optional
 
   epic-4: in-progress
-  4-1-exporter-les-notes-en-format-tabulaire: done
-  4-2-partager-une-note-ou-un-ensemble-de-notes: in-progress
-  4-3-introduire-lecoute-dextrait-et-la-boucle-avancee: backlog
-  4-4-capture-vocale-avancee-phrase-unique-avec-pre-remplissage: backlog
-  4-5-preparer-levolutivite-roadmap-sans-casser-le-coeur-v1: backlog
+  4-1-export-notes-in-tabular-format: done
+  4-2-share-a-note-or-a-set-of-notes: in-progress
+  4-3-introduce-audio-snippet-listening-and-advanced-loop: backlog
+  4-4-advanced-voice-capture-single-phrase-with-prefill: backlog
+  4-5-prepare-roadmap-scalability-without-breaking-v1-core: backlog
   epic-4-retrospective: optional
 
   epic-v1: in-progress
-  v1-1-mettre-en-place-la-navigation-principale-par-onglets: done
-  v1-2-implementer-lecran-accueil-hub-equilibre: done
-  v1-3-construire-le-formulaire-capture-emi-obligatoires-plus-optionnels: done
-  v1-4-afficher-le-feedback-de-sauvegarde-et-les-suites-daction: done
-  v1-5-implementer-la-recherche-texte-plus-aide-operateurs: done
-  v1-6-ajouter-filtres-rapides-et-liste-de-resultats-compacte: in-progress
+  v1-1-set-up-main-tab-navigation: done
+  v1-2-implement-balanced-home-hub-screen: done
+  v1-3-build-capture-form-required-emi-plus-optional-fields: done
+  v1-4-display-save-feedback-and-next-actions: done
+  v1-5-implement-text-search-plus-operator-help: done
+  v1-6-add-quick-filters-and-compact-results-list: in-progress
   v1-7-build-note-detail-with-safe-edit-delete: done
-  v1-8-preserver-le-contexte-de-recherche-au-retour-du-detail: in-progress
+  v1-8-preserve-search-context-when-returning-from-detail: in-progress
   v1-8a-sequential-navigation-from-detail-view: done
-  v1-9-ajouter-les-parametres-utilitaires-v1: in-progress
-  v1-10-couvrir-les-exigences-transverses-offline-et-accessibilite: in-progress
+  v1-9-add-v1-utility-settings: in-progress
+  v1-10-cover-cross-cutting-offline-and-accessibility-requirements: in-progress
   v1-11-add-favorite-action-from-detail-view: done
   v1-12-mode-pagination-toggle-home-search: review
   v1-13-polish-pagination-and-edge-case-handling: review
   v1-14-add-quick-clear-button-in-search-bar: done
   v1-15-add-clear-favorites-button-in-system-page: review
   v1-16-handle-active-inactive-favorite-state-in-csv-import-export: review
-  v1-17-creer-une-note-dinspiration-avec-les-champs-obligatoires: in-progress
-  v1-18-enrichir-une-note-avec-champs-optionnels-et-commentaires: in-progress
-  v1-19-associer-et-ajuster-tags-et-timecodes-additionnels: in-progress
-  v1-20-filtrer-les-resultats-par-tags-et-metadonnees: in-progress
-  v1-21-combiner-plusieurs-criteres-de-recherche: in-progress
-  v1-22-partager-une-note-ou-un-ensemble-de-notes: in-progress
+  v1-17-create-an-inspiration-note-with-required-fields: in-progress
+  v1-18-enrich-a-note-with-optional-fields-and-comments: in-progress
+  v1-19-attach-and-adjust-tags-and-additional-timecodes: in-progress
+  v1-20-filter-results-by-tags-and-metadata: in-progress
+  v1-21-combine-multiple-search-criteria: in-progress
+  v1-22-share-a-note-or-a-set-of-notes: in-progress
   v1-23-persist-scroll-pages-display-mode-across-sessions: review
   epic-v1-retrospective: optional
