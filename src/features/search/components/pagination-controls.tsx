@@ -16,7 +16,10 @@ export function PaginationControls({ currentPage, totalPages, onChangePage }: Pa
   }
 
   const maxVisiblePages = 4;
-  const windowStart = Math.floor((currentPage - 1) / maxVisiblePages) * maxVisiblePages + 1;
+  const windowStart = Math.max(
+    1,
+    Math.min(currentPage - (maxVisiblePages - 2), totalPages - maxVisiblePages + 1)
+  );
   const windowEnd = Math.min(totalPages, windowStart + maxVisiblePages - 1);
   const pages = Array.from({ length: windowEnd - windowStart + 1 }, (_, index) => windowStart + index);
   const hasLeftEllipsis = windowStart > 1;
