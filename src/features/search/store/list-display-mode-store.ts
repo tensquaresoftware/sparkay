@@ -1,4 +1,4 @@
-import * as FileSystem from 'expo-file-system/legacy';
+import { File, Paths } from 'expo-file-system';
 import { useSyncExternalStore } from 'react';
 
 export type ListDisplayMode = 'infinite' | 'pagination';
@@ -8,7 +8,7 @@ type ListDisplayModeState = {
   isHydrated: boolean;
 };
 
-const MODE_FILE_URI = `${FileSystem.documentDirectory ?? ''}list-display-mode.json`;
+const modeFile = new File(Paths.document, 'list-display-mode.json');
 
 let state: ListDisplayModeState = { mode: 'infinite', isHydrated: false };
 const listeners = new Set<() => void>();
@@ -37,14 +37,11 @@ async function hydrateListDisplayMode() {
   }
   hydratePromise = (async () => {
     try {
-      if (FileSystem.documentDirectory) {
-        const fileInfo = await FileSystem.getInfoAsync(MODE_FILE_URI);
-        if (fileInfo.exists) {
-          const raw = await FileSystem.readAsStringAsync(MODE_FILE_URI);
-          const parsed = JSON.parse(raw) as { mode?: string };
-          if (parsed.mode && isListDisplayMode(parsed.mode) && parsed.mode !== state.mode) {
-            state = { ...state, mode: parsed.mode };
-          }
+      if (modeFile.exists) {
+        const raw = await modeFile.text();
+        const parsed = JSON.parse(raw) as { mode?: string };
+        if (parsed.mode && isListDisplayMode(parsed.mode) && parsed.mode !== state.mode) {
+          state = { ...state, mode: parsed.mode };
         }
       }
     } catch {
@@ -65,10 +62,7 @@ export function setListDisplayMode(mode: ListDisplayMode) {
   }
   state = { ...state, mode };
   emit();
-  if (!FileSystem.documentDirectory) {
-    return;
-  }
-  void FileSystem.writeAsStringAsync(MODE_FILE_URI, JSON.stringify({ mode })).catch(() => {
+  void Promise.resolve(modeFile.write(JSON.stringify({ mode }))).catch(() => {
     // Do not disrupt UI if persistence fails.
   });
 }

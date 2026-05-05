@@ -2,7 +2,7 @@
 
 ## Statut
 
-ready-for-dev
+review
 
 ## Pourquoi cette story maintenant
 
@@ -69,3 +69,28 @@ afin d’adapter la navigation des notes à mon confort de lecture.
 - AC 1 à 8 validés.
 - Tests manuels exécutés.
 - Lint OK.
+
+## Dev Agent Record
+
+### Completion Notes
+
+- Implémentation d'un mode d'affichage partagé `infinite/pagination` entre Home et Search, actif pendant la session.
+- Ajout de contrôles de pagination compacts réutilisables, avec navigation première/précédente/suivante/dernière, pages numériques et `...` contextuels.
+- Affichage strict de 3 vignettes par page en mode pagination, avec contrôles rendus sous la liste.
+- Ajout d'actions de bascule de mode dans les headers Home/Search via pictos dédiés (`swap-vertical-outline` pour Scroll, `grid` pour Pages) avec état actif/inactif par couleur.
+- Stabilisation UX pagination: réduction des retours à la ligne sur Album/Titre/Genre (`numberOfLines=1`, ellipsis tail), évitant les décalages verticaux perturbants.
+- Ajustements de compacité et d'alignement horizontal de la barre de pagination pour iPhone.
+- Vérification technique exécutée: `npm run lint` OK.
+
+### File List
+
+- `src/features/search/store/list-display-mode-store.ts`
+- `src/features/search/components/pagination-controls.tsx`
+- `src/features/search/components/results-list.tsx`
+- `src/features/home/screens/home-screen.tsx`
+- `src/features/search/screens/search-screen.tsx`
+- `_bmad-output/planning-artifacts/ui-preview.html`
+
+### Change Log
+
+- 2026-05-01: implémentation V1.12 (toggle Scroll/Pagination Home+Search, pagination 3 cartes/page, contrôles compacts et ajustements UX associés).

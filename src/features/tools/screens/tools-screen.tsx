@@ -1,5 +1,5 @@
 import * as DocumentPicker from 'expo-document-picker';
-import * as FileSystem from 'expo-file-system/legacy';
+import { File, Paths } from 'expo-file-system';
 import * as Sharing from 'expo-sharing';
 import { useCallback, useEffect, useState } from 'react';
 import { useFocusEffect } from '@react-navigation/native';
@@ -175,13 +175,11 @@ export function ToolsScreen() {
       const csvContent = buildNotesCsv(notes, favoriteIds);
       const exportedAt = formatExportTimestamp(new Date());
       const fileName = `sparkae-notes-export-${exportedAt}.csv`;
-      const targetUri = `${FileSystem.cacheDirectory}${fileName}`;
-      await FileSystem.writeAsStringAsync(targetUri, csvContent, {
-        encoding: FileSystem.EncodingType.UTF8,
-      });
+      const targetFile = new File(Paths.cache, fileName);
+      targetFile.write(csvContent);
 
       if (await Sharing.isAvailableAsync()) {
-        await Sharing.shareAsync(targetUri, {
+        await Sharing.shareAsync(targetFile.uri, {
           mimeType: 'text/csv',
           dialogTitle: 'Export Notes CSV',
           UTI: 'public.comma-separated-values-text',
@@ -673,9 +671,7 @@ async function pickCsvFileContent() {
   }
 
   const file = picked.assets[0];
-  return FileSystem.readAsStringAsync(file.uri, {
-    encoding: FileSystem.EncodingType.UTF8,
-  });
+  return new File(file.uri).text();
 }
 
 async function runCsvPreflight(rawCsv: string): Promise<CsvPreflightResult> {
