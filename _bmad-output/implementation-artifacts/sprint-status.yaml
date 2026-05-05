@@ -35,7 +35,7 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 
 generated: 2026-04-29T19:13:53Z
-last_updated: 2026-05-03T12:00:00Z
+last_updated: 2026-05-05T20:18:00Z
 project: Sparkae
 project_key: NOKEY
 tracking_system: file-system
@@ -98,4 +98,5 @@ development_status:
   v1-20-filtrer-les-resultats-par-tags-et-metadonnees: in-progress
   v1-21-combiner-plusieurs-criteres-de-recherche: in-progress
   v1-22-partager-une-note-ou-un-ensemble-de-notes: in-progress
+  v1-23-persister-le-mode-scroll-ou-pages-entre-les-sessions: review
   epic-v1-retrospective: optional
