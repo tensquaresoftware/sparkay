@@ -2,7 +2,7 @@
 
 ## Status
 
-review
+done
 
 ## Why this story now
 

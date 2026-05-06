@@ -4,6 +4,11 @@ import { Ionicons } from '@expo/vector-icons';
 import { ThemedText } from '@/components/themed-text';
 import { Spacing, UIColors } from '@/constants/theme';
 
+/** Horizontal spacing between adjacent pager controls (same for edges vs centre columns). */
+const PAGER_CLUSTER_GAP = 6;
+/** Extra invisible tap padding — vertical emphasis avoids overlapping neighbours sideways. */
+const PAGER_HIT_SLOP = { top: 8, bottom: 8, left: 2, right: 2 };
+
 type PaginationControlsProps = {
   currentPage: number;
   totalPages: number;
@@ -15,7 +20,13 @@ export function PaginationControls({ currentPage, totalPages, onChangePage }: Pa
     return null;
   }
 
-  const maxVisiblePages = 4;
+  const totalDigits = String(totalPages).length;
+  /** Fewer page chips when labels need more horizontal space (100+, 1000+). */
+  const maxVisiblePages = totalDigits >= 4 ? 2 : totalDigits >= 3 ? 3 : 4;
+  /** Line-break fallback only for 1000+ pages; 100–999 stays one row with tighter spacing. */
+  const usePaginationWrapLayout = totalDigits >= 4;
+  const useCompactNav = totalDigits >= 3;
+
   const windowStart = Math.max(
     1,
     Math.min(currentPage - (maxVisiblePages - 2), totalPages - maxVisiblePages + 1)
@@ -27,95 +38,130 @@ export function PaginationControls({ currentPage, totalPages, onChangePage }: Pa
   const canGoPrevious = currentPage > 1;
   const canGoNext = currentPage < totalPages;
 
+  const navPressableStyle = (enabled: boolean) =>
+    ({ pressed }: { pressed: boolean }) => [
+      styles.navButton,
+      useCompactNav ? styles.navButtonCompact : null,
+      !enabled ? styles.buttonDisabled : null,
+      pressed ? styles.buttonPressed : null,
+    ];
+
+  const iconSize = useCompactNav ? 13 : 14;
+
   return (
     <View style={styles.container}>
-      <Pressable
-        onPress={() => onChangePage(1)}
-        disabled={!canGoPrevious}
-        accessibilityRole="button"
-        accessibilityState={{ disabled: !canGoPrevious }}
-        accessibilityLabel="Go to first page"
-        style={({ pressed }) => [
-          styles.navButton,
-          !canGoPrevious ? styles.buttonDisabled : null,
-          pressed ? styles.buttonPressed : null,
-        ]}>
-        <Ionicons name="play-skip-back" size={14} color={!canGoPrevious ? UIColors.input.borderLight : UIColors.brand.primary} />
-      </Pressable>
+      <View style={styles.edgeCluster}>
+        <Pressable
+          onPress={() => onChangePage(1)}
+          disabled={!canGoPrevious}
+          hitSlop={PAGER_HIT_SLOP}
+          accessibilityRole="button"
+          accessibilityState={{ disabled: !canGoPrevious }}
+          accessibilityLabel="Go to first page"
+          style={navPressableStyle(canGoPrevious)}>
+          <Ionicons
+            name="play-skip-back"
+            size={iconSize}
+            color={!canGoPrevious ? UIColors.input.borderLight : UIColors.brand.primary}
+          />
+        </Pressable>
 
-      <Pressable
-        onPress={() => onChangePage(Math.max(1, currentPage - 1))}
-        disabled={!canGoPrevious}
-        accessibilityRole="button"
-        accessibilityState={{ disabled: !canGoPrevious }}
-        accessibilityLabel="Go to previous page"
-        style={({ pressed }) => [
-          styles.navButton,
-          !canGoPrevious ? styles.buttonDisabled : null,
-          pressed ? styles.buttonPressed : null,
-        ]}>
-        <Ionicons
-          name="play"
-          size={14}
-          style={styles.previousTriangleIcon}
-          color={!canGoPrevious ? UIColors.input.borderLight : UIColors.brand.primary}
-        />
-      </Pressable>
+        <Pressable
+          onPress={() => onChangePage(Math.max(1, currentPage - 1))}
+          disabled={!canGoPrevious}
+          hitSlop={PAGER_HIT_SLOP}
+          accessibilityRole="button"
+          accessibilityState={{ disabled: !canGoPrevious }}
+          accessibilityLabel="Go to previous page"
+          style={navPressableStyle(canGoPrevious)}>
+          <Ionicons
+            name="caret-back"
+            size={iconSize}
+            style={styles.caretNavIconWide}
+            color={!canGoPrevious ? UIColors.input.borderLight : UIColors.brand.primary}
+          />
+        </Pressable>
+      </View>
 
-      {hasLeftEllipsis ? <ThemedText style={styles.ellipsis}>...</ThemedText> : null}
+      <View style={[styles.middleSlot, usePaginationWrapLayout ? styles.middleSlotWrap : null]}>
+        {hasLeftEllipsis ? (
+          <ThemedText style={styles.ellipsis} allowFontScaling={false}>
+            …
+          </ThemedText>
+        ) : null}
 
-      {pages.map((page) => {
-        const isActive = page === currentPage;
-        return (
-          <Pressable
-            key={page}
-            onPress={() => onChangePage(page)}
-            accessibilityRole="button"
-            accessibilityLabel={`Go to page ${page}`}
-            style={({ pressed }) => [
-              styles.pageButton,
-              isActive ? styles.pageButtonActive : null,
-              pressed ? styles.buttonPressed : null,
-            ]}>
-            <ThemedText style={[styles.buttonText, isActive ? styles.buttonTextActive : null]}>{page}</ThemedText>
-          </Pressable>
-        );
-      })}
+        {pages.map((page) => {
+          const isActive = page === currentPage;
+          const labelDigits = String(page).length;
+          const useWidePageButton = labelDigits >= 3;
+          const pageFontSize = labelDigits >= 4 ? 9 : labelDigits >= 3 ? 10 : 12;
 
-      {hasRightEllipsis ? <ThemedText style={styles.ellipsis}>...</ThemedText> : null}
+          return (
+            <Pressable
+              key={page}
+              onPress={() => onChangePage(page)}
+              hitSlop={PAGER_HIT_SLOP}
+              accessibilityRole="button"
+              accessibilityLabel={`Go to page ${page}`}
+              style={({ pressed }) => [
+                styles.pageButton,
+                useWidePageButton ? styles.pageButtonRect : styles.pageButtonSquare,
+                useWidePageButton && labelDigits === 3 ? styles.pageButtonThreeDigitRect : null,
+                useWidePageButton && labelDigits >= 4 ? styles.pageButtonFourDigitRect : null,
+                isActive ? styles.pageButtonActive : null,
+                pressed ? styles.buttonPressed : null,
+              ]}>
+              <ThemedText
+                style={[
+                  styles.buttonText,
+                  isActive ? styles.buttonTextActive : null,
+                  { fontSize: pageFontSize, lineHeight: pageFontSize + 2 },
+                ]}>
+                {page}
+              </ThemedText>
+            </Pressable>
+          );
+        })}
 
-      <Pressable
-        onPress={() => onChangePage(Math.min(totalPages, currentPage + 1))}
-        disabled={!canGoNext}
-        accessibilityRole="button"
-        accessibilityState={{ disabled: !canGoNext }}
-        accessibilityLabel="Go to next page"
-        style={({ pressed }) => [
-          styles.navButton,
-          !canGoNext ? styles.buttonDisabled : null,
-          pressed ? styles.buttonPressed : null,
-        ]}>
-        <Ionicons
-          name="play"
-          size={14}
-          style={styles.nextTriangleIcon}
-          color={!canGoNext ? UIColors.input.borderLight : UIColors.brand.primary}
-        />
-      </Pressable>
+        {hasRightEllipsis ? (
+          <ThemedText style={styles.ellipsis} allowFontScaling={false}>
+            …
+          </ThemedText>
+        ) : null}
+      </View>
 
-      <Pressable
-        onPress={() => onChangePage(totalPages)}
-        disabled={!canGoNext}
-        accessibilityRole="button"
-        accessibilityState={{ disabled: !canGoNext }}
-        accessibilityLabel="Go to last page"
-        style={({ pressed }) => [
-          styles.navButton,
-          !canGoNext ? styles.buttonDisabled : null,
-          pressed ? styles.buttonPressed : null,
-        ]}>
-        <Ionicons name="play-skip-forward" size={14} color={!canGoNext ? UIColors.input.borderLight : UIColors.brand.primary} />
-      </Pressable>
+      <View style={styles.edgeCluster}>
+        <Pressable
+          onPress={() => onChangePage(Math.min(totalPages, currentPage + 1))}
+          disabled={!canGoNext}
+          hitSlop={PAGER_HIT_SLOP}
+          accessibilityRole="button"
+          accessibilityState={{ disabled: !canGoNext }}
+          accessibilityLabel="Go to next page"
+          style={navPressableStyle(canGoNext)}>
+          <Ionicons
+            name="caret-forward"
+            size={iconSize}
+            style={styles.caretNavIconWide}
+            color={!canGoNext ? UIColors.input.borderLight : UIColors.brand.primary}
+          />
+        </Pressable>
+
+        <Pressable
+          onPress={() => onChangePage(totalPages)}
+          disabled={!canGoNext}
+          hitSlop={PAGER_HIT_SLOP}
+          accessibilityRole="button"
+          accessibilityState={{ disabled: !canGoNext }}
+          accessibilityLabel="Go to last page"
+          style={navPressableStyle(canGoNext)}>
+          <Ionicons
+            name="play-skip-forward"
+            size={iconSize}
+            color={!canGoNext ? UIColors.input.borderLight : UIColors.brand.primary}
+          />
+        </Pressable>
+      </View>
     </View>
   );
 }
@@ -125,8 +171,28 @@ const styles = StyleSheet.create({
     marginTop: Spacing.one,
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
     width: '100%',
+  },
+  /** First + Prev (left) and Next + Last (right): fixed gap, aligned to row edges. */
+  edgeCluster: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: PAGER_CLUSTER_GAP,
+  },
+  /** Ellipsis + page chips: uses remaining width; content centered and can wrap on huge page counts. */
+  middleSlot: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    flexWrap: 'nowrap',
+    gap: PAGER_CLUSTER_GAP,
+    minWidth: 0,
+    paddingHorizontal: Spacing.half,
+  },
+  middleSlotWrap: {
+    flexWrap: 'wrap',
+    rowGap: PAGER_CLUSTER_GAP,
   },
   navButton: {
     width: 28,
@@ -138,27 +204,49 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  navButtonCompact: {
+    width: 26,
+    height: 26,
+  },
   pageButton: {
-    width: 28,
-    height: 28,
-    borderRadius: 10,
     borderWidth: 1,
     borderColor: UIColors.brand.primary,
     backgroundColor: UIColors.neutral.white,
     alignItems: 'center',
     justifyContent: 'center',
   },
+  pageButtonSquare: {
+    width: 28,
+    height: 28,
+    borderRadius: 10,
+  },
+  /** Same corner radius as `navButton` (10); wider only when the label needs it (3+ digits). */
+  pageButtonRect: {
+    minHeight: 28,
+    borderRadius: 10,
+  },
+  /** Tighter rectangle for 100–999 page indices (your 174–176 case). */
+  pageButtonThreeDigitRect: {
+    paddingHorizontal: 4,
+    minWidth: 26,
+  },
+  /** Slightly roomier when labels hit 4 digits (1000+ total pages). */
+  pageButtonFourDigitRect: {
+    paddingHorizontal: 6,
+    minWidth: 30,
+  },
   pageButtonActive: {
     backgroundColor: UIColors.brand.primary,
   },
-  previousTriangleIcon: {
-    transform: [{ scaleX: -1 }, { translateX: 1 }],
-  },
-  nextTriangleIcon: {
-    transform: [{ translateX: 1 }],
+  /** Horizontal stretch only — thicker caret without mirroring `play` (stable across RN versions). */
+  caretNavIconWide: {
+    transform: [{ scaleX: 1.28 }],
   },
   ellipsis: {
-    minWidth: 14,
+    paddingHorizontal: 0,
+    minWidth: 8,
+    fontSize: 13,
+    lineHeight: 16,
     textAlign: 'center',
     color: UIColors.brand.primary,
     fontWeight: 700,
@@ -174,6 +262,7 @@ const styles = StyleSheet.create({
   buttonText: {
     color: UIColors.brand.primary,
     fontWeight: 700,
+    textAlign: 'center',
   },
   buttonTextActive: {
     color: UIColors.neutral.white,

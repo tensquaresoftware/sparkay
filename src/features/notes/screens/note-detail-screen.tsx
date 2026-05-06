@@ -285,9 +285,9 @@ export function NoteDetailScreen() {
               hitSlop={8}
               style={[styles.backButton, !hasPrevious ? styles.navButtonDisabled : null]}>
               <Ionicons
-                name="play"
+                name="caret-back"
                 size={16}
-                style={styles.previousTriangleIcon}
+                style={styles.caretNavIconWide}
                 color={!hasPrevious ? UIColors.icon.inactiveOnOrangeBar : UIColors.neutral.white}
               />
             </Pressable>
@@ -313,9 +313,9 @@ export function NoteDetailScreen() {
               hitSlop={8}
               style={[styles.nextButton, !hasNext ? styles.navButtonDisabled : null]}>
               <Ionicons
-              name="play"
+                name="caret-forward"
                 size={16}
-                style={styles.nextTriangleIcon}
+                style={styles.caretNavIconWide}
                 color={!hasNext ? UIColors.icon.inactiveOnOrangeBar : UIColors.neutral.white}
               />
             </Pressable>
@@ -574,11 +574,9 @@ const styles = StyleSheet.create({
   favoriteHeaderIcon: {
     marginTop: 1,
   },
-  previousTriangleIcon: {
-    transform: [{ scaleX: -1 }, { translateX: -1 }],
-  },
-  nextTriangleIcon: {
-    transform: [{ translateX: 1 }],
+  /** Same approach as pagination: native caret direction + horizontal stretch (no mirrored `play`). */
+  caretNavIconWide: {
+    transform: [{ scaleX: 1.28 }],
   },
   sectionBodyText: {
     paddingHorizontal: Spacing.two,

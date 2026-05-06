@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
+import { DismissKeyboardPressable } from '@/components/ui/dismiss-keyboard-pressable';
 import { Spacing, UIColors } from '@/constants/theme';
 import { getNoteById, updateNoteById } from '@/data/db/notes-db';
 import { CaptureForm } from '@/features/capture/components/capture-form';
@@ -209,7 +210,7 @@ export function CaptureScreen() {
           <ThemedText style={styles.headerTitle}>{isEditMode ? 'Edit Note' : 'Capture New Note'}</ThemedText>
         </View>
         <ThemedView style={styles.container}>
-          <View style={styles.content}>
+          <DismissKeyboardPressable style={styles.content}>
             {showSavedBanner ? (
               <View style={styles.successBanner}>
                 <ThemedText type="small" style={styles.successText}>
@@ -223,7 +224,7 @@ export function CaptureScreen() {
               onFieldFocusTarget={handleFieldFocusTarget}
               focusArtistOnScreenFocus={!editNoteId}
             />
-          </View>
+          </DismissKeyboardPressable>
         </ThemedView>
       </ScrollView>
     </KeyboardAvoidingView>

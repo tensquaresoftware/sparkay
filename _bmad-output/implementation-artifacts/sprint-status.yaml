@@ -35,7 +35,7 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 
 generated: 2026-04-29T19:13:53Z
-last_updated: 2026-05-06T20:03:00Z
+last_updated: 2026-05-06T21:46:30Z
 project: Sparkae
 project_key: NOKEY
 tracking_system: file-system
@@ -80,18 +80,18 @@ development_status:
   v1-3-build-capture-form-required-emi-plus-optional-fields: done
   v1-4-display-save-feedback-and-next-actions: done
   v1-5-implement-text-search-plus-operator-help: done
-  v1-6-add-quick-filters-and-compact-results-list: in-progress
+  v1-6-add-quick-filters-and-compact-results-list: done
   v1-7-build-note-detail-with-safe-edit-delete: done
   v1-8-preserve-search-context-when-returning-from-detail: in-progress
   v1-8a-sequential-navigation-from-detail-view: done
   v1-9-add-v1-utility-settings: in-progress
   v1-10-cover-cross-cutting-offline-and-accessibility-requirements: in-progress
   v1-11-add-favorite-action-from-detail-view: done
-  v1-12-mode-pagination-toggle-home-search: review
+  v1-12-mode-pagination-toggle-home-search: done
   v1-13-polish-pagination-and-edge-case-handling: done
   v1-14-add-quick-clear-button-in-search-bar: done
-  v1-15-add-clear-favorites-button-in-system-page: review
-  v1-16-handle-active-inactive-favorite-state-in-csv-import-export: review
+  v1-15-add-clear-favorites-button-in-system-page: done
+  v1-16-handle-active-inactive-favorite-state-in-csv-import-export: done
   v1-17-create-an-inspiration-note-with-required-fields: in-progress
   v1-18-enrich-a-note-with-optional-fields-and-comments: in-progress
   v1-19-attach-and-adjust-tags-and-additional-timecodes: in-progress
@@ -99,4 +99,5 @@ development_status:
   v1-21-combine-multiple-search-criteria: in-progress
   v1-22-share-a-note-or-a-set-of-notes: in-progress
   v1-23-persist-scroll-pages-display-mode-across-sessions: done
+  v1-24-show-inspiration-spark-when-search-matches: review
   epic-v1-retrospective: optional

@@ -1,6 +1,6 @@
 import { useEffect, useSyncExternalStore } from 'react';
 
-import { insertNote, listNotes } from '@/data/db/notes-db';
+import { insertNote, listNotes, type PersistedNote } from '@/data/db/notes-db';
 
 export type RecentNote = {
   id: string;
@@ -76,9 +76,7 @@ export function addRecentNote(note: NewCaptureNoteInput) {
   }).then(() => refreshRecentNotes());
 }
 
-function mapToRecentNotes(
-  notes: Awaited<ReturnType<typeof listNotes>>
-): RecentNote[] {
+export function mapPersistedNotesToRecentNotes(notes: PersistedNote[]): RecentNote[] {
   return notes.map((note) => ({
     id: note.id,
     title: `${note.artist} - ${note.title}`,
@@ -96,7 +94,7 @@ function mapToRecentNotes(
 
 export async function refreshRecentNotes() {
   const notes = await listNotes(30);
-  state = { notes: mapToRecentNotes(notes), hydrated: true };
+  state = { notes: mapPersistedNotesToRecentNotes(notes), hydrated: true };
   emit();
 }
 

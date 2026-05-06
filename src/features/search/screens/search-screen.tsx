@@ -5,13 +5,21 @@ import { Ionicons } from '@expo/vector-icons';
 
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
+import { DismissKeyboardPressable } from '@/components/ui/dismiss-keyboard-pressable';
 import { Colors, Spacing, UIColors } from '@/constants/theme';
-import { useRecentNotes } from '@/features/home/store/recent-notes-store';
+import { useSearchNotes } from '@/features/search/hooks/use-search-notes';
 import { createNoteNavigationSession } from '@/features/notes/store/note-navigation-session-store';
 import { ResultsList } from '@/features/search/components/results-list';
 import { SearchHelpCard } from '@/features/search/components/search-help-card';
 import { useSearch } from '@/features/search/hooks/use-search';
 import { setListDisplayMode, useListDisplayMode } from '@/features/search/store/list-display-mode-store';
+import {
+  clearSearchQueryHistory,
+  removeSearchQueryFromHistory,
+  saveSearchQueryToHistory,
+  useSearchQueryHistory,
+  useSearchQueryHistoryHydrated,
+} from '@/features/search/store/search-query-history-store';
 import { useTheme } from '@/hooks/use-theme';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { APP_ROUTES } from '@/shared/constants/app-routes';
@@ -24,13 +32,27 @@ export function SearchScreen() {
   const focusedFromParams = Array.isArray(params.focusedNoteId) ? params.focusedNoteId[0] : params.focusedNoteId;
   const focusTick = Array.isArray(params.focusTick) ? params.focusTick[0] : params.focusTick;
   const queryFromParams = Array.isArray(params.q) ? params.q[0] : params.q;
-  const notes = useRecentNotes();
+  const notes = useSearchNotes();
   const { query, setQuery, filteredNotes, hasQuery } = useSearch(notes);
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const isDark = useColorScheme() === 'dark';
   const listDisplayMode = useListDisplayMode();
+  const recentQueries = useSearchQueryHistory();
+  const historyHydrated = useSearchQueryHistoryHydrated();
   const [focusedNoteId, setFocusedNoteId] = useState<string | null>(null);
+  const normalizedQuery = query.trim().replace(/\s+/g, ' ');
+  const normalizedQueryKey = normalizedQuery.toLowerCase();
+  const hasMatchingSavedQuery = recentQueries.some(
+    (entry) => entry.trim().replace(/\s+/g, ' ').toLowerCase() === normalizedQueryKey
+  );
+  const canSaveCurrentQuery = normalizedQuery.length > 0 && !hasMatchingSavedQuery;
+  const canClearHistory = recentQueries.length > 0;
+  const matchingCount = filteredNotes.length;
+  const shouldShowInspirationSpark = hasQuery && matchingCount > 0;
+  const headerMatchDisplayCount = shouldShowInspirationSpark ? matchingCount : 0;
+  const headerBadgeUsesCapsule =
+    shouldShowInspirationSpark && String(matchingCount).length >= 3;
 
   useEffect(() => {
     if (queryFromParams === undefined) {
@@ -50,10 +72,30 @@ export function SearchScreen() {
     <ScrollView
       style={styles.scroll}
       contentContainerStyle={styles.scrollContent}
+      keyboardShouldPersistTaps="handled"
       stickyHeaderIndices={[0]}>
       <View
         style={[styles.headerBar, { paddingTop: insets.top + Spacing.half }, getHeaderBarShadowStyle(isDark)]}>
         <View style={styles.headerContent}>
+          <View style={styles.inspirationHeaderIndicator}>
+            <View style={styles.sparklesIconLift}>
+              <Ionicons
+                name="sparkles"
+                size={15}
+                color={shouldShowInspirationSpark ? UIColors.neutral.white : UIColors.icon.inactiveOnOrangeBar}
+              />
+            </View>
+            <View
+              style={[
+                styles.headerMatchCountBadge,
+                headerBadgeUsesCapsule ? styles.headerMatchCountCapsule : styles.headerMatchCountCircle,
+                shouldShowInspirationSpark ? styles.headerMatchCountBadgeActive : styles.headerMatchCountBadgeInactive,
+              ]}>
+              <ThemedText type="small" style={styles.headerMatchCountText}>
+                {headerMatchDisplayCount}
+              </ThemedText>
+            </View>
+          </View>
           <ThemedText style={styles.headerTitle}>Find Notes</ThemedText>
           <View style={styles.modeToggleGroup}>
             <Pressable
@@ -80,7 +122,11 @@ export function SearchScreen() {
         </View>
       </View>
       <ThemedView style={styles.container}>
-        <Pressable style={styles.content} onPress={() => setFocusedNoteId(null)}>
+        <DismissKeyboardPressable
+          style={styles.content}
+          onPress={() => {
+            setFocusedNoteId(null);
+          }}>
           <ThemedText type="smallBold">Look For Inspiration...</ThemedText>
           <View style={styles.searchInputWrapper}>
             <TextInput
@@ -111,8 +157,78 @@ export function SearchScreen() {
               </Pressable>
             ) : null}
           </View>
+          {historyHydrated && (recentQueries.length > 0 || canSaveCurrentQuery) ? (
+            <View style={styles.recentQueriesSection}>
+              <View style={styles.recentQueriesHeader}>
+                <ThemedText type="smallBold">Recent Queries</ThemedText>
+                <Pressable
+                  onPress={() => saveSearchQueryToHistory(normalizedQuery)}
+                  hitSlop={8}
+                  accessibilityRole="button"
+                  accessibilityLabel="Save current query"
+                  disabled={!canSaveCurrentQuery}
+                  style={({ pressed }) => [
+                    styles.saveCurrentButton,
+                    !canSaveCurrentQuery ? styles.historyButtonDisabled : null,
+                    pressed && canSaveCurrentQuery ? styles.clearRecentQueriesPressed : null,
+                  ]}>
+                  <ThemedText type="small" style={styles.historyButtonText}>
+                    Save Current
+                  </ThemedText>
+                </Pressable>
+                <Pressable
+                  onPress={clearSearchQueryHistory}
+                  hitSlop={8}
+                  accessibilityRole="button"
+                  accessibilityLabel="Clear query history"
+                  disabled={!canClearHistory}
+                  style={({ pressed }) => [
+                    styles.clearAllHistoryButton,
+                    !canClearHistory ? styles.historyButtonDisabled : null,
+                    pressed && canClearHistory ? styles.clearRecentQueriesPressed : null,
+                  ]}>
+                  <ThemedText type="small" style={styles.historyButtonText}>
+                    Clear All
+                  </ThemedText>
+                </Pressable>
+              </View>
+              <View style={styles.recentQueriesList}>
+                {recentQueries.map((entry) => (
+                  <Pressable
+                    key={entry}
+                    onPress={() => setQuery(entry)}
+                    style={({ pressed }) => [
+                      styles.recentQueryChip,
+                      pressed ? styles.recentQueryChipPressed : null,
+                    ]}>
+                    <View style={styles.recentQueryChipContent}>
+                      <ThemedText type="small" style={styles.recentQueryChipText}>
+                        {entry}
+                      </ThemedText>
+                      <Pressable
+                        onPress={(event) => {
+                          event.stopPropagation();
+                          removeSearchQueryFromHistory(entry);
+                        }}
+                        hitSlop={8}
+                        accessibilityRole="button"
+                        accessibilityLabel={`Remove saved query ${entry}`}
+                        style={({ pressed }) => [
+                          styles.removeRecentQueryButton,
+                          pressed ? styles.removeRecentQueryButtonPressed : null,
+                        ]}>
+                        <ThemedText style={styles.removeRecentQueryButtonText}>×</ThemedText>
+                      </Pressable>
+                    </View>
+                  </Pressable>
+                ))}
+              </View>
+            </View>
+          ) : null}
 
-          <SearchHelpCard />
+          <View style={recentQueries.length > 0 ? styles.searchTipsWithHistory : undefined}>
+            <SearchHelpCard />
+          </View>
           <ThemedText type="smallBold">
             {hasQuery ? 'Matching Notes' : 'Recent Notes'}
           </ThemedText>
@@ -141,7 +257,7 @@ export function SearchScreen() {
               });
             }}
           />
-        </Pressable>
+        </DismissKeyboardPressable>
       </ThemedView>
     </ScrollView>
   );
@@ -187,6 +303,47 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.one,
+  },
+  inspirationHeaderIndicator: {
+    position: 'absolute',
+    left: 0,
+    height: 24,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingTop: 1,
+  },
+  sparklesIconLift: {
+    marginTop: -2,
+  },
+  headerMatchCountBadge: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: -1,
+  },
+  headerMatchCountCircle: {
+    width: 18,
+    height: 18,
+    borderRadius: 9,
+  },
+  headerMatchCountCapsule: {
+    minHeight: 18,
+    paddingHorizontal: 5,
+    paddingVertical: 2,
+    borderRadius: 999,
+  },
+  headerMatchCountBadgeInactive: {
+    backgroundColor: UIColors.icon.inactiveOnOrangeBar,
+  },
+  headerMatchCountBadgeActive: {
+    backgroundColor: UIColors.neutral.white,
+  },
+  headerMatchCountText: {
+    color: UIColors.brand.primary,
+    fontWeight: 700,
+    fontSize: 10,
+    lineHeight: 10,
+    marginTop: 2,
   },
   modeIconButton: {
     width: 18,
@@ -237,5 +394,84 @@ const styles = StyleSheet.create({
     lineHeight: 16,
     fontWeight: 700,
     textAlign: 'center',
+  },
+  recentQueriesSection: {
+    gap: Spacing.one,
+  },
+  recentQueriesHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'flex-start',
+    gap: Spacing.one,
+  },
+  recentQueriesList: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: Spacing.one,
+  },
+  recentQueryChip: {
+    borderRadius: 999,
+    borderWidth: 1,
+    borderColor: UIColors.brand.primary,
+    paddingVertical: 3,
+    paddingHorizontal: Spacing.one + 1,
+    backgroundColor: UIColors.brand.secondary,
+  },
+  recentQueryChipContent: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  recentQueryChipPressed: {
+    opacity: 0.75,
+  },
+  recentQueryChipText: {
+    color: UIColors.neutral.black,
+  },
+  removeRecentQueryButton: {
+    width: 18,
+    height: 18,
+    borderRadius: 9,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: UIColors.brand.primary,
+  },
+  removeRecentQueryButtonPressed: {
+    opacity: 0.8,
+  },
+  removeRecentQueryButtonText: {
+    color: UIColors.neutral.white,
+    fontSize: 14,
+    lineHeight: 14,
+    fontWeight: 700,
+    textAlign: 'center',
+  },
+  saveCurrentButton: {
+    borderRadius: 999,
+    backgroundColor: UIColors.brand.primary,
+    paddingVertical: 3,
+    paddingHorizontal: Spacing.one + 4,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  clearAllHistoryButton: {
+    borderRadius: 999,
+    backgroundColor: UIColors.brand.primary,
+    paddingVertical: 3,
+    paddingHorizontal: Spacing.one + 4,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  historyButtonText: {
+    color: UIColors.neutral.white,
+  },
+  historyButtonDisabled: {
+    backgroundColor: UIColors.state.disabledLight,
+  },
+  clearRecentQueriesPressed: {
+    opacity: 0.8,
+  },
+  searchTipsWithHistory: {
+    marginTop: Spacing.two,
   },
 });
