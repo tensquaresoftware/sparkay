@@ -4,8 +4,8 @@ import { Ionicons } from '@expo/vector-icons';
 import { ThemedText } from '@/components/themed-text';
 import { Spacing, UIColors } from '@/constants/theme';
 
-/** Horizontal spacing between adjacent pager controls (same for edges vs centre columns). */
-const PAGER_CLUSTER_GAP = 6;
+/** Horizontal spacing between adjacent pager controls (uniform in all scenarios). */
+const PAGER_CLUSTER_GAP = 4;
 /** Extra invisible tap padding — vertical emphasis avoids overlapping neighbours sideways. */
 const PAGER_HIT_SLOP = { top: 8, bottom: 8, left: 2, right: 2 };
 
@@ -37,7 +37,6 @@ export function PaginationControls({ currentPage, totalPages, onChangePage }: Pa
   const hasRightEllipsis = windowEnd < totalPages;
   const canGoPrevious = currentPage > 1;
   const canGoNext = currentPage < totalPages;
-
   const navPressableStyle = (enabled: boolean) =>
     ({ pressed }: { pressed: boolean }) => [
       styles.navButton,
@@ -83,7 +82,11 @@ export function PaginationControls({ currentPage, totalPages, onChangePage }: Pa
         </Pressable>
       </View>
 
-      <View style={[styles.middleSlot, usePaginationWrapLayout ? styles.middleSlotWrap : null]}>
+      <View
+        style={[
+          styles.middleSlot,
+          usePaginationWrapLayout ? styles.middleSlotWrap : null,
+        ]}>
         {hasLeftEllipsis ? (
           <ThemedText style={styles.ellipsis} allowFontScaling={false}>
             …
@@ -188,7 +191,7 @@ const styles = StyleSheet.create({
     flexWrap: 'nowrap',
     gap: PAGER_CLUSTER_GAP,
     minWidth: 0,
-    paddingHorizontal: Spacing.half,
+    paddingHorizontal: 0,
   },
   middleSlotWrap: {
     flexWrap: 'wrap',
@@ -243,11 +246,12 @@ const styles = StyleSheet.create({
     transform: [{ scaleX: 1.28 }],
   },
   ellipsis: {
-    paddingHorizontal: 0,
-    minWidth: 8,
+    minWidth: 10,
+    paddingHorizontal: 1,
     fontSize: 13,
-    lineHeight: 16,
+    lineHeight: 14,
     textAlign: 'center',
+    textAlignVertical: 'center',
     color: UIColors.brand.primary,
     fontWeight: 700,
   },
