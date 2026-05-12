@@ -1,4 +1,4 @@
-import { Tabs } from 'expo-router';
+import { Tabs, useRouter } from 'expo-router';
 import React from 'react';
 import { Platform, useColorScheme } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -7,6 +7,7 @@ import { Colors, UIColors } from '@/constants/theme';
 import { APP_ROUTES } from '@/shared/constants/app-routes';
 
 export default function AppTabs() {
+  const router = useRouter();
   const scheme = useColorScheme();
   const colors = Colors[scheme === 'unspecified' ? 'light' : scheme];
   const isDark = scheme === 'dark';
@@ -43,7 +44,16 @@ export default function AppTabs() {
         tabBarLabelStyle: { textTransform: 'none' },
       })}>
       <Tabs.Screen name={APP_ROUTES.home} options={{ title: 'HOME' }} />
-      <Tabs.Screen name={APP_ROUTES.capture} options={{ title: 'CAPTURE' }} />
+      <Tabs.Screen
+        name={APP_ROUTES.capture}
+        options={{ title: 'CAPTURE' }}
+        listeners={{
+          tabPress: (event) => {
+            event.preventDefault();
+            router.replace(`/${APP_ROUTES.capture}`);
+          },
+        }}
+      />
       <Tabs.Screen name={APP_ROUTES.search} options={{ title: 'SEARCH' }} />
       <Tabs.Screen name={APP_ROUTES.tools} options={{ title: 'SYSTEM' }} />
       <Tabs.Screen name={APP_ROUTES.debug} options={{ title: 'DEBUG' }} />
