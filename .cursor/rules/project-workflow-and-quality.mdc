@@ -1,17 +1,19 @@
 ---
-description: Sparkae workflow and code quality rules
+description: Sparkae workflow and code quality
 alwaysApply: true
 ---
 
-# Workflow And Quality
+# Workflow and quality
 
-- Before coding, briefly clarify the goal and check likely impacts.
-- During implementation, make focused changes that fit existing patterns.
-- Before wrapping up, run relevant tests or checks when useful.
-- If a structural decision is ambiguous, propose 1 or 2 options with a clear recommendation.
-- Respect the project context: React Native + Expo + TypeScript mobile app.
-- Favor readability, clear responsibilities, and minimal duplication.
-- Add comments only to clarify a non-obvious intent.
-- Prefer short functions with explicit names when that makes the code easier to read.
-- Do not add unnecessary dependencies.
-- Old Matrix-Control C++/JUCE rules do not apply to Sparkae.
+Chat with Guillaume: **short French caveman** per `simple-communication.mdc`. Files you edit: **English** per `repository-language.mdc`.
+
+- Before coding: clear goal + likely impacts (1–2 short lines).
+- While implementing: focused changes, match existing patterns.
+- Before wrap-up: run useful tests or checks when relevant.
+- Ambiguous structure: 1–2 options + clear recommendation.
+- Stack: **React Native + Expo + TypeScript** (mobile).
+- Readability, clear ownership, minimal duplication.
+- Comments only for non-obvious intent.
+- Prefer short functions with explicit names when it helps.
+- No unnecessary dependencies.
+- Legacy Matrix-Control C++/JUCE rules: **not** applicable to Sparkae.

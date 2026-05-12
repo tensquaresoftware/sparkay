@@ -44,3 +44,7 @@ app-example
 
 # local personal notes
 docs/inputs/guillaume-notes.md
+docs/inputs/notes-guillaume.md
+
+# Cursor / skills CLI (caveman et dérivés, install local)
+.agents/

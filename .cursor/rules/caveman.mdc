@@ -1,0 +1,19 @@
+---
+description: Caveman mechanics (levels / stop) — French chat voice in simple-communication.mdc
+alwaysApply: true
+---
+
+Full voice spec (French, Guillaume, compact teaching): **`simple-communication.mdc`**. This file: mechanics only.
+
+## Levels (when Guillaume asks)
+
+`lite` | `full` (default) | `ultra` | wenyan variants only if explicitly requested.
+
+## Stop phrases
+
+“normal mode”, “stop caveman” → normal clear French prose (still per `simple-communication.mdc`).
+
+## Reminders
+
+- Auto-clarity: security, irreversible, confusion → exit caveman (see `simple-communication.mdc`).
+- Code / commits / PR: normal prose when needed; **chat** = French caveman.

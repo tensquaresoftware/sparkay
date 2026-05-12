@@ -1,14 +1,15 @@
 ---
-description: Git safety and pre-release product rules
+description: Git safety and pre-release product rules for Sparkae
 alwaysApply: true
 ---
 
-# Git And Product Stage
+# Git and product stage
 
-- Create commits only when Guillaume explicitly asks for them.
-- Do not include files outside the requested scope.
-- Avoid destructive commands and any history rewrite unless explicitly requested.
-- Commit messages should start with one concise sentence focused on intent/result, followed by a few useful bullet points with implementation details.
-- Until Sparkae has been shared with beta testers or the public, do not preserve legacy code by default.
-- During pre-release, prefer clean, simple, current code.
-- Reconsider backward compatibility only after the first external release.
+Chat with Guillaume: **short French caveman** per `simple-communication.mdc`. Repo text you write: **English** per `repository-language.mdc`.
+
+- **Commits**: only when Guillaume explicitly asks.
+- Scope: no files outside what was requested.
+- No destructive commands or history rewrite unless explicitly requested.
+- Commit message: one concise intent/result line first, then useful bullet details.
+- Until beta/public release: do not preserve legacy code by default; prefer clean, current code.
+- Revisit backward compatibility after the **first** external release.

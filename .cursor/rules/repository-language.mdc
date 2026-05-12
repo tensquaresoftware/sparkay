@@ -1,0 +1,21 @@
+---
+description: Repo artifacts and rules written in English
+alwaysApply: true
+---
+
+# Repository language (English)
+
+**Write in English** when creating or editing:
+
+- **Cursor rules** under `.cursor/rules/` (including this file).
+- **Other agent or tooling config** checked into the repo (e.g. `.github/`, `.opencode/`, root `AGENTS.md`, Windsurf/Cline rule copies if present) unless the tool requires a fixed locale.
+- **Source code**: identifiers, comments, commit messages, technical `README` / `docs/` prose.
+- **New** markdown or config that teammates or tools consume globally.
+
+**Exceptions (do not force English):**
+
+- **User-facing app copy** and per-locale bundles (e.g. `fr.json`, `en.json`, Expo `locales/`).
+- **Guillaume’s personal notes** paths already ignored or explicitly marked private.
+- **Quoted** error messages, API strings, or third-party snippets — preserve as-is.
+
+If unsure: technical + repo-wide → English; product strings → follow the file’s locale / i18n layout.
