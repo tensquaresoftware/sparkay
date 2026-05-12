@@ -1,6 +1,7 @@
 import { useEffect, useSyncExternalStore } from 'react';
 
 import { insertNote, listNotes, type PersistedNote } from '@/data/db/notes-db';
+import { normalizeSearchableText } from '@/features/search/services/query-parser';
 
 export type RecentNote = {
   id: string;
@@ -14,6 +15,8 @@ export type RecentNote = {
   startTime: string;
   endTime: string;
   createdAt: number;
+  createdAtLabel: string;
+  searchableText: string;
 };
 
 export type NewCaptureNoteInput = {
@@ -77,6 +80,11 @@ export function addRecentNote(note: NewCaptureNoteInput) {
 }
 
 export function mapPersistedNotesToRecentNotes(notes: PersistedNote[]): RecentNote[] {
+  const createdAtFormatter = new Intl.DateTimeFormat('en-GB', {
+    dateStyle: 'medium',
+    timeStyle: 'short',
+  });
+
   return notes.map((note) => ({
     id: note.id,
     title: `${note.artist} - ${note.title}`,
@@ -89,6 +97,10 @@ export function mapPersistedNotesToRecentNotes(notes: PersistedNote[]): RecentNo
     startTime: note.startTime,
     endTime: note.endTime,
     createdAt: note.createdAt,
+    createdAtLabel: createdAtFormatter.format(new Date(note.createdAt)),
+    searchableText: normalizeSearchableText(
+      `${note.artist} ${note.album} ${note.title} ${note.genre} ${note.description} ${note.startTime} ${note.endTime}`
+    ),
   }));
 }
 

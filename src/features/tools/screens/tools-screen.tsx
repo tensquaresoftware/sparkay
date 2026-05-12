@@ -1,3 +1,4 @@
+import Constants from 'expo-constants';
 import * as DocumentPicker from 'expo-document-picker';
 import { File, Paths } from 'expo-file-system';
 import * as Sharing from 'expo-sharing';
@@ -21,6 +22,7 @@ import {
 } from '@/data/db/notes-db';
 import { refreshRecentNotes } from '@/features/home/store/recent-notes-store';
 import { clearFavoriteNotes, syncFavoriteNotesFromDb } from '@/features/notes/store/favorite-notes-store';
+import { refreshSearchNotesSafely } from '@/features/search/store/search-notes-store';
 import { buildNotesCsv } from '@/features/tools/services/csv-export';
 import {
   buildNoteDuplicateKey,
@@ -69,6 +71,8 @@ function formatExportTimestampForDisplay(timestamp: string) {
   const [year, month, day, hours, minutes, seconds] = parts;
   return `${year}-${month}-${day} @ ${hours}:${minutes}:${seconds}`;
 }
+
+const appDisplayVersion = Constants.expoConfig?.version ?? '—';
 
 export function ToolsScreen() {
   const router = useRouter();
@@ -139,6 +143,7 @@ export function ToolsScreen() {
 
       await importNotesStrictFromRows(preflight.validation.notes);
       await refreshRecentNotes();
+      void refreshSearchNotesSafely();
       await syncFavoriteNotesFromDb();
       await loadDatabaseStats();
       setStatus({
@@ -214,6 +219,7 @@ export function ToolsScreen() {
           onPress: async () => {
             await clearAllNotes();
             await refreshRecentNotes();
+            void refreshSearchNotesSafely();
             await loadDatabaseStats();
             setStatus({ type: 'success', message: 'All notes were deleted from the database.' });
           },
@@ -245,6 +251,7 @@ export function ToolsScreen() {
                     try {
                       await resetNotesDatabase();
                       await refreshRecentNotes();
+                      void refreshSearchNotesSafely();
                       await loadDatabaseStats();
                       setStatus({
                         type: 'success',
@@ -311,6 +318,12 @@ export function ToolsScreen() {
       <ThemedView style={styles.container}>
 
         <View style={styles.content}>
+          <View style={styles.pageIntro}>
+            <ThemedText type="small" themeColor="textSecondary" style={styles.versionCaption}>
+              Version {appDisplayVersion}
+            </ThemedText>
+          </View>
+
           <ThemedView
             type="backgroundElement"
             style={[styles.sectionCard, { borderColor: neutralCardBorderColor }]}>
@@ -739,7 +752,15 @@ const styles = StyleSheet.create({
     gap: Spacing.three,
     alignSelf: 'center',
     paddingHorizontal: Spacing.three,
-    marginTop: Spacing.three,
+    marginTop: Spacing.one + 5,
+  },
+  pageIntro: {
+    gap: Spacing.one,
+    alignItems: 'center',
+  },
+  versionCaption: {
+    textAlign: 'center',
+    fontStyle: 'italic',
   },
   sectionCard: {
     borderRadius: 14,

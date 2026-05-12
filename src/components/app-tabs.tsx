@@ -1,6 +1,7 @@
 import { Tabs } from 'expo-router';
 import React from 'react';
 import { Platform, useColorScheme } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 
 import { Colors, UIColors } from '@/constants/theme';
 import { APP_ROUTES } from '@/shared/constants/app-routes';
@@ -9,6 +10,13 @@ export default function AppTabs() {
   const scheme = useColorScheme();
   const colors = Colors[scheme === 'unspecified' ? 'light' : scheme];
   const isDark = scheme === 'dark';
+  const iconNameByRoute: Partial<Record<string, React.ComponentProps<typeof Ionicons>['name']>> = {
+    [APP_ROUTES.home]: 'home',
+    [APP_ROUTES.capture]: 'create',
+    [APP_ROUTES.search]: 'sparkles',
+    [APP_ROUTES.tools]: 'cog',
+    [APP_ROUTES.debug]: 'bug',
+  };
 
   return (
     <Tabs
@@ -16,6 +24,9 @@ export default function AppTabs() {
         headerShown: false,
         tabBarActiveTintColor: route.name === APP_ROUTES.debug ? UIColors.danger.soft : UIColors.brand.primary,
         tabBarInactiveTintColor: isDark ? UIColors.neutral.white : UIColors.neutral.black,
+        tabBarIcon: ({ color, size }) => (
+          <Ionicons name={iconNameByRoute[route.name] ?? 'ellipse'} size={size} color={color} />
+        ),
         sceneStyle: { backgroundColor: colors.background },
         tabBarStyle: {
           backgroundColor: isDark

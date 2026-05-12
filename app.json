@@ -2,7 +2,7 @@
   "expo": {
     "name": "Sparkae",
     "slug": "sparkae",
-    "version": "1.0.0",
+    "version": "0.7.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "sparkae",
@@ -42,6 +42,19 @@
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
+    },
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "11685930-a6aa-499a-b8db-bc1ce7d0f3af"
+      }
+    },
+    "owner": "ten-square-software",
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/11685930-a6aa-499a-b8db-bc1ce7d0f3af"
     }
   }
 }

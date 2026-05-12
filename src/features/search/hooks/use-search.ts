@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 
 import type { RecentNote } from '@/features/home/store/recent-notes-store';
-import { normalizeSearchableText, parseQuery } from '@/features/search/services/query-parser';
+import { parseQuery } from '@/features/search/services/query-parser';
 
 export function useSearch(notes: RecentNote[]) {
   const [query, setQuery] = useState('');
@@ -18,9 +18,7 @@ export function useSearch(notes: RecentNote[]) {
     }
 
     return notes.filter((note) => {
-      const haystack = normalizeSearchableText(
-        `${note.title} ${note.context} ${note.artist} ${note.album} ${note.genre} ${note.description} ${note.startTime} ${note.endTime}`
-      );
+      const haystack = note.searchableText;
 
       const hasAllRequired = parsed.requiredTerms.every((term) => haystack.includes(term));
       if (!hasAllRequired) {

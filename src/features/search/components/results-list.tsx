@@ -4,7 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
-import { Colors, Spacing, UIColors } from '@/constants/theme';
+import { Spacing, UIColors } from '@/constants/theme';
 import type { RecentNote } from '@/features/home/store/recent-notes-store';
 import { toggleFavoriteNote, useFavoriteNoteIds } from '@/features/notes/store/favorite-notes-store';
 import { PaginationControls } from '@/features/search/components/pagination-controls';
@@ -22,6 +22,8 @@ type ResultsListProps = {
 };
 
 const PAGINATION_PAGE_SIZE = 3;
+const INITIAL_INFINITE_RENDER_LIMIT = 120;
+const INFINITE_RENDER_INCREMENT = 120;
 
 export function ResultsList({
   notes,
@@ -31,11 +33,13 @@ export function ResultsList({
   onPressNote,
   focusedNoteId,
 }: ResultsListProps) {
+  const renderStartedAt = Date.now();
   const colorScheme = useColorScheme();
   const isDark = colorScheme === 'dark';
   const isMatching = variant === 'matching';
   const favoriteNoteIds = useFavoriteNoteIds();
   const [currentPage, setCurrentPage] = useState(1);
+  const [infiniteRenderLimit, setInfiniteRenderLimit] = useState(INITIAL_INFINITE_RENDER_LIMIT);
   const cardPalette = isMatching
     ? UIColors.noteCards.matching
     : colorScheme === 'dark'
@@ -74,13 +78,31 @@ export function ResultsList({
     });
   }, [notes.length, totalPages]);
 
+  useEffect(() => {
+    if (displayMode !== 'pagination') {
+      setInfiniteRenderLimit(Math.min(INITIAL_INFINITE_RENDER_LIMIT, notes.length));
+    }
+  }, [displayMode, notes.length, paginationResetKey]);
+
   const displayedNotes = useMemo(() => {
     if (displayMode !== 'pagination') {
-      return notes;
+      return notes.slice(0, infiniteRenderLimit);
     }
     const start = (currentPage - 1) * PAGINATION_PAGE_SIZE;
     return notes.slice(start, start + PAGINATION_PAGE_SIZE);
-  }, [currentPage, displayMode, notes]);
+  }, [currentPage, displayMode, infiniteRenderLimit, notes]);
+  const isInfiniteListTruncated = displayMode !== 'pagination' && notes.length > infiniteRenderLimit;
+  const remainingInfiniteNotes = Math.max(0, notes.length - infiniteRenderLimit);
+
+  useEffect(() => {
+    if (process.env.NODE_ENV !== 'production' && notes.length >= 1000) {
+      console.info(
+        `[SearchPerf] ResultsList ${displayMode} committed ${displayedNotes.length}/${notes.length} notes in ${
+          Date.now() - renderStartedAt
+        }ms`
+      );
+    }
+  }, [displayMode, displayedNotes.length, notes.length, renderStartedAt]);
 
   if (notes.length === 0) {
     return (
@@ -96,6 +118,13 @@ export function ResultsList({
 
   return (
     <View style={styles.list}>
+      {isInfiniteListTruncated ? (
+        <ThemedView type="backgroundElement" style={styles.truncatedInfoCard}>
+          <ThemedText type="small">
+            Showing first {infiniteRenderLimit} of {notes.length} notes in Scroll mode.
+          </ThemedText>
+        </ThemedView>
+      ) : null}
       {displayedNotes.map((note) => (
         <View
           key={note.id}
@@ -120,7 +149,7 @@ export function ResultsList({
                     numberOfLines={1}
                     ellipsizeMode="tail"
                     style={[styles.valueCell, styles.artistLine, { color: cardPalette.artistText }]}>
-                    {note.artist}
+                    {note.artist.trim() ? note.artist : '—'}
                   </ThemedText>
                 </View>
                 <View style={styles.rightIcons}>
@@ -154,7 +183,7 @@ export function ResultsList({
                 numberOfLines={1}
                 ellipsizeMode="tail"
                 style={[styles.valueCell, styles.valueStrong, { color: cardPalette.valueText }]}>
-                {note.album}
+                {note.album.trim() ? note.album : '—'}
               </ThemedText>
             </View>
             <View style={styles.infoRow}>
@@ -166,7 +195,7 @@ export function ResultsList({
                 numberOfLines={1}
                 ellipsizeMode="tail"
                 style={[styles.valueCell, styles.valueStrong, { color: cardPalette.valueText }]}>
-                {note.noteTitle}
+                {note.noteTitle.trim() ? note.noteTitle : '—'}
               </ThemedText>
             </View>
             <View style={styles.infoRow}>
@@ -178,13 +207,14 @@ export function ResultsList({
                 numberOfLines={1}
                 ellipsizeMode="tail"
                 style={[styles.valueCell, styles.valueStrong, { color: cardPalette.valueText }]}>
-                {note.genre}
+                {note.genre.trim() ? note.genre : '—'}
               </ThemedText>
             </View>
             <ThemedText
               type="small"
-              style={[styles.createdAt, { color: Colors.light.textSecondary }]}>
-              Note created on {formatCreatedAt(note.createdAt)}
+              themeColor="textSecondary"
+              style={styles.createdAt}>
+              Note created on {note.createdAtLabel}
             </ThemedText>
           </Pressable>
         </View>
@@ -196,15 +226,25 @@ export function ResultsList({
           onChangePage={(page) => setCurrentPage(page)}
         />
       ) : null}
+      {isInfiniteListTruncated ? (
+        <Pressable
+          accessibilityRole="button"
+          onPress={() =>
+            setInfiniteRenderLimit((limit) =>
+              Math.min(notes.length, limit + INFINITE_RENDER_INCREMENT)
+            )
+          }
+          style={({ pressed }) => [
+            styles.loadMoreButton,
+            { opacity: pressed ? 0.82 : 1 },
+          ]}>
+          <ThemedText type="smallBold" style={styles.loadMoreButtonText}>
+            Show next {Math.min(INFINITE_RENDER_INCREMENT, remainingInfiniteNotes)} notes
+          </ThemedText>
+        </Pressable>
+      ) : null}
     </View>
   );
-}
-
-function formatCreatedAt(timestamp: number) {
-  return new Intl.DateTimeFormat('en-GB', {
-    dateStyle: 'medium',
-    timeStyle: 'short',
-  }).format(new Date(timestamp));
 }
 
 const styles = StyleSheet.create({
@@ -291,5 +331,18 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     padding: Spacing.two,
     gap: 4,
+  },
+  truncatedInfoCard: {
+    borderRadius: 12,
+    padding: Spacing.two,
+  },
+  loadMoreButton: {
+    alignItems: 'center',
+    borderRadius: 12,
+    backgroundColor: UIColors.brand.primary,
+    padding: Spacing.two,
+  },
+  loadMoreButtonText: {
+    color: UIColors.neutral.white,
   },
 });

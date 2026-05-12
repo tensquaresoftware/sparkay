@@ -12,6 +12,7 @@ import { CaptureForm } from '@/features/capture/components/capture-form';
 import { useCaptureForm } from '@/features/capture/hooks/use-capture-form';
 import { INITIAL_CAPTURE_VALUES } from '@/features/capture/validation/capture-schema';
 import { addRecentNote, refreshRecentNotes } from '@/features/home/store/recent-notes-store';
+import { refreshSearchNotesSafely } from '@/features/search/store/search-notes-store';
 import { APP_ROUTES } from '@/shared/constants/app-routes';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useColorScheme } from '@/hooks/use-color-scheme';
@@ -151,8 +152,10 @@ export function CaptureScreen() {
         return;
       }
       await refreshRecentNotes();
+      void refreshSearchNotesSafely();
     } else {
       await addRecentNote(payload);
+      void refreshSearchNotesSafely();
     }
 
     form.reset();

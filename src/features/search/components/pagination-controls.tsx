@@ -22,7 +22,7 @@ export function PaginationControls({ currentPage, totalPages, onChangePage }: Pa
 
   const totalDigits = String(totalPages).length;
   /** Fewer page chips when labels need more horizontal space (100+, 1000+). */
-  const maxVisiblePages = totalDigits >= 4 ? 2 : totalDigits >= 3 ? 3 : 4;
+  const maxVisiblePages = totalDigits >= 3 ? 3 : 4;
   /** Line-break fallback only for 1000+ pages; 100–999 stays one row with tighter spacing. */
   const usePaginationWrapLayout = totalDigits >= 4;
   const useCompactNav = totalDigits >= 3;

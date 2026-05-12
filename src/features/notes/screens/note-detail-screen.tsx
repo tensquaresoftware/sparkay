@@ -10,6 +10,7 @@ import { ThemedView } from '@/components/themed-view';
 import { Spacing, UIColors } from '@/constants/theme';
 import { deleteNoteById, getNoteById, type PersistedNote } from '@/data/db/notes-db';
 import { refreshRecentNotes } from '@/features/home/store/recent-notes-store';
+import { refreshSearchNotesSafely } from '@/features/search/store/search-notes-store';
 import { toggleFavoriteNote, useFavoriteNoteIds } from '@/features/notes/store/favorite-notes-store';
 import { getNoteNavigationSession } from '@/features/notes/store/note-navigation-session-store';
 import { useColorScheme } from '@/hooks/use-color-scheme';
@@ -120,6 +121,7 @@ export function NoteDetailScreen() {
           try {
             await deleteNoteById(note.id);
             await refreshRecentNotes();
+            void refreshSearchNotesSafely();
             if (source === APP_ROUTES.search) {
               router.replace({
                 pathname: `/${APP_ROUTES.search}`,
@@ -482,12 +484,13 @@ const styles = StyleSheet.create({
     letterSpacing: 1.2,
     textTransform: 'uppercase',
     fontWeight: 700,
-    marginTop: 4,
+    marginTop: -1,
   },
   headerContent: {
-    height: 26,
+    minHeight: 24,
     justifyContent: 'center',
     alignItems: 'center',
+    position: 'relative',
   },
   backButton: {
     width: 18,
@@ -502,6 +505,7 @@ const styles = StyleSheet.create({
   leftActions: {
     position: 'absolute',
     left: 0,
+    height: 24,
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.two,
@@ -510,6 +514,7 @@ const styles = StyleSheet.create({
   rightActions: {
     position: 'absolute',
     right: 0,
+    height: 24,
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.two,
@@ -572,7 +577,7 @@ const styles = StyleSheet.create({
     transform: [{ translateX: FAVORITE_BUTTON_X_OFFSET }],
   },
   favoriteHeaderIcon: {
-    marginTop: 1,
+    marginTop: 0,
   },
   /** Same approach as pagination: native caret direction + horizontal stretch (no mirrored `play`). */
   caretNavIconWide: {

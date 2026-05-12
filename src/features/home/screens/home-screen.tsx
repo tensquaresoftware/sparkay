@@ -70,7 +70,7 @@ export function HomeScreen() {
         <Pressable style={styles.content} onPress={() => setFocusedNoteId(null)}>
           <View style={styles.header}>
             <ThemedText type="small" themeColor="textSecondary" style={styles.slogan}>
-              Rediscover your creative spark !
+              Fan your creative spark !
             </ThemedText>
           </View>
 

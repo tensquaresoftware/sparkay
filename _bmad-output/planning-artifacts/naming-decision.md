@@ -29,8 +29,8 @@ Usage:
 
 ## 3) Slogans validés
 
-- **FR:** `Retrouve l’élan créatif !`
-- **EN:** `Rediscover your creative spark !`
+- **FR:** `Attise ton étincelle créative !`
+- **EN:** `Fan your creative spark !`
 
 ---
 

@@ -1,9 +1,13 @@
 {
   "name": "sparkae",
   "main": "expo-router/entry",
-  "version": "1.0.0",
+  "version": "0.7.0",
   "scripts": {
     "start": "expo start",
+    "export:ios": "expo export --platform ios",
+    "eas:login": "npx eas-cli@latest login",
+    "eas:configure": "npx eas-cli@latest update:configure",
+    "eas:update:preview": "npx eas-cli@latest update --channel preview --platform ios",
     "reset-project": "node ./scripts/reset-project.js",
     "android": "expo start --android",
     "ios": "expo start --ios",
@@ -31,6 +35,7 @@
     "expo-status-bar": "~3.0.9",
     "expo-symbols": "~1.0.8",
     "expo-system-ui": "~6.0.9",
+    "expo-updates": "~29.0.17",
     "expo-web-browser": "~15.0.10",
     "react": "19.1.0",
     "react-dom": "19.1.0",
