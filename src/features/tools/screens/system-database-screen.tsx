@@ -1,16 +1,16 @@
-import Constants from 'expo-constants';
 import * as DocumentPicker from 'expo-document-picker';
 import { File, Paths } from 'expo-file-system';
 import * as Sharing from 'expo-sharing';
 import { useCallback, useEffect, useState } from 'react';
 import { useFocusEffect } from '@react-navigation/native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import { Ionicons } from '@expo/vector-icons';
 import { Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
-import { Colors, UIColors, Spacing } from '@/constants/theme';
+import { BottomTabInset, Colors, Spacing, UIColors } from '@/constants/theme';
 import {
   clearAllNotes,
   getNotesDatabaseStats,
@@ -72,9 +72,7 @@ function formatExportTimestampForDisplay(timestamp: string) {
   return `${year}-${month}-${day} @ ${hours}:${minutes}:${seconds}`;
 }
 
-const appDisplayVersion = Constants.expoConfig?.version ?? '—';
-
-export function ToolsScreen() {
+export function SystemDatabaseScreen() {
   const router = useRouter();
   const params = useLocalSearchParams<{ simulateExportError?: string | string[] }>();
   const insets = useSafeAreaInsets();
@@ -90,6 +88,9 @@ export function ToolsScreen() {
     theme.background === Colors.dark.background ? UIColors.input.borderDark : UIColors.input.borderLight;
   const neutralTitleBarColor =
     theme.background === Colors.dark.background ? UIColors.noteCards.recent.dark.band : UIColors.noteCards.recent.light.band;
+  const pageBackground =
+    theme.background === Colors.dark.background ? Colors.dark.backgroundSelected : Colors.light.backgroundElement;
+  const scrollBottomPadding = BottomTabInset + insets.bottom + Spacing.three;
   const simulateExportErrorParam = Array.isArray(params.simulateExportError)
     ? params.simulateExportError[0]
     : params.simulateExportError;
@@ -115,7 +116,7 @@ export function ToolsScreen() {
       details: [
         'This is a debug preview of the export error bubble.',
         'No export operation was executed.',
-        'Use Export CSV in SYSTEM to run the real workflow.',
+        'Use Export CSV on the Database screen to run the real workflow.',
       ],
     });
   }, [simulateExportErrorParam]);
@@ -308,62 +309,178 @@ export function ToolsScreen() {
 
   return (
     <ScrollView
-      style={styles.scroll}
-      contentContainerStyle={styles.scrollContent}
+      style={[styles.scroll, { backgroundColor: pageBackground }]}
+      contentContainerStyle={[
+        styles.scrollContent,
+        { backgroundColor: pageBackground, paddingBottom: scrollBottomPadding },
+      ]}
       stickyHeaderIndices={[0]}>
       <View
         style={[styles.headerBar, { paddingTop: insets.top + Spacing.half }, getHeaderBarShadowStyle(isDark)]}>
-        <ThemedText style={styles.headerTitle}>System</ThemedText>
+        <View style={styles.headerRow}>
+          <Pressable
+            onPress={() => router.back()}
+            hitSlop={10}
+            accessibilityRole="button"
+            accessibilityLabel="Back to System"
+            style={({ pressed }) => [styles.headerBack, pressed ? styles.headerBackPressed : null]}>
+            <Ionicons name="chevron-back" size={22} color={UIColors.neutral.white} />
+            <ThemedText style={styles.headerBackLabel}>System</ThemedText>
+          </Pressable>
+          <ThemedText style={styles.headerTitle} pointerEvents="none">
+            Database
+          </ThemedText>
+        </View>
       </View>
-      <ThemedView style={styles.container}>
+      <ThemedView style={[styles.container, { backgroundColor: pageBackground }]}>
 
         <View style={styles.content}>
-          <View style={styles.pageIntro}>
-            <ThemedText type="small" themeColor="textSecondary" style={styles.versionCaption}>
-              Version {appDisplayVersion}
-            </ThemedText>
-          </View>
+          {statsReport ? (
+            <ThemedView
+              type="backgroundElement"
+              style={styles.databaseStateCard}>
+              <View style={styles.databaseStateTitleBar}>
+                <ThemedText type="smallBold" style={styles.databaseStateTitleText}>
+                  NOTES OVERVIEW
+                </ThemedText>
+              </View>
+              <View style={styles.databaseStateBody}>
+                <View style={styles.databaseStateRow}>
+                  <ThemedText type="small" style={styles.databaseStateLabel}>
+                    Total notes
+                  </ThemedText>
+                  <ThemedText type="small" style={styles.databaseStateValue}>
+                    {statsReport.stats.totalNotes}
+                  </ThemedText>
+                </View>
+                <View style={styles.databaseStateRow}>
+                  <ThemedText type="small" style={styles.databaseStateLabel}>
+                    Artists
+                  </ThemedText>
+                  <ThemedText type="small" style={styles.databaseStateValue}>
+                    {statsReport.stats.distinctArtists}
+                  </ThemedText>
+                </View>
+                <View style={styles.databaseStateRow}>
+                  <ThemedText type="small" style={styles.databaseStateLabel}>
+                    Albums
+                  </ThemedText>
+                  <ThemedText type="small" style={styles.databaseStateValue}>
+                    {statsReport.stats.distinctAlbums}
+                  </ThemedText>
+                </View>
+                <View style={styles.databaseStateRow}>
+                  <ThemedText type="small" style={styles.databaseStateLabel}>
+                    Tracks
+                  </ThemedText>
+                  <ThemedText type="small" style={styles.databaseStateValue}>
+                    {statsReport.stats.distinctTitles}
+                  </ThemedText>
+                </View>
+                <View style={styles.databaseStateRow}>
+                  <ThemedText type="small" style={styles.databaseStateLabel}>
+                    Genres
+                  </ThemedText>
+                  <ThemedText type="small" style={styles.databaseStateValue}>
+                    {statsReport.stats.distinctGenres}
+                  </ThemedText>
+                </View>
+                <View style={styles.databaseStateRow}>
+                  <ThemedText type="small" style={styles.databaseStateLabel}>
+                    Favorites
+                  </ThemedText>
+                  <ThemedText type="small" style={styles.databaseStateValue}>
+                    {statsReport.stats.totalFavorites}
+                  </ThemedText>
+                </View>
+              </View>
+            </ThemedView>
+          ) : null}
 
-          <ThemedView
-            type="backgroundElement"
-            style={[styles.sectionCard, { borderColor: neutralCardBorderColor }]}>
-            <View style={[styles.sectionTitleBar, { backgroundColor: neutralTitleBarColor }]}>
-              <ThemedText type="smallBold" style={styles.sectionTitleText}>
-                SETTINGS
-              </ThemedText>
-            </View>
-            <View style={styles.sectionBody}>
-              <ThemedText type="small" themeColor="textSecondary">
-                Configure app behavior and preferences.
-              </ThemedText>
+          {status.type === 'success' ? (
+            <View style={styles.successBanner}>
               <Pressable
-                onPress={() => router.push('/settings')}
+                onPress={() => setStatus({ type: 'idle' })}
+                hitSlop={8}
                 style={({ pressed }) => [
-                  styles.secondaryAction,
-                  {
-                    backgroundColor:
-                      theme.background === Colors.dark.background
-                        ? pressed
-                          ? UIColors.button.darkPressedStrong
-                          : theme.backgroundSelected
-                        : pressed
-                          ? UIColors.button.darkPressed
-                          : UIColors.button.dark,
-                  },
+                  styles.dismissButtonAbsolute,
+                  styles.dismissButtonSuccess,
+                  pressed ? styles.dismissPressed : null,
                 ]}>
-                <ThemedText style={styles.secondaryActionText} numberOfLines={1}>
-                  Open Settings
+                <ThemedText type="smallBold" style={styles.dismissTextOnColor}>
+                  ×
                 </ThemedText>
               </Pressable>
+              <ThemedText type="small" style={styles.successText}>
+                {status.message}
+              </ThemedText>
+              {status.exportReport ? (
+                <View style={styles.successReportBody}>
+                  <View style={styles.successReportRow}>
+                    <ThemedText type="small" style={styles.successReportLabel}>
+                      File
+                    </ThemedText>
+                    <ThemedText type="small" style={styles.successReportValue}>
+                      {status.exportReport.fileName}
+                    </ThemedText>
+                  </View>
+                  <View style={styles.successReportRow}>
+                    <ThemedText type="small" style={styles.successReportLabel}>
+                      Notes
+                    </ThemedText>
+                    <ThemedText type="small" style={styles.successReportValue}>
+                      {status.exportReport.rows}
+                    </ThemedText>
+                  </View>
+                  <View style={styles.successReportRow}>
+                    <ThemedText type="small" style={styles.successReportLabel}>
+                      Date
+                    </ThemedText>
+                    <ThemedText type="small" style={styles.successReportValue}>
+                      {formatExportTimestampForDisplay(status.exportReport.exportedAt)}
+                    </ThemedText>
+                  </View>
+                </View>
+              ) : null}
             </View>
-          </ThemedView>
+          ) : null}
+
+          {status.type === 'error' ? (
+            <View style={styles.errorCard}>
+              <Pressable
+                onPress={() => setStatus({ type: 'idle' })}
+                hitSlop={8}
+                style={({ pressed }) => [
+                  styles.dismissButtonAbsolute,
+                  styles.dismissButtonError,
+                  pressed ? styles.dismissPressed : null,
+                ]}>
+                <ThemedText type="smallBold" style={styles.dismissTextOnColor}>
+                  ×
+                </ThemedText>
+              </Pressable>
+              <ThemedText type="smallBold" style={styles.errorText}>
+                {status.message}
+              </ThemedText>
+              {status.details.slice(0, 12).map((line) => (
+                <ThemedText key={line} type="small" style={styles.errorText}>
+                  • {line}
+                </ThemedText>
+              ))}
+              {status.details.length > 12 ? (
+                <ThemedText type="small" style={styles.errorText}>
+                  • ...and {status.details.length - 12} more issue(s)
+                </ThemedText>
+              ) : null}
+            </View>
+          ) : null}
 
           <ThemedView
             type="backgroundElement"
             style={[styles.sectionCard, { borderColor: neutralCardBorderColor }]}>
             <View style={[styles.sectionTitleBar, { backgroundColor: neutralTitleBarColor }]}>
               <ThemedText type="smallBold" style={styles.sectionTitleText}>
-                DATABASE
+                TOOLS
               </ThemedText>
             </View>
             <View style={styles.sectionBody}>
@@ -492,146 +609,6 @@ export function ToolsScreen() {
               </View>
             </View>
           </ThemedView>
-
-          {status.type === 'success' ? (
-            <View style={styles.successBanner}>
-              <Pressable
-                onPress={() => setStatus({ type: 'idle' })}
-                hitSlop={8}
-                style={({ pressed }) => [
-                  styles.dismissButtonAbsolute,
-                  styles.dismissButtonSuccess,
-                  pressed ? styles.dismissPressed : null,
-                ]}>
-                <ThemedText type="smallBold" style={styles.dismissTextOnColor}>
-                  ×
-                </ThemedText>
-              </Pressable>
-              <ThemedText type="small" style={styles.successText}>
-                {status.message}
-              </ThemedText>
-              {status.exportReport ? (
-                <View style={styles.successReportBody}>
-                  <View style={styles.successReportRow}>
-                    <ThemedText type="small" style={styles.successReportLabel}>
-                      File
-                    </ThemedText>
-                    <ThemedText type="small" style={styles.successReportValue}>
-                      {status.exportReport.fileName}
-                    </ThemedText>
-                  </View>
-                  <View style={styles.successReportRow}>
-                    <ThemedText type="small" style={styles.successReportLabel}>
-                      Notes
-                    </ThemedText>
-                    <ThemedText type="small" style={styles.successReportValue}>
-                      {status.exportReport.rows}
-                    </ThemedText>
-                  </View>
-                  <View style={styles.successReportRow}>
-                    <ThemedText type="small" style={styles.successReportLabel}>
-                      Date
-                    </ThemedText>
-                    <ThemedText type="small" style={styles.successReportValue}>
-                      {formatExportTimestampForDisplay(status.exportReport.exportedAt)}
-                    </ThemedText>
-                  </View>
-                </View>
-              ) : null}
-            </View>
-          ) : null}
-
-          {status.type === 'error' ? (
-            <View style={styles.errorCard}>
-              <Pressable
-                onPress={() => setStatus({ type: 'idle' })}
-                hitSlop={8}
-                style={({ pressed }) => [
-                  styles.dismissButtonAbsolute,
-                  styles.dismissButtonError,
-                  pressed ? styles.dismissPressed : null,
-                ]}>
-                <ThemedText type="smallBold" style={styles.dismissTextOnColor}>
-                  ×
-                </ThemedText>
-              </Pressable>
-              <ThemedText type="smallBold" style={styles.errorText}>
-                {status.message}
-              </ThemedText>
-              {status.details.slice(0, 12).map((line) => (
-                <ThemedText key={line} type="small" style={styles.errorText}>
-                  • {line}
-                </ThemedText>
-              ))}
-              {status.details.length > 12 ? (
-                <ThemedText type="small" style={styles.errorText}>
-                  • ...and {status.details.length - 12} more issue(s)
-                </ThemedText>
-              ) : null}
-            </View>
-          ) : null}
-
-          {statsReport ? (
-            <ThemedView
-              type="backgroundElement"
-              style={styles.databaseStateCard}>
-              <View style={styles.databaseStateTitleBar}>
-                <ThemedText type="smallBold" style={styles.databaseStateTitleText}>
-                  DATABASE STATE
-                </ThemedText>
-              </View>
-              <View style={styles.databaseStateBody}>
-                <View style={styles.databaseStateRow}>
-                  <ThemedText type="small" style={styles.databaseStateLabel}>
-                    Total notes
-                  </ThemedText>
-                  <ThemedText type="small" style={styles.databaseStateValue}>
-                    {statsReport.stats.totalNotes}
-                  </ThemedText>
-                </View>
-                <View style={styles.databaseStateRow}>
-                  <ThemedText type="small" style={styles.databaseStateLabel}>
-                    Artists
-                  </ThemedText>
-                  <ThemedText type="small" style={styles.databaseStateValue}>
-                    {statsReport.stats.distinctArtists}
-                  </ThemedText>
-                </View>
-                <View style={styles.databaseStateRow}>
-                  <ThemedText type="small" style={styles.databaseStateLabel}>
-                    Albums
-                  </ThemedText>
-                  <ThemedText type="small" style={styles.databaseStateValue}>
-                    {statsReport.stats.distinctAlbums}
-                  </ThemedText>
-                </View>
-                <View style={styles.databaseStateRow}>
-                  <ThemedText type="small" style={styles.databaseStateLabel}>
-                    Tracks
-                  </ThemedText>
-                  <ThemedText type="small" style={styles.databaseStateValue}>
-                    {statsReport.stats.distinctTitles}
-                  </ThemedText>
-                </View>
-                <View style={styles.databaseStateRow}>
-                  <ThemedText type="small" style={styles.databaseStateLabel}>
-                    Genres
-                  </ThemedText>
-                  <ThemedText type="small" style={styles.databaseStateValue}>
-                    {statsReport.stats.distinctGenres}
-                  </ThemedText>
-                </View>
-                <View style={styles.databaseStateRow}>
-                  <ThemedText type="small" style={styles.databaseStateLabel}>
-                    Favorites
-                  </ThemedText>
-                  <ThemedText type="small" style={styles.databaseStateValue}>
-                    {statsReport.stats.totalFavorites}
-                  </ThemedText>
-                </View>
-              </View>
-            </ThemedView>
-          ) : null}
         </View>
       </ThemedView>
     </ScrollView>
@@ -699,7 +676,6 @@ const styles = StyleSheet.create({
   },
   scrollContent: {
     flexGrow: 1,
-    paddingBottom: Spacing.three,
   },
   container: {
     flex: 1,
@@ -711,7 +687,33 @@ const styles = StyleSheet.create({
     paddingBottom: Spacing.one + 7,
     paddingHorizontal: Spacing.three,
   },
+  headerRow: {
+    position: 'relative',
+    flexDirection: 'row',
+    alignItems: 'center',
+    minHeight: 26,
+  },
+  headerBack: {
+    zIndex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 2,
+    marginLeft: -4,
+    paddingVertical: 2,
+    paddingRight: Spacing.two,
+  },
+  headerBackPressed: {
+    opacity: 0.75,
+  },
+  headerBackLabel: {
+    color: UIColors.neutral.white,
+    fontSize: 16,
+    fontWeight: 600,
+  },
   headerTitle: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
     color: UIColors.neutral.white,
     textAlign: 'center',
     fontSize: 18,
@@ -726,15 +728,7 @@ const styles = StyleSheet.create({
     gap: Spacing.three,
     alignSelf: 'center',
     paddingHorizontal: Spacing.three,
-    marginTop: Spacing.one + 5,
-  },
-  pageIntro: {
-    gap: Spacing.one,
-    alignItems: 'center',
-  },
-  versionCaption: {
-    textAlign: 'center',
-    fontStyle: 'italic',
+    marginTop: Spacing.three,
   },
   sectionCard: {
     borderRadius: 14,

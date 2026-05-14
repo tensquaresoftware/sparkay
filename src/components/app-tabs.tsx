@@ -2,12 +2,16 @@ import { Tabs, useRouter } from 'expo-router';
 import React from 'react';
 import { Platform, useColorScheme } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Colors, UIColors } from '@/constants/theme';
+import { Colors, Spacing, UIColors } from '@/constants/theme';
 import { APP_ROUTES } from '@/shared/constants/app-routes';
+
+const TAB_BAR_BASE_HEIGHT = Platform.OS === 'ios' ? 43 : 47;
 
 export default function AppTabs() {
   const router = useRouter();
+  const insets = useSafeAreaInsets();
   const scheme = useColorScheme();
   const colors = Colors[scheme === 'unspecified' ? 'light' : scheme];
   const isDark = scheme === 'dark';
@@ -16,32 +20,45 @@ export default function AppTabs() {
     [APP_ROUTES.capture]: 'create',
     [APP_ROUTES.search]: 'sparkles',
     [APP_ROUTES.tools]: 'cog',
-    [APP_ROUTES.debug]: 'bug',
   };
 
   return (
     <Tabs
       screenOptions={({ route }) => ({
         headerShown: false,
-        tabBarActiveTintColor: route.name === APP_ROUTES.debug ? UIColors.danger.soft : UIColors.brand.primary,
+        tabBarActiveTintColor: UIColors.brand.primary,
         tabBarInactiveTintColor: isDark ? UIColors.neutral.white : UIColors.neutral.black,
         tabBarIcon: ({ color, size }) => (
           <Ionicons name={iconNameByRoute[route.name] ?? 'ellipse'} size={size} color={color} />
         ),
         sceneStyle: { backgroundColor: colors.background },
+        tabBarItemStyle: {
+          flex: 1,
+          alignSelf: 'stretch',
+          justifyContent: 'center',
+          alignItems: 'center',
+        },
         tabBarStyle: {
           backgroundColor: isDark
             ? Colors.dark.backgroundElement
             : UIColors.noteCards.recent.light.background,
           borderTopColor: isDark ? UIColors.input.borderDarkSubtle : UIColors.input.borderLight,
           borderTopWidth: 1,
+          height: TAB_BAR_BASE_HEIGHT + insets.bottom,
+          paddingTop: Spacing.three - Spacing.two,
+          paddingBottom: Math.max(insets.bottom, Spacing.two),
           shadowColor: isDark ? UIColors.shadow.dark : UIColors.shadow.light,
           shadowOffset: { width: 0, height: isDark ? -3 : -2 },
           shadowOpacity: isDark ? 0.2 : 0.14,
           shadowRadius: isDark ? 6 : 5,
           elevation: Platform.OS === 'android' ? 6 : 0,
         },
-        tabBarLabelStyle: { textTransform: 'none' },
+        tabBarLabelStyle: {
+          textTransform: 'none',
+          fontSize: 10,
+          marginTop: Spacing.half,
+          marginBottom: 0,
+        },
       })}>
       <Tabs.Screen name={APP_ROUTES.home} options={{ title: 'HOME' }} />
       <Tabs.Screen
@@ -55,8 +72,16 @@ export default function AppTabs() {
         }}
       />
       <Tabs.Screen name={APP_ROUTES.search} options={{ title: 'SEARCH' }} />
-      <Tabs.Screen name={APP_ROUTES.tools} options={{ title: 'SYSTEM' }} />
-      <Tabs.Screen name={APP_ROUTES.debug} options={{ title: 'DEBUG' }} />
+      <Tabs.Screen
+        name={APP_ROUTES.tools}
+        options={{ title: 'SYSTEM' }}
+        listeners={{
+          tabPress: (event) => {
+            event.preventDefault();
+            router.replace(`/${APP_ROUTES.tools}`);
+          },
+        }}
+      />
       <Tabs.Screen name="note/[id]" options={{ href: null }} />
       <Tabs.Screen name="settings" options={{ href: null }} />
       <Tabs.Screen name="index" options={{ href: null }} />

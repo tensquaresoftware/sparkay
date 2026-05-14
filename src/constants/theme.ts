@@ -147,5 +147,6 @@ export const Spacing = {
   six: 64,
 } as const;
 
-export const BottomTabInset = Platform.select({ ios: 50, android: 80 }) ?? 0;
+/** Approximate tab bar content height (icons + labels) for scroll padding; keep in sync with `app-tabs` layout. */
+export const BottomTabInset = Platform.select({ ios: 43, android: 47 }) ?? 0;
 export const MaxContentWidth = 800;

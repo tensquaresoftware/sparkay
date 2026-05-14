@@ -104,7 +104,7 @@ development_status:
   v1-26-add-multilingual-support-i18n-foundations: ready-for-dev
   v1-27-optimize-search-performance-on-large-datasets: done
   v1-28-add-help-screen-with-search-reference: backlog
-  v1-29-structure-system-hub-with-settings-database-debug-subpages: backlog
+  v1-29-structure-system-hub-with-settings-database-debug-subpages: done
   v1-30-database-busy-indicator-and-global-disable: backlog
   v1-31-capture-keyboard-next-field-navigation: backlog
   v1-32-clean-db-danger-zone-layout-and-reset-rename: backlog

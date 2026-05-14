@@ -2,7 +2,7 @@
 
 ## Status
 
-backlog
+done (implemented 2026-05-14)
 
 ## Why this story now
 
@@ -70,5 +70,7 @@ so I can find maintenance and configuration tasks quickly without scrolling thro
 
 ## References
 
-- Current monolith: `src/features/tools/screens/tools-screen.tsx`, `src/app/tools.tsx`.
+- Hub: `src/features/tools/screens/system-hub-screen.tsx`, `src/app/tools/index.tsx`.
+- Sub-pages: `system-settings-screen.tsx`, `system-database-screen.tsx`, `DebugScreen` + `src/app/tools/debug.tsx`.
+- Stack layout: `src/app/tools/_layout.tsx`. Debug tab removed; `APP_ROUTES.debug` removed.
 - Related: V1.9 utility settings, V1.28 Help + search reference (coordinate Debug vs Help), V1.26 i18n for language settings.

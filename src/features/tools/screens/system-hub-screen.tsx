@@ -1,0 +1,160 @@
+import Constants from 'expo-constants';
+import { useRouter } from 'expo-router';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Ionicons } from '@expo/vector-icons';
+
+import { ThemedText } from '@/components/themed-text';
+import { ThemedView } from '@/components/themed-view';
+import { Spacing, UIColors } from '@/constants/theme';
+import { useColorScheme } from '@/hooks/use-color-scheme';
+import { getHeaderBarShadowStyle } from '@/shared/styles/header-bar-shadow';
+
+const appDisplayVersion = Constants.expoConfig?.version ?? '—';
+
+type HubRow = {
+  id: string;
+  title: string;
+  subtitle: string;
+  href: '/tools/settings' | '/tools/database' | '/tools/debug';
+};
+
+const HUB_ROWS: HubRow[] = [
+  {
+    id: 'settings',
+    title: 'Settings',
+    subtitle: 'Language, theme, and preferences',
+    href: '/tools/settings',
+  },
+  {
+    id: 'database',
+    title: 'Database',
+    subtitle: 'Import, export, maintenance, stats',
+    href: '/tools/database',
+  },
+  {
+    id: 'debug',
+    title: 'Debug',
+    subtitle: 'Internal test actions',
+    href: '/tools/debug',
+  },
+];
+
+export function SystemHubScreen() {
+  const router = useRouter();
+  const insets = useSafeAreaInsets();
+  const isDark = useColorScheme() === 'dark';
+
+  return (
+    <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollContent} stickyHeaderIndices={[0]}>
+      <View
+        style={[styles.headerBar, { paddingTop: insets.top + Spacing.half }, getHeaderBarShadowStyle(isDark)]}>
+        <ThemedText style={styles.headerTitle}>System</ThemedText>
+      </View>
+      <ThemedView style={styles.container}>
+        <View style={styles.content}>
+          <View style={styles.pageIntro}>
+            <ThemedText type="small" themeColor="textSecondary" style={styles.versionCaption}>
+              Version {appDisplayVersion}
+            </ThemedText>
+          </View>
+
+          <ThemedView type="backgroundElement" style={styles.hubCard}>
+            {HUB_ROWS.map((row, index) => (
+              <Pressable
+                key={row.id}
+                onPress={() => router.push(row.href)}
+                accessibilityRole="button"
+                accessibilityLabel={`Open ${row.title}`}
+                style={({ pressed }) => [
+                  styles.hubRow,
+                  index < HUB_ROWS.length - 1 ? styles.hubRowBorder : null,
+                  pressed ? styles.hubRowPressed : null,
+                ]}>
+                <View style={styles.hubRowText}>
+                  <ThemedText type="smallBold">{row.title}</ThemedText>
+                  <ThemedText type="small" themeColor="textSecondary">
+                    {row.subtitle}
+                  </ThemedText>
+                </View>
+                <Ionicons name="chevron-forward" size={22} color={UIColors.brand.primary} />
+              </Pressable>
+            ))}
+          </ThemedView>
+        </View>
+      </ThemedView>
+    </ScrollView>
+  );
+}
+
+const styles = StyleSheet.create({
+  scroll: {
+    flex: 1,
+  },
+  scrollContent: {
+    flexGrow: 1,
+    paddingBottom: Spacing.three,
+  },
+  container: {
+    flex: 1,
+    justifyContent: 'flex-start',
+    alignItems: 'stretch',
+  },
+  headerBar: {
+    backgroundColor: UIColors.brand.primary,
+    paddingBottom: Spacing.one + 7,
+    paddingHorizontal: Spacing.three,
+  },
+  headerTitle: {
+    color: UIColors.neutral.white,
+    textAlign: 'center',
+    fontSize: 18,
+    letterSpacing: 1.2,
+    textTransform: 'uppercase',
+    fontWeight: 700,
+    marginTop: -1,
+  },
+  content: {
+    width: '100%',
+    maxWidth: 480,
+    gap: Spacing.three,
+    alignSelf: 'center',
+    paddingHorizontal: Spacing.three,
+    marginTop: Spacing.one + 5,
+  },
+  pageIntro: {
+    gap: Spacing.one,
+    alignItems: 'center',
+  },
+  versionCaption: {
+    textAlign: 'center',
+    fontStyle: 'italic',
+  },
+  hubCard: {
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: UIColors.input.borderLight,
+    overflow: 'hidden',
+  },
+  hubRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: Spacing.two,
+    paddingVertical: Spacing.two + 2,
+    gap: Spacing.two,
+    minHeight: 56,
+  },
+  hubRowBorder: {
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: UIColors.input.borderLight,
+  },
+  hubRowPressed: {
+    opacity: 0.88,
+  },
+  hubRowText: {
+    flex: 1,
+    gap: 4,
+    minWidth: 0,
+  },
+});

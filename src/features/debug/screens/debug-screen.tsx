@@ -1,3 +1,4 @@
+import { Ionicons } from '@expo/vector-icons';
 import { useState } from 'react';
 import { Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
@@ -12,7 +13,12 @@ import { useTheme } from '@/hooks/use-theme';
 import { APP_ROUTES } from '@/shared/constants/app-routes';
 import { getHeaderBarShadowStyle } from '@/shared/styles/header-bar-shadow';
 
-export function DebugScreen() {
+export type DebugScreenProps = {
+  /** When true, show back affordance to the System hub (nested under `/tools`). */
+  nestedInSystemHub?: boolean;
+};
+
+export function DebugScreen({ nestedInSystemHub = false }: DebugScreenProps) {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const theme = useTheme();
@@ -42,7 +48,7 @@ export function DebugScreen() {
 
   function handlePreviewExportErrorBubble() {
     router.push({
-      pathname: `/${APP_ROUTES.tools}`,
+      pathname: '/tools/database',
       params: { simulateExportError: String(Date.now()) },
     });
   }
@@ -58,7 +64,24 @@ export function DebugScreen() {
             shadowColor: UIColors.danger.soft,
           }),
         ]}>
-        <ThemedText style={styles.headerTitle}>Debug</ThemedText>
+        {nestedInSystemHub ? (
+          <View style={styles.headerRow}>
+            <Pressable
+              onPress={() => router.back()}
+              hitSlop={12}
+              accessibilityRole="button"
+              accessibilityLabel="Back to System"
+              style={({ pressed }) => [styles.headerBack, pressed ? styles.headerBackPressed : null]}>
+              <Ionicons name="chevron-back" size={22} color={UIColors.neutral.white} />
+              <ThemedText style={styles.headerBackLabel}>System</ThemedText>
+            </Pressable>
+            <ThemedText style={[styles.headerTitle, styles.headerTitleOverlay]} pointerEvents="none">
+              Debug
+            </ThemedText>
+          </View>
+        ) : (
+          <ThemedText style={styles.headerTitle}>Debug</ThemedText>
+        )}
       </View>
       <ThemedView style={styles.container}>
         <View style={styles.content}>
@@ -116,6 +139,29 @@ const styles = StyleSheet.create({
     paddingBottom: Spacing.one + 7,
     paddingHorizontal: Spacing.three,
   },
+  headerRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    minHeight: 28,
+  },
+  headerBack: {
+    position: 'absolute',
+    left: 0,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 2,
+    paddingVertical: Spacing.half,
+    paddingRight: Spacing.one,
+  },
+  headerBackPressed: {
+    opacity: 0.85,
+  },
+  headerBackLabel: {
+    color: UIColors.neutral.white,
+    fontSize: 16,
+    fontWeight: '600',
+  },
   headerTitle: {
     color: UIColors.neutral.white,
     textAlign: 'center',
@@ -124,6 +170,11 @@ const styles = StyleSheet.create({
     textTransform: 'uppercase',
     fontWeight: 700,
     marginTop: -1,
+  },
+  headerTitleOverlay: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
   },
   content: {
     width: '100%',
