@@ -372,8 +372,7 @@ sparkae/
 │   │   │   └── hooks/use-note-detail.ts
 │   │   └── settings/
 │   │       ├── screens/settings-screen.tsx
-│   │       ├── components/theme-switch.tsx
-│   │       └── components/search-help-card.tsx
+│   │       └── components/theme-switch.tsx
 │   ├── domain/
 │   │   ├── entities/
 │   │   │   ├── inspiration-note.ts

@@ -15,6 +15,7 @@ import { toggleFavoriteNote, useFavoriteNoteIds } from '@/features/notes/store/f
 import { getNoteNavigationSession } from '@/features/notes/store/note-navigation-session-store';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { APP_ROUTES } from '@/shared/constants/app-routes';
+import { formatLocalNoteDateTime } from '@/shared/utils/format-note-date';
 import { getHeaderBarShadowStyle } from '@/shared/styles/header-bar-shadow';
 
 const FIRST_BUTTON_X_OFFSET = -4;
@@ -346,10 +347,6 @@ export function NoteDetailScreen() {
             </ThemedView>
           ) : (
             <>
-              <ThemedText type="small" themeColor="textSecondary" style={styles.createdAtText}>
-                Note created on {formatCreatedAt(note.createdAt)}
-              </ThemedText>
-
               <ThemedView
                 type="backgroundElement"
                 style={[
@@ -406,6 +403,21 @@ export function NoteDetailScreen() {
                 <LabeledValue label="Comments" value={formatValue(note.comments)} />
               </ThemedView>
 
+              <ThemedView
+                type="backgroundElement"
+                style={[styles.sectionCard, { borderColor: optionalSectionAccent }]}>
+                <View style={[styles.sectionTitleBar, { backgroundColor: optionalSectionAccent }]}>
+                  <ThemedText type="smallBold" style={styles.sectionTitleBarText}>
+                    NOTE INFOS
+                  </ThemedText>
+                </View>
+                <LabeledValue label="Created on" value={formatCreatedAt(note.createdAt)} />
+                <LabeledValue
+                  label="Updated on"
+                  value={note.updatedAt == null ? 'Never' : formatCreatedAt(note.updatedAt)}
+                />
+              </ThemedView>
+
               <View style={styles.actionsRow}>
                 <Pressable
                   onPress={handleEdit}
@@ -453,10 +465,7 @@ function LabeledValue({ label, value }: { label: string; value: string }) {
 }
 
 function formatCreatedAt(timestamp: number) {
-  return new Intl.DateTimeFormat('en-GB', {
-    dateStyle: 'medium',
-    timeStyle: 'short',
-  }).format(new Date(timestamp));
+  return formatLocalNoteDateTime(timestamp);
 }
 
 const styles = StyleSheet.create({
@@ -624,13 +633,5 @@ const styles = StyleSheet.create({
   actionText: {
     color: UIColors.neutral.white,
     fontWeight: 700,
-  },
-  createdAtText: {
-    fontStyle: 'italic',
-    fontWeight: 400,
-    fontSize: 11,
-    marginTop: 2,
-    paddingHorizontal: Spacing.two,
-    textAlign: 'center',
   },
 });

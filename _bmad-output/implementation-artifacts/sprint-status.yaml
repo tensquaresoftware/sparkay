@@ -35,7 +35,7 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 
 generated: 2026-04-29T19:13:53Z
-last_updated: 2026-05-12T23:36:00Z
+last_updated: 2026-05-18T18:00:00Z
 project: Sparkae
 project_key: NOKEY
 tracking_system: file-system
@@ -100,7 +100,16 @@ development_status:
   v1-22-share-a-note-or-a-set-of-notes: in-progress
   v1-23-persist-scroll-pages-display-mode-across-sessions: done
   v1-24-show-inspiration-spark-when-search-matches: done
-  v1-25-add-structured-search-tags-with-quoted-values: ready-for-dev
+  v1-25-add-structured-search-tags-with-quoted-values: in-progress
   v1-26-add-multilingual-support-i18n-foundations: ready-for-dev
   v1-27-optimize-search-performance-on-large-datasets: done
+  v1-28-add-help-screen-with-search-reference: backlog
+  v1-29-structure-system-hub-with-settings-database-debug-subpages: backlog
+  v1-30-database-busy-indicator-and-global-disable: backlog
+  v1-31-capture-keyboard-next-field-navigation: backlog
+  v1-32-clean-db-danger-zone-layout-and-reset-rename: backlog
+  v1-33-home-brand-title-spark-ae-and-sparkles-icon: backlog
+  v1-34-notes-uuid-primary-key-and-nullable-updated-at: done
+  v1-35-csv-round-trip-stable-note-id-and-timestamps: done
+  v1-36-note-detail-and-list-display-created-vs-updated-dates: done
   epic-v1-retrospective: optional

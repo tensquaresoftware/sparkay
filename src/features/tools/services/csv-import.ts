@@ -1,11 +1,12 @@
 import type { ImportNoteInput, NewNoteInput } from '@/data/db/notes-db';
+import { isValidNoteUuid, newNoteUuid } from '@/data/db/notes-db';
 import {
   INITIAL_CAPTURE_VALUES,
   type CaptureFormValues,
   validateCaptureForm,
 } from '@/features/capture/validation/capture-schema';
 
-const EXPECTED_HEADERS = [
+const CSV_NOTE_FIELD_HEADERS = [
   'artist',
   'album',
   'title',
@@ -24,7 +25,10 @@ const EXPECTED_HEADERS = [
   'comments',
 ] as const;
 
-type ExpectedHeader = (typeof EXPECTED_HEADERS)[number];
+export const CSV_EXPECTED_HEADERS = ['id', 'createdAt', 'updatedAt', ...CSV_NOTE_FIELD_HEADERS] as const;
+
+type CsvNoteFieldHeader = (typeof CSV_NOTE_FIELD_HEADERS)[number];
+type ExpectedHeader = (typeof CSV_EXPECTED_HEADERS)[number];
 
 export type CsvImportValidationResult =
   | { ok: true; notes: ImportNoteInput[]; totalRows: number }
@@ -79,8 +83,53 @@ function detectDelimiter(headerLine: string) {
   return semicolons >= commas ? ';' : ',';
 }
 
-function splitLine(line: string, delimiter: string) {
-  return line.split(delimiter).map((value) => value.trim());
+/**
+ * Split one CSV row on delimiter, respecting RFC 4180–style double quotes.
+ * Doubled quotes ("") inside a field become a single " in the output.
+ */
+function splitStrictCsvLine(line: string, delimiter: string): string[] {
+  const fields: string[] = [];
+  let current = '';
+  let i = 0;
+  let inQuotes = false;
+
+  while (i < line.length) {
+    const c = line[i]!;
+
+    if (!inQuotes) {
+      if (c === '"') {
+        inQuotes = true;
+        i += 1;
+        continue;
+      }
+      if (c === delimiter) {
+        fields.push(current.trim());
+        current = '';
+        i += 1;
+        continue;
+      }
+      current += c;
+      i += 1;
+      continue;
+    }
+
+    if (c === '"') {
+      if (line[i + 1] === '"') {
+        current += '"';
+        i += 2;
+        continue;
+      }
+      inQuotes = false;
+      i += 1;
+      continue;
+    }
+
+    current += c;
+    i += 1;
+  }
+
+  fields.push(current.trim());
+  return fields;
 }
 
 function toBoolean(value: string) {
@@ -105,7 +154,31 @@ function parseFavoriteValue(value: string) {
   return null;
 }
 
-function parseRowToCaptureValues(row: Record<ExpectedHeader, string>): CaptureFormValues {
+function parseRequiredEpochMs(raw: string) {
+  const trimmed = raw.trim();
+  if (!trimmed) {
+    return null;
+  }
+  const n = Number.parseInt(trimmed, 10);
+  if (!Number.isFinite(n) || n < 0) {
+    return null;
+  }
+  return n;
+}
+
+function parseOptionalEpochMs(raw: string): number | null {
+  const trimmed = raw.trim();
+  if (!trimmed) {
+    return null;
+  }
+  const n = Number.parseInt(trimmed, 10);
+  if (!Number.isFinite(n) || n < 0) {
+    return null;
+  }
+  return n;
+}
+
+function parseRowToCaptureValues(row: Record<CsvNoteFieldHeader, string>): CaptureFormValues {
   const values: CaptureFormValues = {
     ...INITIAL_CAPTURE_VALUES,
     artist: row.artist,
@@ -136,8 +209,14 @@ function parseRowToCaptureValues(row: Record<ExpectedHeader, string>): CaptureFo
   return values;
 }
 
-function toImportNote(values: CaptureFormValues, isFavorite: boolean): ImportNoteInput {
+function toImportNote(
+  values: CaptureFormValues,
+  meta: { id: string; createdAt: number; updatedAt: number | null; isFavorite: boolean }
+): ImportNoteInput {
   return {
+    id: meta.id,
+    createdAt: meta.createdAt,
+    updatedAt: meta.updatedAt,
     artist: values.artist.trim(),
     album: values.album.trim(),
     title: values.title.trim(),
@@ -152,7 +231,7 @@ function toImportNote(values: CaptureFormValues, isFavorite: boolean): ImportNot
     label: values.label.trim(),
     isCompilation: values.isCompilation,
     isMix: values.isMix,
-    isFavorite,
+    isFavorite: meta.isFavorite,
     comments: values.comments.trim(),
   };
 }
@@ -169,21 +248,21 @@ export function validateCsvForStrictImport(rawContent: string): CsvImportValidat
   }
 
   const delimiter = detectDelimiter(lines[0]);
-  const headers = splitLine(lines[0], delimiter);
+  const headers = splitStrictCsvLine(lines[0], delimiter);
 
-  if (headers.length !== EXPECTED_HEADERS.length) {
+  if (headers.length !== CSV_EXPECTED_HEADERS.length) {
     return {
       ok: false,
-      errors: [`Invalid header columns count. Expected ${EXPECTED_HEADERS.length}, got ${headers.length}.`],
+      errors: [`Invalid header columns count. Expected ${CSV_EXPECTED_HEADERS.length}, got ${headers.length}.`],
     };
   }
 
-  for (let i = 0; i < EXPECTED_HEADERS.length; i += 1) {
-    if (headers[i] !== EXPECTED_HEADERS[i]) {
+  for (let i = 0; i < CSV_EXPECTED_HEADERS.length; i += 1) {
+    if (headers[i] !== CSV_EXPECTED_HEADERS[i]) {
       return {
         ok: false,
         errors: [
-          `Invalid header at column ${i + 1}. Expected "${EXPECTED_HEADERS[i]}", got "${headers[i]}".`,
+          `Invalid header at column ${i + 1}. Expected "${CSV_EXPECTED_HEADERS[i]}", got "${headers[i]}".`,
         ],
       };
     }
@@ -191,25 +270,64 @@ export function validateCsvForStrictImport(rawContent: string): CsvImportValidat
 
   const notes: ImportNoteInput[] = [];
   const errors: string[] = [];
+  const seenIds = new Set<string>();
 
   for (let lineIndex = 1; lineIndex < lines.length; lineIndex += 1) {
     const rawLine = lines[lineIndex];
-    const values = splitLine(rawLine, delimiter);
+    const values = splitStrictCsvLine(rawLine, delimiter);
     const csvLine = lineIndex + 1;
 
-    if (values.length !== EXPECTED_HEADERS.length) {
+    if (values.length !== CSV_EXPECTED_HEADERS.length) {
       errors.push(
-        `Line ${csvLine}: invalid column count. Expected ${EXPECTED_HEADERS.length}, got ${values.length}.`
+        `Line ${csvLine}: invalid column count. Expected ${CSV_EXPECTED_HEADERS.length}, got ${values.length}.`
       );
       continue;
     }
 
-    const row = Object.fromEntries(
-      EXPECTED_HEADERS.map((header, index) => [header, values[index]])
+    const fullRow = Object.fromEntries(
+      CSV_EXPECTED_HEADERS.map((header, index) => [header, values[index]])
     ) as Record<ExpectedHeader, string>;
 
-    const isCompilation = toBoolean(row.isCompilation);
-    const isMix = toBoolean(row.isMix);
+    const idRaw = fullRow.id.trim();
+    let resolvedId: string;
+    if (!idRaw) {
+      resolvedId = newNoteUuid();
+    } else if (!isValidNoteUuid(idRaw)) {
+      errors.push(`Line ${csvLine}: "id" must be a UUID v4 (or empty to auto-generate).`);
+      continue;
+    } else {
+      resolvedId = idRaw;
+      const idKey = resolvedId.toLowerCase();
+      if (seenIds.has(idKey)) {
+        errors.push(`Line ${csvLine}: duplicate "id" ${resolvedId} in this file.`);
+        continue;
+      }
+      seenIds.add(idKey);
+    }
+
+    const createdAt = parseRequiredEpochMs(fullRow.createdAt);
+    if (createdAt === null) {
+      errors.push(`Line ${csvLine}: "createdAt" must be a non-negative integer (Unix epoch milliseconds).`);
+      continue;
+    }
+
+    const updatedAtRaw = fullRow.updatedAt.trim();
+    let updatedAt: number | null = null;
+    if (updatedAtRaw.length > 0) {
+      const parsedUpdated = parseOptionalEpochMs(fullRow.updatedAt);
+      if (parsedUpdated === null) {
+        errors.push(`Line ${csvLine}: "updatedAt" must be empty or a non-negative integer (epoch milliseconds).`);
+        continue;
+      }
+      updatedAt = parsedUpdated;
+    }
+
+    const noteRow = Object.fromEntries(
+      CSV_NOTE_FIELD_HEADERS.map((header) => [header, fullRow[header]])
+    ) as Record<CsvNoteFieldHeader, string>;
+
+    const isCompilation = toBoolean(noteRow.isCompilation);
+    const isMix = toBoolean(noteRow.isMix);
     if (isCompilation === null) {
       errors.push(`Line ${csvLine}: "isCompilation" must be "true" or "false".`);
     }
@@ -220,13 +338,13 @@ export function validateCsvForStrictImport(rawContent: string): CsvImportValidat
       continue;
     }
 
-    const isFavorite = parseFavoriteValue(row.favorite);
+    const isFavorite = parseFavoriteValue(noteRow.favorite);
     if (isFavorite === null) {
       errors.push(`Line ${csvLine}: "favorite" must be one of true/false/1/0/yes/no.`);
       continue;
     }
 
-    const captureValues = parseRowToCaptureValues(row);
+    const captureValues = parseRowToCaptureValues(noteRow);
     const validationErrors = validateCaptureForm(captureValues);
 
     if (Object.keys(validationErrors).length > 0) {
@@ -236,7 +354,14 @@ export function validateCsvForStrictImport(rawContent: string): CsvImportValidat
       continue;
     }
 
-    notes.push(toImportNote(captureValues, isFavorite));
+    notes.push(
+      toImportNote(captureValues, {
+        id: resolvedId,
+        createdAt,
+        updatedAt,
+        isFavorite,
+      })
+    );
   }
 
   if (errors.length > 0) {

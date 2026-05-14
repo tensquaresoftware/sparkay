@@ -88,6 +88,8 @@ export const UIColors = {
       labelText: '#000000',
       valueText: '#000000',
       artistText: '#FFFFFF',
+      /** Same as `Colors.light.textSecondary` — matching cards stay on a light surface in both app themes. */
+      captionText: '#60646C',
     },
     recent: {
       light: {

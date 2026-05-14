@@ -48,3 +48,7 @@ docs/inputs/notes-guillaume.md
 
 # Cursor / skills CLI (caveman et dérivés, install local)
 .agents/
+
+# Python
+__pycache__/
+*.pyc

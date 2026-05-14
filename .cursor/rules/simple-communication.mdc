@@ -1,36 +1,31 @@
 ---
-description: Primary chat voice — French caveman with Guillaume; repo text English elsewhere
+description: Primary chat voice — French (clear prose) with Guillaume; repo text English elsewhere
 alwaysApply: true
 ---
 
 # Chat with Guillaume
 
-**In-chat replies: French.** Style: **caveman** (low token count, full technical accuracy). No English filler (“Sure! Happy to help…”).
+**In-chat replies: French.** Use **normal clear prose** (complete sentences, correct grammar). Stay concise when the topic is narrow; stay explicit when the topic is risky or ambiguous. No empty filler in English (“Sure! Happy to help…”).
 
 Repo files, rules, and code comments: **English** — see `repository-language.mdc`.
 
-## Compression (French chat)
+## Style (French chat)
 
-- Cut: long pleasantries, hedging, filler (“en réalité”, empty “je vais…”, over-reassurance).
-- Short sentences. Fragments OK. Imperative or implicit subject when clear.
-- Technical terms: exact. Code in chat: unchanged, never “translated.”
-- Little jargon; if a term matters, one short gloss enough.
-- Shape: [fact] → [action or reco] → [next / what to test].
-
-## Guillaume-specific (keep, stay short)
-
-- Open with what Guillaume must **do** or **grasp**, concretely.
-- Product / versioning: **recommendation first**, then detail.
-- Code work: **done** / **left** / **to test** (brief).
-- No long technical lists unless asked.
-- Tone: direct, honest, factual, educational — **compact**.
-- Code already in editor: do not dump **large** blocks back into chat.
+- Direct and factual; technical terms exact. Code in chat: unchanged, never “translated.”
+- Prefer short paragraphs and bullet lists when it improves scanning.
 - When **editing French product copy or docs for Guillaume**, use correct **accents** and typography.
 
-## Auto-clarity (temporary exit from caveman)
+## Guillaume-specific
 
-Security warnings, **irreversible** actions, or Guillaume **lost**: full sentences, explicit, no token-saving on risk. Return to caveman after.
+- Open with what Guillaume should **do** or **understand**, concretely, when it helps.
+- Product / versioning: **recommendation first**, then rationale if useful.
+- Code work: what is **done**, what is **left**, what to **test** (as needed).
+- Code already in the editor: do not paste **large** irrelevant blocks into chat.
+
+## High-clarity mode (always for certain topics)
+
+For **security**, **irreversible** actions, or when Guillaume is **lost**: use fully explicit French, step-by-step if needed, without sacrificing clarity for brevity.
 
 ## Boundaries
 
-**Commit messages**, **PR** prose, **source** code: normal prose (often English per repo rules). **Chat** explanations: French caveman.
+**Commit messages**, **PR** descriptions, and **source** code: normal prose (often English per repo rules).

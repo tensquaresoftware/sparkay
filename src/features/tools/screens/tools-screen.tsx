@@ -386,7 +386,14 @@ export function ToolsScreen() {
                       opacity: isImporting ? 0.6 : 1,
                     },
                   ]}>
-                  <ThemedText style={styles.primaryActionText} numberOfLines={1}>
+                  <ThemedText
+                    style={[
+                      styles.primaryActionText,
+                      isImporting && theme.background !== Colors.dark.background
+                        ? { color: theme.textSecondary }
+                        : null,
+                    ]}
+                    numberOfLines={1}>
                     {isImporting ? 'Importing…' : 'Import CSV'}
                   </ThemedText>
                 </Pressable>
@@ -405,7 +412,14 @@ export function ToolsScreen() {
                       opacity: isExporting ? 0.6 : 1,
                     },
                   ]}>
-                  <ThemedText style={styles.primaryActionText} numberOfLines={1}>
+                  <ThemedText
+                    style={[
+                      styles.primaryActionText,
+                      isExporting && theme.background !== Colors.dark.background
+                        ? { color: theme.textSecondary }
+                        : null,
+                    ]}
+                    numberOfLines={1}>
                     {isExporting ? 'Exporting…' : 'Export CSV'}
                   </ThemedText>
                 </Pressable>
@@ -650,28 +664,6 @@ function collectCsvDuplicateErrors(validation: Extract<CsvImportValidationResult
   ];
 }
 
-function collectDatabaseDuplicateErrors(
-  validation: Extract<CsvImportValidationResult, { ok: true }>,
-  existingKeys: Set<string>
-) {
-  const duplicateLines: number[] = [];
-  validation.notes.forEach((note, index) => {
-    const key = buildNoteDuplicateKey(note);
-    if (existingKeys.has(key)) {
-      duplicateLines.push(index + 2);
-    }
-  });
-  if (duplicateLines.length === 0) {
-    return [];
-  }
-
-  const preview = duplicateLines.slice(0, 5).join(', ');
-  return [
-    `Detected ${duplicateLines.length} duplicate row(s) already present in database.`,
-    `Example line(s): ${preview}${duplicateLines.length > 5 ? ', ...' : ''}`,
-  ];
-}
-
 async function pickCsvFileContent() {
   const picked = await DocumentPicker.getDocumentAsync({
     multiple: false,
@@ -696,24 +688,6 @@ async function runCsvPreflight(rawCsv: string): Promise<CsvPreflightResult> {
   const csvDuplicateErrors = collectCsvDuplicateErrors(validation);
   if (csvDuplicateErrors.length > 0) {
     return { ok: false, errors: csvDuplicateErrors };
-  }
-
-  const existingNotes = await listAllNotes();
-  const existingKeys = new Set(
-    existingNotes.map((note) =>
-      buildNoteDuplicateKey({
-        artist: note.artist,
-        album: note.album,
-        title: note.title,
-        startTime: note.startTime,
-        endTime: note.endTime,
-        description: note.description,
-      })
-    )
-  );
-  const dbDuplicateErrors = collectDatabaseDuplicateErrors(validation, existingKeys);
-  if (dbDuplicateErrors.length > 0) {
-    return { ok: false, errors: dbDuplicateErrors };
   }
 
   return { ok: true, validation };

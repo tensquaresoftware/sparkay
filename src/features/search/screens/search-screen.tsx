@@ -10,7 +10,6 @@ import { Colors, Spacing, UIColors } from '@/constants/theme';
 import { useSearchNotes } from '@/features/search/hooks/use-search-notes';
 import { createNoteNavigationSession } from '@/features/notes/store/note-navigation-session-store';
 import { ResultsList } from '@/features/search/components/results-list';
-import { SearchHelpCard } from '@/features/search/components/search-help-card';
 import { useSearch } from '@/features/search/hooks/use-search';
 import { setListDisplayMode, useListDisplayMode } from '@/features/search/store/list-display-mode-store';
 import {
@@ -33,7 +32,7 @@ export function SearchScreen() {
   const focusTick = Array.isArray(params.focusTick) ? params.focusTick[0] : params.focusTick;
   const queryFromParams = Array.isArray(params.q) ? params.q[0] : params.q;
   const notes = useSearchNotes();
-  const { query, setQuery, filteredNotes, hasQuery } = useSearch(notes);
+  const { query, setQuery, filteredNotes, hasQuery, warnings } = useSearch(notes);
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const isDark = useColorScheme() === 'dark';
@@ -132,7 +131,8 @@ export function SearchScreen() {
             <TextInput
               value={query}
               onChangeText={setQuery}
-              placeholder="Example: +ambient -drum choir"
+              autoCapitalize="none"
+              placeholder='Example: ar:"depeche mode" +choir -drum'
               placeholderTextColor={Colors.light.textSecondary}
               style={[
                 styles.searchInput,
@@ -157,8 +157,15 @@ export function SearchScreen() {
               </Pressable>
             ) : null}
           </View>
+          {warnings.length > 0 ? (
+            <View style={styles.searchWarning}>
+              <ThemedText type="small" style={styles.searchWarningText}>
+                {warnings[0]}
+              </ThemedText>
+            </View>
+          ) : null}
           {historyHydrated && (recentQueries.length > 0 || canSaveCurrentQuery) ? (
-            <View style={styles.recentQueriesSection}>
+            <View style={[styles.recentQueriesSection, warnings.length > 0 ? styles.recentQueriesAfterWarning : null]}>
               <View style={styles.recentQueriesHeader}>
                 <ThemedText type="smallBold">Recent Queries</ThemedText>
                 <Pressable
@@ -226,10 +233,7 @@ export function SearchScreen() {
             </View>
           ) : null}
 
-          <View style={recentQueries.length > 0 ? styles.searchTipsWithHistory : undefined}>
-            <SearchHelpCard />
-          </View>
-          <ThemedText type="smallBold">
+          <ThemedText type="smallBold" style={styles.resultsListHeading}>
             {hasQuery ? 'Matching Notes' : 'Recent Notes'}
           </ThemedText>
           <ResultsList
@@ -375,6 +379,15 @@ const styles = StyleSheet.create({
     position: 'relative',
     justifyContent: 'center',
   },
+  searchWarning: {
+    borderRadius: 12,
+    backgroundColor: UIColors.feedback.error,
+    paddingHorizontal: Spacing.two,
+    paddingVertical: Spacing.one,
+  },
+  searchWarningText: {
+    color: UIColors.neutral.white,
+  },
   clearSearchButton: {
     position: 'absolute',
     right: Spacing.two,
@@ -397,6 +410,9 @@ const styles = StyleSheet.create({
   },
   recentQueriesSection: {
     gap: Spacing.one,
+  },
+  recentQueriesAfterWarning: {
+    marginTop: Spacing.two,
   },
   recentQueriesHeader: {
     flexDirection: 'row',
@@ -471,7 +487,7 @@ const styles = StyleSheet.create({
   clearRecentQueriesPressed: {
     opacity: 0.8,
   },
-  searchTipsWithHistory: {
+  resultsListHeading: {
     marginTop: Spacing.two,
   },
 });

@@ -18,11 +18,17 @@ export type PersistedNote = {
   isMix: boolean;
   comments: string;
   createdAt: number;
-  updatedAt: number;
+  /** `null` until the first successful edit after creation. */
+  updatedAt: number | null;
 };
 
 export type NewNoteInput = Omit<PersistedNote, 'id' | 'createdAt' | 'updatedAt'>;
-export type ImportNoteInput = NewNoteInput & { isFavorite: boolean };
+export type ImportNoteInput = NewNoteInput & {
+  id: string;
+  createdAt: number;
+  updatedAt: number | null;
+  isFavorite: boolean;
+};
 export type NotesDatabaseStats = {
   totalNotes: number;
   totalFavorites: number;
@@ -45,9 +51,31 @@ export type CaptureAutocompleteValues = {
 let dbPromise: Promise<SQLite.SQLiteDatabase> | null = null;
 let initialized = false;
 
+/** Local DB file. Bump when breaking schema pre-release (no migrations; old file is abandoned). */
+const NOTES_DB_FILE_NAME = 'sparkae-notes-v2.db';
+
+const UUID_V4_RE =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+export function isValidNoteUuid(value: string) {
+  return UUID_V4_RE.test(value.trim());
+}
+
+export function newNoteUuid() {
+  const gen = globalThis.crypto?.randomUUID;
+  if (typeof gen === 'function') {
+    return gen.call(globalThis.crypto);
+  }
+  return `xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx`.replace(/[xy]/g, (c) => {
+    const r = (Math.random() * 16) | 0;
+    const v = c === 'x' ? r : (r & 0x3) | 0x8;
+    return v.toString(16);
+  });
+}
+
 async function getDb() {
   if (!dbPromise) {
-    dbPromise = SQLite.openDatabaseAsync('sparkae.db');
+    dbPromise = SQLite.openDatabaseAsync(NOTES_DB_FILE_NAME);
   }
   return dbPromise;
 }
@@ -76,7 +104,7 @@ export async function initNotesDb() {
       is_mix INTEGER NOT NULL DEFAULT 0,
       comments TEXT NOT NULL DEFAULT '',
       created_at INTEGER NOT NULL,
-      updated_at INTEGER NOT NULL
+      updated_at INTEGER
     );
 
     CREATE INDEX IF NOT EXISTS idx_notes_created_at ON notes(created_at DESC);
@@ -92,7 +120,7 @@ export async function insertNote(note: NewNoteInput) {
   await initNotesDb();
   const db = await getDb();
   const now = Date.now();
-  const id = `${now}-${Math.random().toString(16).slice(2)}`;
+  const id = newNoteUuid();
 
   await db.runAsync(
     `INSERT INTO notes (
@@ -118,7 +146,7 @@ export async function insertNote(note: NewNoteInput) {
       note.isMix ? 1 : 0,
       note.comments,
       now,
-      now,
+      null,
     ]
   );
 }
@@ -131,15 +159,32 @@ export async function importNotesStrictFromRows(notes: ImportNoteInput[]) {
   try {
     await db.execAsync('BEGIN TRANSACTION;');
     for (const note of notes) {
-      const id = `${Date.now()}-${Math.random().toString(16).slice(2)}`;
       await db.runAsync(
         `INSERT INTO notes (
           id, artist, album, title, genre, start_time, end_time, description,
           track_number, duration, tempo, label, year, is_compilation, is_mix,
           comments, created_at, updated_at
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        ON CONFLICT(id) DO UPDATE SET
+          artist = excluded.artist,
+          album = excluded.album,
+          title = excluded.title,
+          genre = excluded.genre,
+          start_time = excluded.start_time,
+          end_time = excluded.end_time,
+          description = excluded.description,
+          track_number = excluded.track_number,
+          duration = excluded.duration,
+          tempo = excluded.tempo,
+          label = excluded.label,
+          year = excluded.year,
+          is_compilation = excluded.is_compilation,
+          is_mix = excluded.is_mix,
+          comments = excluded.comments,
+          created_at = excluded.created_at,
+          updated_at = excluded.updated_at`,
         [
-          id,
+          note.id,
           note.artist,
           note.album,
           note.title,
@@ -155,15 +200,16 @@ export async function importNotesStrictFromRows(notes: ImportNoteInput[]) {
           note.isCompilation ? 1 : 0,
           note.isMix ? 1 : 0,
           note.comments,
-          now,
-          now,
+          note.createdAt,
+          note.updatedAt,
         ]
       );
+      await db.runAsync(`DELETE FROM favorite_notes WHERE note_id = ?`, [note.id]);
       if (note.isFavorite) {
-        await db.runAsync(
-          `INSERT OR REPLACE INTO favorite_notes (note_id, created_at) VALUES (?, ?)`,
-          [id, now]
-        );
+        await db.runAsync(`INSERT OR REPLACE INTO favorite_notes (note_id, created_at) VALUES (?, ?)`, [
+          note.id,
+          now,
+        ]);
       }
     }
     await db.execAsync('COMMIT;');
@@ -205,7 +251,7 @@ export async function getNoteById(id: string): Promise<PersistedNote | null> {
     isMix: row.is_mix === 1,
     comments: row.comments,
     createdAt: row.created_at,
-    updatedAt: row.updated_at,
+    updatedAt: row.updated_at == null ? null : row.updated_at,
   };
 }
 
@@ -318,7 +364,7 @@ type NoteRow = {
   is_mix: number;
   comments: string;
   created_at: number;
-  updated_at: number;
+  updated_at: number | null;
 };
 
 export async function listNotes(limit = 50): Promise<PersistedNote[]> {
@@ -347,7 +393,7 @@ export async function listNotes(limit = 50): Promise<PersistedNote[]> {
     isMix: row.is_mix === 1,
     comments: row.comments,
     createdAt: row.created_at,
-    updatedAt: row.updated_at,
+    updatedAt: row.updated_at == null ? null : row.updated_at,
   }));
 }
 
@@ -374,7 +420,7 @@ export async function listAllNotes(): Promise<PersistedNote[]> {
     isMix: row.is_mix === 1,
     comments: row.comments,
     createdAt: row.created_at,
-    updatedAt: row.updated_at,
+    updatedAt: row.updated_at == null ? null : row.updated_at,
   }));
 }
 

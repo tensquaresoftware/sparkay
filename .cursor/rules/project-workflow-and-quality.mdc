@@ -5,7 +5,7 @@ alwaysApply: true
 
 # Workflow and quality
 
-Chat with Guillaume: **short French caveman** per `simple-communication.mdc`. Files you edit: **English** per `repository-language.mdc`.
+Chat with Guillaume: **French, clear prose** per `simple-communication.mdc`. Files you edit: **English** per `repository-language.mdc`.
 
 - Before coding: clear goal + likely impacts (1–2 short lines).
 - While implementing: focused changes, match existing patterns.

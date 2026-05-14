@@ -2,7 +2,7 @@
 
 ## Status
 
-ready-for-dev
+in-progress
 
 ## Why this story now
 
@@ -23,8 +23,8 @@ so I can retrieve the exact notes I need in seconds without ambiguity.
 - Implement tolerant parsing:
   - unknown tags ignored,
   - discreet warning shown (`Unknown filter: ...`),
-  - unclosed quotes fall back gracefully (no crash, parsing continues).
-- Support boolean tags using only `y` / `n`.
+- Unclosed `"` shows a discreet hint only when there is non-whitespace after the last opening quote (typing `ar:"` alone does not warn); message reminds to add the closing `"`.
+- Support boolean tags: short aliases `c:` / `m:` use **`y` / `n`** only; long aliases `compilation:` / `mix:` use **`yes` / `no`** only.
 
 ## Tags V1
 
@@ -63,9 +63,9 @@ so I can retrieve the exact notes I need in seconds without ambiguity.
 - `album:` <-> `al:`
 - `title:` <-> `t:`
 - `genre:` <-> `g:`
-- `description:` <-> `ed:`
-- `start:` <-> `es:`
-- `end:` <-> `ee:`
+- `eventdesc:` <-> `ed:`
+- `eventstart:` <-> `es:`
+- `eventend:` <-> `ee:`
 - `tracknum:` <-> `n:`
 - `duration:` <-> `d:`
 - `tempo:` <-> `bpm:`
@@ -90,8 +90,8 @@ so I can retrieve the exact notes I need in seconds without ambiguity.
 4. Quoted values are supported for strict multi-word matching (`ar:\"depeche mode\"`).
 5. Unknown tags are ignored without breaking results.
 6. A discreet warning is surfaced when unknown tags are present.
-7. Unclosed quotes do not crash parsing and use graceful fallback behavior.
-8. Boolean tags `c:` and `m:` accept only `y` / `n`.
+7. Unclosed quotes do not crash parsing; a short hint appears only when there is content after the last opening `"` without a closing quote.
+8. Boolean tags: `c:` / `m:` accept only `y` / `n`; `compilation:` / `mix:` accept only `yes` / `no`.
 9. Tag filters can be combined with existing `+` and `-` operators in one query.
 10. `npm run lint` passes.
 
@@ -103,8 +103,9 @@ so I can retrieve the exact notes I need in seconds without ambiguity.
 - `ar:\"depeche mode\"` matches strict multi-word artist.
 - `artist:\"depeche mode\"` returns same results as short form.
 - `c:y`, `c:n`, `m:y`, `m:n` filter correctly.
+- `compilation:yes`, `compilation:no`, `mix:yes`, `mix:no` filter the same as short forms.
 - Query with unknown tag (e.g. `foo:bar`) still returns valid results and displays warning.
-- Query with unclosed quote (e.g. `ar:\"depeche`) does not crash and remains usable.
+- Query with unclosed quote after content (e.g. `ar:\"depeche`) does not crash, shows the closing-quote hint, and remains usable.
 - Mixed query sample: `ny:2025 g:ambient +choir -drum`.
 
 ## Definition of Done story
@@ -118,11 +119,23 @@ so I can retrieve the exact notes I need in seconds without ambiguity.
 ### Completion Notes
 
 - Story created for implementation.
+- Added structured query parsing with short tags, long aliases, quoted values, unknown-filter warnings, boolean filters (`c`/`m` with `y`/`n`, `compilation`/`mix` with `yes`/`no`), and unclosed-quote warning.
+- Search now applies structured filters together with existing plain word, `+word`, and `-word` behavior.
+- Search notes now expose the metadata fields needed by structured filters.
+- Technical verification executed: `npm run lint` OK.
 
 ### File List
 
 - `_bmad-output/implementation-artifacts/v1-25-add-structured-search-tags-with-quoted-values.md`
+- `_bmad-output/implementation-artifacts/v1-25-qa-android-repeat-manual-search-validation-on-android.md`
+- `src/features/search/services/query-parser.ts`
+- `src/features/search/hooks/use-search.ts`
+- `src/features/search/screens/search-screen.tsx`
+- `src/features/home/store/recent-notes-store.ts`
 
 ### Change Log
 
 - 2026-05-08: Story created (structured tags V1 + aliases + quoted values support).
+- 2026-05-13: Implemented structured search tags and warning display; manual app validation still pending.
+- 2026-05-15: Long-alias booleans `yes`/`no`; `Unclosed quote` warning; mini-story V1.25 QA Android for deferred Android pass.
+- 2026-05-16: Long aliases `eventdesc` / `eventstart` / `eventend`; unclosed-quote hint only after non-empty tail; hint copy: `Don't forget the closing quote.`

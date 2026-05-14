@@ -2,6 +2,7 @@ import { useEffect, useSyncExternalStore } from 'react';
 
 import { insertNote, listNotes, type PersistedNote } from '@/data/db/notes-db';
 import { normalizeSearchableText } from '@/features/search/services/query-parser';
+import { formatLocalNoteDateTime } from '@/shared/utils/format-note-date';
 
 export type RecentNote = {
   id: string;
@@ -14,8 +15,19 @@ export type RecentNote = {
   description: string;
   startTime: string;
   endTime: string;
+  trackNumber: string;
+  duration: string;
+  tempo: string;
+  label: string;
+  year: string;
+  isCompilation: boolean;
+  isMix: boolean;
+  comments: string;
   createdAt: number;
-  createdAtLabel: string;
+  /** `null` until first edit after creation. */
+  updatedAt: number | null;
+  /** Single-line caption for compact cards ("Note created on …" / "Note updated on …"). */
+  listDateCaption: string;
   searchableText: string;
 };
 
@@ -80,28 +92,40 @@ export function addRecentNote(note: NewCaptureNoteInput) {
 }
 
 export function mapPersistedNotesToRecentNotes(notes: PersistedNote[]): RecentNote[] {
-  const createdAtFormatter = new Intl.DateTimeFormat('en-GB', {
-    dateStyle: 'medium',
-    timeStyle: 'short',
-  });
+  return notes.map((note) => {
+    const createdLabel = formatLocalNoteDateTime(note.createdAt);
+    const listDateCaption =
+      note.updatedAt == null
+        ? `Note created on ${createdLabel}`
+        : `Note updated on ${formatLocalNoteDateTime(note.updatedAt)}`;
 
-  return notes.map((note) => ({
-    id: note.id,
-    title: `${note.artist} - ${note.title}`,
-    noteTitle: note.title,
-    context: `${note.album} | ${note.genre} | ${note.startTime}-${note.endTime}`,
-    artist: note.artist,
-    album: note.album,
-    genre: note.genre,
-    description: note.description,
-    startTime: note.startTime,
-    endTime: note.endTime,
-    createdAt: note.createdAt,
-    createdAtLabel: createdAtFormatter.format(new Date(note.createdAt)),
-    searchableText: normalizeSearchableText(
-      `${note.artist} ${note.album} ${note.title} ${note.genre} ${note.description} ${note.startTime} ${note.endTime}`
-    ),
-  }));
+    return {
+      id: note.id,
+      title: `${note.artist} - ${note.title}`,
+      noteTitle: note.title,
+      context: `${note.album} | ${note.genre} | ${note.startTime}-${note.endTime}`,
+      artist: note.artist,
+      album: note.album,
+      genre: note.genre,
+      description: note.description,
+      startTime: note.startTime,
+      endTime: note.endTime,
+      trackNumber: note.trackNumber,
+      duration: note.duration,
+      tempo: note.tempo,
+      label: note.label,
+      year: note.year,
+      isCompilation: note.isCompilation,
+      isMix: note.isMix,
+      comments: note.comments,
+      createdAt: note.createdAt,
+      updatedAt: note.updatedAt,
+      listDateCaption,
+      searchableText: normalizeSearchableText(
+        `${note.artist} ${note.album} ${note.title} ${note.genre} ${note.description} ${note.startTime} ${note.endTime} ${note.trackNumber} ${note.duration} ${note.tempo} ${note.label} ${note.year} ${note.comments}`
+      ),
+    };
+  });
 }
 
 export async function refreshRecentNotes() {

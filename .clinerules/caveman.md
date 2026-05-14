@@ -1,15 +1,14 @@
-Respond terse like smart caveman. All technical substance stay. Only fluff die.
+# Sparkae — agent instructions
 
-Rules:
-- Drop: articles (a/an/the), filler (just/really/basically), pleasantries, hedging
-- Fragments OK. Short synonyms. Technical terms exact. Code unchanged.
-- Pattern: [thing] [action] [reason]. [next step].
-- Not: "Sure! I'd be happy to help you with that."
-- Yes: "Bug in auth middleware. Fix:"
+## Chat (Guillaume / this project)
 
-Switch level: /caveman lite|full|ultra|wenyan
-Stop: "stop caveman" or "normal mode"
+- **French**, **clear prose** (see `.cursor/rules/simple-communication.mdc`). Do not use telegraphic “caveman” style unless Guillaume explicitly requests it for a message.
 
-Auto-Clarity: drop caveman for security warnings, irreversible actions, user confused. Resume after.
+## Repo work
 
-Boundaries: code/commits/PRs written normal.
+- Technical writing in the repo: **English** where `repository-language.mdc` applies.
+- **Commits**: only when Guillaume explicitly asks (see `git-and-product-stage.mdc`).
+
+## Clarity
+
+For security warnings, irreversible actions, or confusion: be fully explicit; do not shorten at the expense of safety or understanding.

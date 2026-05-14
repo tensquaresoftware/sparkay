@@ -1,17 +1,108 @@
 import { useMemo, useState } from 'react';
 
 import type { RecentNote } from '@/features/home/store/recent-notes-store';
-import { parseQuery } from '@/features/search/services/query-parser';
+import { normalizeSearchableText, parseQuery, type SearchTagFilter } from '@/features/search/services/query-parser';
+
+const EXACT_MATCH_TAG_FIELDS = new Set<SearchTagFilter['field']>([
+  'noteYear',
+  'noteMonth',
+  'noteDate',
+  'noteDay',
+  'startTime',
+  'endTime',
+  'trackNumber',
+  'duration',
+  'tempo',
+  'releaseYear',
+  'isCompilation',
+  'isMix',
+]);
+
+function padDatePart(value: number) {
+  return String(value).padStart(2, '0');
+}
+
+function getCreatedAtParts(timestamp: number) {
+  const date = new Date(timestamp);
+  const year = String(date.getFullYear());
+  const month = padDatePart(date.getMonth() + 1);
+  const day = padDatePart(date.getDate());
+
+  return {
+    year,
+    month,
+    date: `${year}-${month}-${day}`,
+    yearMonth: `${year}-${month}`,
+    day,
+  };
+}
+
+function getFilterValue(note: RecentNote, filter: SearchTagFilter) {
+  const createdAt = getCreatedAtParts(note.createdAt);
+
+  switch (filter.field) {
+    case 'noteYear':
+      return createdAt.year;
+    case 'noteMonth':
+      return [createdAt.yearMonth, createdAt.month];
+    case 'noteDate':
+      return createdAt.date;
+    case 'noteDay':
+      return createdAt.day;
+    case 'artist':
+      return note.artist;
+    case 'album':
+      return note.album;
+    case 'title':
+      return note.noteTitle;
+    case 'genre':
+      return note.genre;
+    case 'description':
+      return note.description;
+    case 'startTime':
+      return note.startTime;
+    case 'endTime':
+      return note.endTime;
+    case 'trackNumber':
+      return note.trackNumber;
+    case 'duration':
+      return note.duration;
+    case 'tempo':
+      return note.tempo;
+    case 'label':
+      return note.label;
+    case 'releaseYear':
+      return note.year;
+    case 'isCompilation':
+      return note.isCompilation ? 'y' : 'n';
+    case 'isMix':
+      return note.isMix ? 'y' : 'n';
+    case 'comments':
+      return note.comments;
+  }
+}
+
+function noteMatchesTagFilter(note: RecentNote, filter: SearchTagFilter) {
+  const rawValue = getFilterValue(note, filter);
+  const values = Array.isArray(rawValue) ? rawValue : [rawValue];
+  const normalizedValues = values.map((value) => normalizeSearchableText(value));
+  const matches = EXACT_MATCH_TAG_FIELDS.has(filter.field)
+    ? normalizedValues.some((value) => value === filter.value)
+    : normalizedValues.some((value) => value.includes(filter.value));
+
+  return filter.isExcluded ? !matches : matches;
+}
 
 export function useSearch(notes: RecentNote[]) {
   const [query, setQuery] = useState('');
+  const parsed = useMemo(() => parseQuery(query), [query]);
 
   const filteredNotes = useMemo(() => {
-    const parsed = parseQuery(query);
     const hasTerms =
       parsed.requiredTerms.length > 0 ||
       parsed.excludedTerms.length > 0 ||
-      parsed.optionalTerms.length > 0;
+      parsed.optionalTerms.length > 0 ||
+      parsed.tagFilters.length > 0;
 
     if (!hasTerms) {
       return notes;
@@ -30,13 +121,18 @@ export function useSearch(notes: RecentNote[]) {
         return false;
       }
 
+      const hasAllTagFilters = parsed.tagFilters.every((filter) => noteMatchesTagFilter(note, filter));
+      if (!hasAllTagFilters) {
+        return false;
+      }
+
       if (parsed.optionalTerms.length === 0) {
         return true;
       }
 
       return parsed.optionalTerms.some((term) => haystack.includes(term));
     });
-  }, [notes, query]);
+  }, [notes, parsed]);
 
   const hasQuery = query.trim().length > 0;
   const hasResults = filteredNotes.length > 0;
@@ -47,5 +143,6 @@ export function useSearch(notes: RecentNote[]) {
     filteredNotes,
     hasQuery,
     hasResults,
+    warnings: parsed.warnings,
   };
 }

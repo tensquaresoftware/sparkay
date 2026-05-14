@@ -212,9 +212,12 @@ export function ResultsList({
             </View>
             <ThemedText
               type="small"
-              themeColor="textSecondary"
-              style={styles.createdAt}>
-              Note created on {note.createdAtLabel}
+              themeColor={isMatching ? undefined : 'textSecondary'}
+              style={[
+                styles.createdAt,
+                isMatching ? { color: cardPalette.captionText } : null,
+              ]}>
+              {note.listDateCaption}
             </ThemedText>
           </Pressable>
         </View>

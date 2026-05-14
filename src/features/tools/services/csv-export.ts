@@ -1,24 +1,5 @@
 import type { PersistedNote } from '@/data/db/notes-db';
-import { normalizeTimeForStorage } from '@/features/tools/services/csv-import';
-
-const EXPORT_HEADERS = [
-  'artist',
-  'album',
-  'title',
-  'genre',
-  'startTime',
-  'endTime',
-  'description',
-  'year',
-  'duration',
-  'trackNumber',
-  'tempo',
-  'label',
-  'isCompilation',
-  'isMix',
-  'favorite',
-  'comments',
-] as const;
+import { CSV_EXPECTED_HEADERS, normalizeTimeForStorage } from '@/features/tools/services/csv-import';
 
 function escapeCsvValue(value: string) {
   if (value.includes(';') || value.includes('\n') || value.includes('"')) {
@@ -28,10 +9,13 @@ function escapeCsvValue(value: string) {
 }
 
 export function buildNotesCsv(notes: PersistedNote[], favoriteIds: Set<string>) {
-  const lines: string[] = [EXPORT_HEADERS.join(';')];
+  const lines: string[] = [CSV_EXPECTED_HEADERS.join(';')];
 
   for (const note of notes) {
     const row = [
+      note.id,
+      String(note.createdAt),
+      note.updatedAt == null ? '' : String(note.updatedAt),
       note.artist,
       note.album,
       note.title,

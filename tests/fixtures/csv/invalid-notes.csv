@@ -1,11 +1,11 @@
-artist;album;title;genre;startTime;endTime;description;year;duration;trackNumber;tempo;label;isCompilation;isMix;favorite;comments
-Amorphous Androgynous;The Isness;The Lovers;Experimental;00:01:26;00:02:41;Percussive details fade out while a warm synth line remains in front.;2018;01:15;1;104;Auxiliary;false;false;false;CSV seed line 26
-ASC;Point Of Origin;Ground Tracer;Electronica;00:00:04;00:00:41;Three descending choir notes with unstable texture and melancholic impact.;2022;00:37;;163;n5MD;false;false;true;CSV seed line 3
-ASC;Time Heals All;Snow In Summer;Chillout;00:02:17;00:03:26;Granular textures open the space before a deep bass motif takes over.;2003;01:09;;64;Apollo;false;false;false;CSV seed line 6
-ASC;Tales of Introspection;Realisations;Chillout;00:01:20;00:01:39;Rhythmic pulse enters after a long atmospheric intro and shifts the mood.;1995;00:19;3;78;Auxiliary;false;false;false;CSV seed line 17
-ASC;Reflections;Diffusion;Dub Techno;00:03:50;00:05:15;Three descending choir notes with unstable texture and melancholic impact.;2008;01:25;5;80;Silent Season;false;false;false;CSV seed line 27
-;Ghost Album;Missing Artist;Ambient;00:00:10;00:00:45;This row has no artist and should fail.;2020;00:35;1;120;Horo;false;false;false;Invalid row 1
-Invalid Artist;Broken End Time;Malformed End;Ambient;00:00:20;99:99;End time format is invalid and should fail.;2021;00:40;2;118;Horo;false;false;false;Invalid row 2
-Invalid Artist;Broken Boolean;Compilation Maybe;Ambient;00:00:30;00:01:10;isCompilation has an invalid value.;2022;00:40;3;110;Auxiliary;maybe;false;false;Invalid row 3
-Invalid Artist;Broken Favorite;Favorite Maybe;Ambient;00:00:15;00:00:55;favorite has an invalid value.;2023;00:40;4;111;Apollo;false;false;perhaps;Invalid row 4
-Invalid Artist;Missing Description;No Description;Ambient;00:00:12;00:00:35;;2024;00:23;5;108;Silent Season;false;false;false;Invalid row 5
+id;createdAt;updatedAt;artist;album;title;genre;startTime;endTime;description;year;duration;trackNumber;tempo;label;isCompilation;isMix;favorite;comments
+4f1dfbc8-0eed-43db-9317-749ba9781f04;1704153600000;;Amorphous Androgynous;The Isness;The Lovers;Experimental;00:01:26;00:02:41;Percussive details fade out while a warm synth line remains in front.;2018;01:15;1;104;Auxiliary;false;false;false;CSV seed line 26
+83da6ac3-730b-4832-b3b0-6c9be8489945;1704240000000;;ASC;Point Of Origin;Ground Tracer;Electronica;00:00:04;00:00:41;Three descending choir notes with unstable texture and melancholic impact.;2022;00:37;;163;n5MD;false;false;true;CSV seed line 3
+b6643940-4255-440d-aae9-e5fa02e87fce;1704326400000;;ASC;Time Heals All;Snow In Summer;Chillout;00:02:17;00:03:26;Granular textures open the space before a deep bass motif takes over.;2003;01:09;;64;Apollo;false;false;false;CSV seed line 6
+a67c09aa-df30-46b4-aa49-9cbf76c69e60;1704412800000;;ASC;Tales of Introspection;Realisations;Chillout;00:01:20;00:01:39;Rhythmic pulse enters after a long atmospheric intro and shifts the mood.;1995;00:19;3;78;Auxiliary;false;false;false;CSV seed line 17
+e756fc8d-9183-4ec7-b1d3-82d3ef665944;1704499200000;;ASC;Reflections;Diffusion;Dub Techno;00:03:50;00:05:15;Three descending choir notes with unstable texture and melancholic impact.;2008;01:25;5;80;Silent Season;false;false;false;CSV seed line 27
+cd5cc8f3-f308-4166-86d3-d09d7e2bf5f2;1704585600000;;;Ghost Album;Missing Artist;Ambient;00:00:10;00:00:45;This row has no artist and should fail.;2020;00:35;1;120;Horo;false;false;false;Invalid row 1
+5f6ac170-d2d1-4539-ab2f-6d2b58a6a4a0;1704672000000;;Invalid Artist;Broken End Time;Malformed End;Ambient;00:00:20;99:99;End time format is invalid and should fail.;2021;00:40;2;118;Horo;false;false;false;Invalid row 2
+e2e243c8-aa7c-4303-8c94-d37d53d1484b;1704758400000;;Invalid Artist;Broken Boolean;Compilation Maybe;Ambient;00:00:30;00:01:10;isCompilation has an invalid value.;2022;00:40;3;110;Auxiliary;maybe;false;false;Invalid row 3
+b487ba5c-fcdd-4854-876c-58ed56e0fb3a;1704844800000;;Invalid Artist;Broken Favorite;Favorite Maybe;Ambient;00:00:15;00:00:55;favorite has an invalid value.;2023;00:40;4;111;Apollo;false;false;perhaps;Invalid row 4
+c8b24d93-d1b2-4f1e-a53c-5068bc9a515a;1704931200000;;Invalid Artist;Missing Description;No Description;Ambient;00:00:12;00:00:35;;2024;00:23;5;108;Silent Season;false;false;false;Invalid row 5
