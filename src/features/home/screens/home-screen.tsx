@@ -13,6 +13,7 @@ import { createNoteNavigationSession } from '@/features/notes/store/note-navigat
 import { ResultsList } from '@/features/search/components/results-list';
 import { setListDisplayMode, useListDisplayMode } from '@/features/search/store/list-display-mode-store';
 import { useColorScheme } from '@/hooks/use-color-scheme';
+import { useMainColor } from '@/hooks/use-main-color';
 import { getHeaderBarShadowStyle } from '@/shared/styles/header-bar-shadow';
 
 export function HomeScreen() {
@@ -23,6 +24,7 @@ export function HomeScreen() {
   const recentNotes = useRecentNotes();
   const insets = useSafeAreaInsets();
   const isDark = useColorScheme() === 'dark';
+  const mainColor = useMainColor();
   const listDisplayMode = useListDisplayMode();
   const [focusedNoteId, setFocusedNoteId] = useState<string | null>(null);
 
@@ -39,7 +41,11 @@ export function HomeScreen() {
       contentContainerStyle={styles.scrollContent}
       stickyHeaderIndices={[0]}>
       <View
-        style={[styles.headerBar, { paddingTop: insets.top + Spacing.half }, getHeaderBarShadowStyle(isDark)]}>
+        style={[
+          styles.headerBar,
+          { paddingTop: insets.top + Spacing.half, backgroundColor: mainColor.mainColor },
+          getHeaderBarShadowStyle(isDark, mainColor),
+        ]}>
         <View style={styles.headerContent}>
           <ThemedText style={styles.headerTitle}>Sparkae</ThemedText>
           <View style={styles.modeToggleGroup}>
@@ -50,7 +56,7 @@ export function HomeScreen() {
               <Ionicons
                 name="swap-vertical-outline"
                 size={17}
-                color={listDisplayMode === 'infinite' ? UIColors.neutral.white : UIColors.icon.inactiveOnOrangeBar}
+                color={listDisplayMode === 'infinite' ? UIColors.neutral.white : mainColor.mainColorSubdued}
               />
             </Pressable>
             <Pressable
@@ -60,7 +66,7 @@ export function HomeScreen() {
               <Ionicons
                 name="grid"
                 size={15}
-                color={listDisplayMode === 'pagination' ? UIColors.neutral.white : UIColors.icon.inactiveOnOrangeBar}
+                color={listDisplayMode === 'pagination' ? UIColors.neutral.white : mainColor.mainColorSubdued}
               />
             </Pressable>
           </View>
@@ -80,7 +86,7 @@ export function HomeScreen() {
               style={({ pressed }) => [
                 styles.primaryCta,
                 {
-                  backgroundColor: pressed ? UIColors.brand.primaryPressed : UIColors.brand.primary,
+                  backgroundColor: pressed ? mainColor.mainColorPressed : mainColor.mainColor,
                 },
               ]}>
               <ThemedText style={[styles.primaryCtaText, { color: UIColors.neutral.white }]}>
@@ -150,7 +156,6 @@ const styles = StyleSheet.create({
     alignItems: 'stretch',
   },
   headerBar: {
-    backgroundColor: UIColors.brand.primary,
     paddingBottom: Spacing.one + 7,
     paddingHorizontal: Spacing.three,
   },

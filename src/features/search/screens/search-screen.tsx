@@ -19,10 +19,10 @@ import {
   useSearchQueryHistory,
   useSearchQueryHistoryHydrated,
 } from '@/features/search/store/search-query-history-store';
-import { useTheme } from '@/hooks/use-theme';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { APP_ROUTES } from '@/shared/constants/app-routes';
 import { useColorScheme } from '@/hooks/use-color-scheme';
+import { useMainColor } from '@/hooks/use-main-color';
 import { getHeaderBarShadowStyle } from '@/shared/styles/header-bar-shadow';
 
 export function SearchScreen() {
@@ -33,9 +33,12 @@ export function SearchScreen() {
   const queryFromParams = Array.isArray(params.q) ? params.q[0] : params.q;
   const notes = useSearchNotes();
   const { query, setQuery, filteredNotes, hasQuery, warnings } = useSearch(notes);
-  const theme = useTheme();
   const insets = useSafeAreaInsets();
   const isDark = useColorScheme() === 'dark';
+  const mainColor = useMainColor();
+  const disabledHistoryButtonBg = isDark
+    ? UIColors.state.disabledPrimaryBackgroundDark
+    : UIColors.state.disabledPrimaryBackgroundLight;
   const listDisplayMode = useListDisplayMode();
   const recentQueries = useSearchQueryHistory();
   const historyHydrated = useSearchQueryHistoryHydrated();
@@ -76,23 +79,29 @@ export function SearchScreen() {
       keyboardShouldPersistTaps="handled"
       stickyHeaderIndices={[0]}>
       <View
-        style={[styles.headerBar, { paddingTop: insets.top + Spacing.half }, getHeaderBarShadowStyle(isDark)]}>
+        style={[
+          styles.headerBar,
+          { paddingTop: insets.top + Spacing.half, backgroundColor: mainColor.mainColor },
+          getHeaderBarShadowStyle(isDark, mainColor),
+        ]}>
         <View style={styles.headerContent}>
           <View style={styles.inspirationHeaderIndicator}>
             <View style={styles.sparklesIconLift}>
               <Ionicons
                 name="sparkles"
                 size={15}
-                color={shouldShowInspirationSpark ? UIColors.neutral.white : UIColors.icon.inactiveOnOrangeBar}
+                color={shouldShowInspirationSpark ? UIColors.neutral.white : mainColor.mainColorSubdued}
               />
             </View>
             <View
               style={[
                 styles.headerMatchCountBadge,
                 headerBadgeUsesCapsule ? styles.headerMatchCountCapsule : styles.headerMatchCountCircle,
-                shouldShowInspirationSpark ? styles.headerMatchCountBadgeActive : styles.headerMatchCountBadgeInactive,
+                shouldShowInspirationSpark
+                  ? styles.headerMatchCountBadgeActive
+                  : { backgroundColor: mainColor.mainColorSubdued },
               ]}>
-              <ThemedText type="small" style={styles.headerMatchCountText}>
+              <ThemedText type="small" style={[styles.headerMatchCountText, { color: mainColor.mainColor }]}>
                 {headerMatchDisplayCount}
               </ThemedText>
             </View>
@@ -106,7 +115,7 @@ export function SearchScreen() {
               <Ionicons
                 name="swap-vertical-outline"
                 size={17}
-                color={listDisplayMode === 'infinite' ? UIColors.neutral.white : UIColors.icon.inactiveOnOrangeBar}
+                color={listDisplayMode === 'infinite' ? UIColors.neutral.white : mainColor.mainColorSubdued}
               />
             </Pressable>
             <Pressable
@@ -116,7 +125,7 @@ export function SearchScreen() {
               <Ionicons
                 name="grid"
                 size={15}
-                color={listDisplayMode === 'pagination' ? UIColors.neutral.white : UIColors.icon.inactiveOnOrangeBar}
+                color={listDisplayMode === 'pagination' ? UIColors.neutral.white : mainColor.mainColorSubdued}
               />
             </Pressable>
           </View>
@@ -139,12 +148,9 @@ export function SearchScreen() {
               style={[
                 styles.searchInput,
                 {
-                  backgroundColor:
-                    theme.background === Colors.dark.background
-                      ? UIColors.brand.secondaryDark
-                      : UIColors.brand.secondary,
+                  backgroundColor: mainColor.mainColorSurface,
                   color: UIColors.neutral.black,
-                  borderColor: UIColors.brand.primary,
+                  borderColor: mainColor.mainColor,
                   paddingRight: showClearQuery ? 38 : showSearchHelpCapsule ? 60 : Spacing.two,
                 },
               ]}
@@ -155,7 +161,10 @@ export function SearchScreen() {
                 hitSlop={8}
                 accessibilityRole="button"
                 accessibilityLabel="Clear search"
-                style={({ pressed }) => [styles.clearSearchButton, pressed ? styles.clearSearchButtonPressed : null]}>
+                style={({ pressed }) => [
+                  styles.clearSearchButton,
+                  { backgroundColor: pressed ? mainColor.mainColorPressed : mainColor.mainColor },
+                ]}>
                 <ThemedText style={styles.clearSearchButtonText}>×</ThemedText>
               </Pressable>
             ) : null}
@@ -173,6 +182,7 @@ export function SearchScreen() {
                 style={({ pressed }) => [
                   styles.saveCurrentButton,
                   styles.searchHelpCapsule,
+                  { backgroundColor: mainColor.mainColor },
                   pressed ? styles.clearRecentQueriesPressed : null,
                 ]}>
                 <ThemedText type="small" style={styles.historyButtonText}>
@@ -200,7 +210,13 @@ export function SearchScreen() {
                   disabled={!canSaveCurrentQuery}
                   style={({ pressed }) => [
                     styles.saveCurrentButton,
-                    !canSaveCurrentQuery ? styles.historyButtonDisabled : null,
+                    {
+                      backgroundColor: !canSaveCurrentQuery
+                        ? disabledHistoryButtonBg
+                        : pressed
+                          ? mainColor.mainColorPressed
+                          : mainColor.mainColor,
+                    },
                     pressed && canSaveCurrentQuery ? styles.clearRecentQueriesPressed : null,
                   ]}>
                   <ThemedText type="small" style={styles.historyButtonText}>
@@ -215,7 +231,13 @@ export function SearchScreen() {
                   disabled={!canClearHistory}
                   style={({ pressed }) => [
                     styles.clearAllHistoryButton,
-                    !canClearHistory ? styles.historyButtonDisabled : null,
+                    {
+                      backgroundColor: !canClearHistory
+                        ? disabledHistoryButtonBg
+                        : pressed
+                          ? mainColor.mainColorPressed
+                          : mainColor.mainColor,
+                    },
                     pressed && canClearHistory ? styles.clearRecentQueriesPressed : null,
                   ]}>
                   <ThemedText type="small" style={styles.historyButtonText}>
@@ -230,6 +252,10 @@ export function SearchScreen() {
                     onPress={() => setQuery(entry)}
                     style={({ pressed }) => [
                       styles.recentQueryChip,
+                      {
+                        borderColor: mainColor.mainColor,
+                        backgroundColor: mainColor.mainColorSurface,
+                      },
                       pressed ? styles.recentQueryChipPressed : null,
                     ]}>
                     <View style={styles.recentQueryChipContent}>
@@ -246,6 +272,7 @@ export function SearchScreen() {
                         accessibilityLabel={`Remove saved query ${entry}`}
                         style={({ pressed }) => [
                           styles.removeRecentQueryButton,
+                          { backgroundColor: mainColor.mainColor },
                           pressed ? styles.removeRecentQueryButtonPressed : null,
                         ]}>
                         <ThemedText style={styles.removeRecentQueryButtonText}>×</ThemedText>
@@ -305,7 +332,6 @@ const styles = StyleSheet.create({
     alignItems: 'stretch',
   },
   headerBar: {
-    backgroundColor: UIColors.brand.primary,
     paddingBottom: Spacing.one + 7,
     paddingHorizontal: Spacing.three,
   },
@@ -360,14 +386,10 @@ const styles = StyleSheet.create({
     paddingVertical: 2,
     borderRadius: 999,
   },
-  headerMatchCountBadgeInactive: {
-    backgroundColor: UIColors.icon.inactiveOnOrangeBar,
-  },
   headerMatchCountBadgeActive: {
     backgroundColor: UIColors.neutral.white,
   },
   headerMatchCountText: {
-    color: UIColors.brand.primary,
     fontWeight: 700,
     fontSize: 10,
     lineHeight: 10,
@@ -419,10 +441,6 @@ const styles = StyleSheet.create({
     borderRadius: 11,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: UIColors.brand.primary,
-  },
-  clearSearchButtonPressed: {
-    backgroundColor: UIColors.brand.primaryPressed,
   },
   clearSearchButtonText: {
     color: UIColors.neutral.white,
@@ -456,10 +474,8 @@ const styles = StyleSheet.create({
   recentQueryChip: {
     borderRadius: 999,
     borderWidth: 1,
-    borderColor: UIColors.brand.primary,
     paddingVertical: 3,
     paddingHorizontal: Spacing.one + 1,
-    backgroundColor: UIColors.brand.secondary,
   },
   recentQueryChipContent: {
     flexDirection: 'row',
@@ -478,7 +494,6 @@ const styles = StyleSheet.create({
     borderRadius: 9,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: UIColors.brand.primary,
   },
   removeRecentQueryButtonPressed: {
     opacity: 0.8,
@@ -492,7 +507,6 @@ const styles = StyleSheet.create({
   },
   saveCurrentButton: {
     borderRadius: 999,
-    backgroundColor: UIColors.brand.primary,
     paddingVertical: 3,
     paddingHorizontal: Spacing.one + 4,
     alignItems: 'center',
@@ -500,7 +514,6 @@ const styles = StyleSheet.create({
   },
   clearAllHistoryButton: {
     borderRadius: 999,
-    backgroundColor: UIColors.brand.primary,
     paddingVertical: 3,
     paddingHorizontal: Spacing.one + 4,
     alignItems: 'center',
@@ -508,9 +521,6 @@ const styles = StyleSheet.create({
   },
   historyButtonText: {
     color: UIColors.neutral.white,
-  },
-  historyButtonDisabled: {
-    backgroundColor: UIColors.state.disabledLight,
   },
   clearRecentQueriesPressed: {
     opacity: 0.8,

@@ -14,6 +14,7 @@ import { refreshSearchNotesSafely } from '@/features/search/store/search-notes-s
 import { toggleFavoriteNote, useFavoriteNoteIds } from '@/features/notes/store/favorite-notes-store';
 import { getNoteNavigationSession } from '@/features/notes/store/note-navigation-session-store';
 import { useColorScheme } from '@/hooks/use-color-scheme';
+import { useMainColor } from '@/hooks/use-main-color';
 import { APP_ROUTES } from '@/shared/constants/app-routes';
 import { formatLocalNoteDateTime } from '@/shared/utils/format-note-date';
 import { getHeaderBarShadowStyle } from '@/shared/styles/header-bar-shadow';
@@ -47,6 +48,7 @@ export function NoteDetailScreen() {
   const insets = useSafeAreaInsets();
   const colorScheme = useColorScheme();
   const isDark = colorScheme === 'dark';
+  const mainColor = useMainColor();
   const optionalSectionAccent = isDark ? UIColors.noteCards.recent.dark.band : UIColors.neutral.black;
   const [note, setNote] = useState<PersistedNote | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -268,7 +270,11 @@ export function NoteDetailScreen() {
   return (
     <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollContent} stickyHeaderIndices={[0]}>
       <View
-        style={[styles.headerBar, { paddingTop: insets.top + Spacing.half }, getHeaderBarShadowStyle(isDark)]}>
+        style={[
+          styles.headerBar,
+          { paddingTop: insets.top + Spacing.half, backgroundColor: mainColor.mainColor },
+          getHeaderBarShadowStyle(isDark, mainColor),
+        ]}>
         <View style={styles.headerContent}>
           <View style={styles.leftActions}>
             <Pressable
@@ -279,7 +285,7 @@ export function NoteDetailScreen() {
               <Ionicons
                 name="play-skip-back"
                 size={16}
-                color={!hasFirst ? UIColors.icon.inactiveOnOrangeBar : UIColors.neutral.white}
+                color={!hasFirst ? mainColor.mainColorSubdued : UIColors.neutral.white}
               />
             </Pressable>
             <Pressable
@@ -291,7 +297,7 @@ export function NoteDetailScreen() {
                 name="caret-back"
                 size={16}
                 style={styles.caretNavIconWide}
-                color={!hasPrevious ? UIColors.icon.inactiveOnOrangeBar : UIColors.neutral.white}
+                color={!hasPrevious ? mainColor.mainColorSubdued : UIColors.neutral.white}
               />
             </Pressable>
             <Pressable onPress={handleReturnToList} hitSlop={8} style={styles.listButton}>
@@ -306,7 +312,7 @@ export function NoteDetailScreen() {
                   name={isFavorite ? 'heart' : 'heart'}
                   size={17}
                   style={styles.favoriteHeaderIcon}
-                  color={isFavorite ? UIColors.neutral.white : UIColors.icon.inactiveOnOrangeBar}
+                  color={isFavorite ? UIColors.neutral.white : mainColor.mainColorSubdued}
                 />
               </Pressable>
             ) : null}
@@ -319,7 +325,7 @@ export function NoteDetailScreen() {
                 name="caret-forward"
                 size={16}
                 style={styles.caretNavIconWide}
-                color={!hasNext ? UIColors.icon.inactiveOnOrangeBar : UIColors.neutral.white}
+                color={!hasNext ? mainColor.mainColorSubdued : UIColors.neutral.white}
               />
             </Pressable>
             <Pressable
@@ -330,7 +336,7 @@ export function NoteDetailScreen() {
               <Ionicons
                 name="play-skip-forward"
                 size={16}
-                color={!hasLast ? UIColors.icon.inactiveOnOrangeBar : UIColors.neutral.white}
+                color={!hasLast ? mainColor.mainColorSubdued : UIColors.neutral.white}
               />
             </Pressable>
           </View>
@@ -353,11 +359,11 @@ export function NoteDetailScreen() {
                   styles.sectionCard,
                   styles.emiSection,
                   {
-                    borderColor: UIColors.brand.primary,
-                    backgroundColor: isDark ? UIColors.brand.secondaryDark : UIColors.brand.secondary,
+                    borderColor: mainColor.mainColor,
+                    backgroundColor: isDark ? mainColor.mainColorSurfaceDark : mainColor.mainColorSurface,
                   },
                 ]}>
-                <View style={styles.sectionTitleBar}>
+                <View style={[styles.sectionTitleBar, { backgroundColor: mainColor.mainColor }]}>
                   <ThemedText type="smallBold" style={styles.sectionTitleBarText}>
                     MUSICAL EVENT
                   </ThemedText>
@@ -423,7 +429,7 @@ export function NoteDetailScreen() {
                   onPress={handleEdit}
                   style={({ pressed }) => [
                     styles.primaryAction,
-                    { backgroundColor: pressed ? UIColors.brand.primaryPressed : UIColors.brand.primary },
+                    { backgroundColor: pressed ? mainColor.mainColorPressed : mainColor.mainColor },
                   ]}>
                   <ThemedText style={styles.actionText}>Edit</ThemedText>
                 </Pressable>
@@ -436,8 +442,8 @@ export function NoteDetailScreen() {
                       backgroundColor: isDeleting
                         ? (isDark ? UIColors.state.disabledDark : UIColors.state.disabledLight)
                         : pressed
-                          ? UIColors.danger.softPressed
-                          : UIColors.danger.soft,
+                          ? UIColors.feedback.errorPressed
+                          : UIColors.feedback.error,
                     },
                   ]}>
                   <ThemedText style={styles.actionText}>{isDeleting ? 'Deleting…' : 'Delete'}</ThemedText>
@@ -482,7 +488,6 @@ const styles = StyleSheet.create({
     alignItems: 'stretch',
   },
   headerBar: {
-    backgroundColor: UIColors.brand.primary,
     paddingBottom: Spacing.one + 7,
     paddingHorizontal: Spacing.three,
   },
@@ -569,7 +574,6 @@ const styles = StyleSheet.create({
     gap: 2,
   },
   sectionTitleBar: {
-    backgroundColor: UIColors.brand.primary,
     paddingHorizontal: Spacing.two,
     paddingVertical: Spacing.one,
     marginBottom: Spacing.one,

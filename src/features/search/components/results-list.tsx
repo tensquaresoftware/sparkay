@@ -5,6 +5,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Spacing, UIColors } from '@/constants/theme';
+import { useMainColor, useMatchingNoteCardColors } from '@/hooks/use-main-color';
 import type { RecentNote } from '@/features/home/store/recent-notes-store';
 import { toggleFavoriteNote, useFavoriteNoteIds } from '@/features/notes/store/favorite-notes-store';
 import { PaginationControls } from '@/features/search/components/pagination-controls';
@@ -37,18 +38,20 @@ export function ResultsList({
   const colorScheme = useColorScheme();
   const isDark = colorScheme === 'dark';
   const isMatching = variant === 'matching';
+  const mainColor = useMainColor();
+  const matchingCardColors = useMatchingNoteCardColors();
   const favoriteNoteIds = useFavoriteNoteIds();
   const [currentPage, setCurrentPage] = useState(1);
   const [infiniteRenderLimit, setInfiniteRenderLimit] = useState(INITIAL_INFINITE_RENDER_LIMIT);
   const cardPalette = isMatching
-    ? UIColors.noteCards.matching
+    ? matchingCardColors
     : colorScheme === 'dark'
       ? UIColors.noteCards.recent.dark
       : UIColors.noteCards.recent.light;
 
   function getFavoriteIconColor(isFavorite: boolean) {
     if (isMatching) {
-      return isFavorite ? UIColors.neutral.white : UIColors.icon.inactiveOnOrangeBar;
+      return isFavorite ? UIColors.neutral.white : mainColor.mainColorSubdued;
     }
     if (isDark) {
       return isFavorite ? UIColors.neutral.white : UIColors.icon.inactiveOnRecentDarkBar;
@@ -239,7 +242,7 @@ export function ResultsList({
           }
           style={({ pressed }) => [
             styles.loadMoreButton,
-            { opacity: pressed ? 0.82 : 1 },
+            { backgroundColor: mainColor.mainColor, opacity: pressed ? 0.82 : 1 },
           ]}>
           <ThemedText type="smallBold" style={styles.loadMoreButtonText}>
             Show next {Math.min(INFINITE_RENDER_INCREMENT, remainingInfiniteNotes)} notes
@@ -342,7 +345,6 @@ const styles = StyleSheet.create({
   loadMoreButton: {
     alignItems: 'center',
     borderRadius: 12,
-    backgroundColor: UIColors.brand.primary,
     padding: Spacing.two,
   },
   loadMoreButtonText: {

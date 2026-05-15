@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from 'react';
+import type { ViewStyle } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useFocusEffect } from '@react-navigation/native';
 import {
@@ -16,6 +17,7 @@ import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Collapsible } from '@/components/ui/collapsible';
 import { Colors, Spacing, UIColors } from '@/constants/theme';
+import { useMainColor } from '@/hooks/use-main-color';
 import {
   getCaptureAutocompleteValues,
   type CaptureAutocompleteValues,
@@ -58,6 +60,7 @@ function Field({
   suggestions?: string[];
 }) {
   const theme = useTheme();
+  const mainColor = useMainColor();
   const fieldBorderColor =
     theme.background === Colors.light.background ? UIColors.input.borderLight : theme.backgroundSelected;
   const [isFocused, setIsFocused] = useState(false);
@@ -135,7 +138,9 @@ function Field({
             style={({ pressed }) => [
               styles.fieldClearButton,
               multiline ? styles.fieldClearButtonMultiline : styles.fieldClearButtonSingleLine,
-              pressed ? styles.fieldClearButtonPressed : null,
+              {
+                backgroundColor: pressed ? mainColor.mainColorPressed : mainColor.mainColor,
+              },
             ]}>
             <ThemedText style={styles.fieldClearButtonText}>×</ThemedText>
           </Pressable>
@@ -190,8 +195,6 @@ type CaptureFormProps = {
   focusArtistOnScreenFocus?: boolean;
 };
 
-const PRIMARY_ACCENT = UIColors.brand.primary;
-const SECONDARY_ACCENT = UIColors.brand.secondary;
 const EMPTY_AUTOCOMPLETE_VALUES: CaptureAutocompleteValues = {
   artists: [],
   albums: [],
@@ -237,8 +240,9 @@ export function CaptureForm({
   focusArtistOnScreenFocus = false,
 }: CaptureFormProps) {
   const theme = useTheme();
+  const mainColor = useMainColor();
   const accentSurfaceColor =
-    theme.background === Colors.dark.background ? UIColors.brand.secondaryDark : UIColors.brand.secondary;
+    theme.background === Colors.dark.background ? mainColor.mainColorSurfaceDark : mainColor.mainColorSurface;
   const fieldBorderColor =
     theme.background === Colors.light.background ? UIColors.input.borderLight : theme.backgroundSelected;
   const {
@@ -255,6 +259,17 @@ export function CaptureForm({
   const disabledBackground = theme.backgroundSelected;
   const disabledText = theme.textSecondary;
   const accentLabelColor = UIColors.neutral.black;
+  const accentBlockStyle = useMemo(
+    () => ({
+      backgroundColor: accentSurfaceColor,
+      borderColor: mainColor.mainColor,
+    }),
+    [accentSurfaceColor, mainColor.mainColor]
+  );
+  const sectionHeaderBandStyle = useMemo<ViewStyle>(
+    () => ({ backgroundColor: mainColor.mainColor }),
+    [mainColor.mainColor]
+  );
   const [autocompleteValues, setAutocompleteValues] =
     useState<CaptureAutocompleteValues>(EMPTY_AUTOCOMPLETE_VALUES);
   const artistInputRef = useRef<TextInput>(null);
@@ -335,8 +350,8 @@ export function CaptureForm({
     <View style={styles.form}>
       <ThemedView
         type="backgroundElement"
-        style={[styles.trackInfoBlock, { backgroundColor: accentSurfaceColor }]}>
-        <View style={styles.sectionHeaderBand}>
+        style={[styles.trackInfoBlock, accentBlockStyle]}>
+        <View style={[styles.sectionHeaderBand, sectionHeaderBandStyle]}>
           <ThemedText type="smallBold" style={styles.sectionHeaderText}>
             TRACK INFO
           </ThemedText>
@@ -398,8 +413,8 @@ export function CaptureForm({
 
       <ThemedView
         type="backgroundElement"
-        style={[styles.musicalEventBlock, { backgroundColor: accentSurfaceColor }]}>
-        <View style={styles.sectionHeaderBand}>
+        style={[styles.musicalEventBlock, accentBlockStyle]}>
+        <View style={[styles.sectionHeaderBand, sectionHeaderBandStyle]}>
           <ThemedText type="smallBold" style={styles.sectionHeaderText}>
             MUSICAL EVENT
           </ThemedText>
@@ -536,7 +551,7 @@ export function CaptureForm({
                     },
                   ]}>
                   {values.isCompilation ? (
-                    <MaterialCommunityIcons name="check-bold" size={15} color={PRIMARY_ACCENT} />
+                    <MaterialCommunityIcons name="check-bold" size={15} color={mainColor.mainColor} />
                   ) : null}
                 </View>
                 <ThemedText type="small" style={styles.darkLabel}>
@@ -559,7 +574,7 @@ export function CaptureForm({
                     },
                   ]}>
                   {values.isMix ? (
-                    <MaterialCommunityIcons name="check-bold" size={15} color={PRIMARY_ACCENT} />
+                    <MaterialCommunityIcons name="check-bold" size={15} color={mainColor.mainColor} />
                   ) : null}
                 </View>
                 <ThemedText type="small" style={styles.darkLabel}>
@@ -592,8 +607,8 @@ export function CaptureForm({
               backgroundColor: !canSave
                 ? disabledBackground
                 : pressed
-                  ? UIColors.brand.primaryPressed
-                  : PRIMARY_ACCENT,
+                  ? mainColor.mainColorPressed
+                  : mainColor.mainColor,
               opacity: !canSave ? 0.55 : 1,
             },
           ]}>
@@ -680,16 +695,12 @@ const styles = StyleSheet.create({
     borderRadius: 11,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: UIColors.brand.primary,
   },
   fieldClearButtonSingleLine: {
     top: 7,
   },
   fieldClearButtonMultiline: {
     top: 10,
-  },
-  fieldClearButtonPressed: {
-    backgroundColor: UIColors.brand.primaryPressed,
   },
   fieldClearButtonText: {
     color: UIColors.neutral.white,
@@ -720,12 +731,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.two,
     paddingTop: Spacing.two,
     gap: Spacing.two,
-    backgroundColor: SECONDARY_ACCENT,
-    borderColor: PRIMARY_ACCENT,
     borderWidth: 1,
   },
   sectionHeaderBand: {
-    backgroundColor: PRIMARY_ACCENT,
     marginHorizontal: -Spacing.two,
     marginTop: -Spacing.two,
     marginBottom: Spacing.one,
@@ -742,8 +750,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.two,
     paddingTop: Spacing.two,
     gap: Spacing.two,
-    backgroundColor: SECONDARY_ACCENT,
-    borderColor: PRIMARY_ACCENT,
     borderWidth: 1,
   },
   timeRow: {

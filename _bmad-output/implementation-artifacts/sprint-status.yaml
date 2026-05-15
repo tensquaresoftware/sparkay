@@ -114,4 +114,7 @@ development_status:
   v1-36-note-detail-and-list-display-created-vs-updated-dates: done
   v1-37-add-help-tab-restore-debug-under-system: done
   v1-38-help-screen-about-sparkae-and-search-accordions: done
+  v1-40-refactor-main-color-design-tokens: done
+  v1-41-unify-feedback-colors-with-main-color-and-bordeaux-errors: done
+  v1-39-add-primary-color-customization-in-settings: done
   epic-v1-retrospective: optional

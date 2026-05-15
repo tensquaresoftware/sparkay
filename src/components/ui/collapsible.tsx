@@ -5,7 +5,8 @@ import Animated, { FadeIn } from 'react-native-reanimated';
 
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
-import { Colors, Spacing, UIColors } from '@/constants/theme';
+import { Colors, Spacing } from '@/constants/theme';
+import { useMainColor } from '@/hooks/use-main-color';
 import { useTheme } from '@/hooks/use-theme';
 
 type CollapsibleProps = PropsWithChildren & {
@@ -24,8 +25,9 @@ export function Collapsible({
 }: CollapsibleProps) {
   const [isOpen, setIsOpen] = useState(false);
   const theme = useTheme();
+  const mainColor = useMainColor();
   const accentBackground =
-    theme.background === Colors.dark.background ? UIColors.brand.secondaryDark : UIColors.brand.secondary;
+    theme.background === Colors.dark.background ? mainColor.mainColorSurfaceDark : mainColor.mainColorSurface;
 
   return (
     <ThemedView>
@@ -33,8 +35,8 @@ export function Collapsible({
         style={({ pressed }) => [styles.heading, pressed && styles.pressedHeading]}
         onPress={() => setIsOpen((value) => !value)}>
         {indicator === 'radio' ? (
-          <View style={[styles.radioOuter, { borderColor: UIColors.brand.primary }]}>
-            {isOpen ? <View style={styles.radioInner} /> : null}
+          <View style={[styles.radioOuter, { borderColor: mainColor.mainColor }]}>
+            {isOpen ? <View style={[styles.radioInner, { backgroundColor: mainColor.mainColor }]} /> : null}
           </View>
         ) : (
           <ThemedView type="backgroundElement" style={styles.button}>
@@ -56,7 +58,9 @@ export function Collapsible({
             type="backgroundElement"
             style={[
               styles.content,
-              contentVariant === 'accent' ? [styles.contentAccent, { backgroundColor: accentBackground }] : null,
+              contentVariant === 'accent'
+                ? [styles.contentAccent, { backgroundColor: accentBackground, borderColor: mainColor.mainColor }]
+                : null,
               contentDensity === 'compact' ? styles.contentCompact : null,
             ]}>
             {children}
@@ -95,7 +99,6 @@ const styles = StyleSheet.create({
     width: 10,
     height: 10,
     borderRadius: 5,
-    backgroundColor: UIColors.brand.primary,
   },
   content: {
     marginTop: Spacing.three,
@@ -104,8 +107,6 @@ const styles = StyleSheet.create({
     padding: Spacing.four,
   },
   contentAccent: {
-    backgroundColor: UIColors.brand.secondary,
-    borderColor: UIColors.brand.primary,
     borderWidth: 1,
   },
   contentCompact: {

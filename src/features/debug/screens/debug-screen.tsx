@@ -1,4 +1,3 @@
-import { Ionicons } from '@expo/vector-icons';
 import { useState } from 'react';
 import { Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
@@ -9,8 +8,10 @@ import { ThemedView } from '@/components/themed-view';
 import { Spacing, UIColors } from '@/constants/theme';
 import { listNotes } from '@/data/db/notes-db';
 import { useColorScheme } from '@/hooks/use-color-scheme';
+import { useMainColor } from '@/hooks/use-main-color';
 import { useTheme } from '@/hooks/use-theme';
 import { APP_ROUTES } from '@/shared/constants/app-routes';
+import { SystemChevronDisc } from '@/features/tools/components/system-chevron-disc';
 import { getHeaderBarShadowStyle } from '@/shared/styles/header-bar-shadow';
 
 export type DebugScreenProps = {
@@ -22,6 +23,7 @@ export function DebugScreen({ nestedInSystemHub = false }: DebugScreenProps) {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const theme = useTheme();
+  const mainColor = useMainColor();
   const isDark = useColorScheme() === 'dark';
   const [isOpeningDirectNote, setIsOpeningDirectNote] = useState(false);
 
@@ -60,8 +62,8 @@ export function DebugScreen({ nestedInSystemHub = false }: DebugScreenProps) {
           styles.headerBar,
           { paddingTop: insets.top + Spacing.half },
           getHeaderBarShadowStyle(isDark, {
-            borderBottomColor: UIColors.danger.softPressed,
-            shadowColor: UIColors.danger.soft,
+            borderBottomColor: UIColors.feedback.errorPressed,
+            shadowColor: UIColors.feedback.error,
           }),
         ]}>
         {nestedInSystemHub ? (
@@ -72,7 +74,7 @@ export function DebugScreen({ nestedInSystemHub = false }: DebugScreenProps) {
               accessibilityRole="button"
               accessibilityLabel="Back to System"
               style={({ pressed }) => [styles.headerBack, pressed ? styles.headerBackPressed : null]}>
-              <Ionicons name="chevron-back" size={22} color={UIColors.neutral.white} />
+              <SystemChevronDisc direction="back" mainColor={mainColor.mainColor} appearance="subPage" />
               <ThemedText style={styles.headerBackLabel}>System</ThemedText>
             </Pressable>
             <ThemedText style={[styles.headerTitle, styles.headerTitleOverlay]} pointerEvents="none">
@@ -95,8 +97,8 @@ export function DebugScreen({ nestedInSystemHub = false }: DebugScreenProps) {
                   backgroundColor: isOpeningDirectNote
                     ? theme.backgroundSelected
                     : pressed
-                      ? UIColors.danger.softPressed
-                      : UIColors.danger.soft,
+                      ? UIColors.feedback.errorPressed
+                      : UIColors.feedback.error,
                   opacity: isOpeningDirectNote ? 0.6 : 1,
                 },
               ]}>
@@ -109,7 +111,7 @@ export function DebugScreen({ nestedInSystemHub = false }: DebugScreenProps) {
               style={({ pressed }) => [
                 styles.primaryAction,
                 {
-                  backgroundColor: pressed ? UIColors.danger.softPressed : UIColors.danger.soft,
+                  backgroundColor: pressed ? UIColors.feedback.errorPressed : UIColors.feedback.error,
                 },
               ]}>
               <ThemedText style={styles.primaryActionText}>Preview Export Error</ThemedText>
@@ -135,7 +137,7 @@ const styles = StyleSheet.create({
     alignItems: 'stretch',
   },
   headerBar: {
-    backgroundColor: UIColors.danger.soft,
+    backgroundColor: UIColors.feedback.error,
     paddingBottom: Spacing.one + 7,
     paddingHorizontal: Spacing.three,
   },
@@ -150,7 +152,7 @@ const styles = StyleSheet.create({
     left: 0,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 2,
+    gap: Spacing.one,
     paddingVertical: Spacing.half,
     paddingRight: Spacing.one,
   },

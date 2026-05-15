@@ -16,6 +16,7 @@ import { refreshSearchNotesSafely } from '@/features/search/store/search-notes-s
 import { APP_ROUTES } from '@/shared/constants/app-routes';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useColorScheme } from '@/hooks/use-color-scheme';
+import { useMainColor } from '@/hooks/use-main-color';
 import { getHeaderBarShadowStyle } from '@/shared/styles/header-bar-shadow';
 
 export function CaptureScreen() {
@@ -36,6 +37,7 @@ export function CaptureScreen() {
   const returnQuery = Array.isArray(params.returnQuery) ? params.returnQuery[0] : params.returnQuery;
   const insets = useSafeAreaInsets();
   const isDark = useColorScheme() === 'dark';
+  const mainColor = useMainColor();
   const scrollRef = useRef<ScrollView>(null);
   const setInitialFormValuesRef = useRef(form.setInitialFormValues);
   const [showSavedBanner, setShowSavedBanner] = useState(false);
@@ -209,13 +211,17 @@ export function CaptureScreen() {
         stickyHeaderIndices={[0]}
         keyboardShouldPersistTaps="handled">
         <View
-          style={[styles.headerBar, { paddingTop: insets.top + Spacing.half }, getHeaderBarShadowStyle(isDark)]}>
+          style={[
+            styles.headerBar,
+            { paddingTop: insets.top + Spacing.half, backgroundColor: mainColor.mainColor },
+            getHeaderBarShadowStyle(isDark, mainColor),
+          ]}>
           <ThemedText style={styles.headerTitle}>{isEditMode ? 'Edit Note' : 'Capture New Note'}</ThemedText>
         </View>
         <ThemedView style={styles.container}>
           <DismissKeyboardPressable style={styles.content}>
             {showSavedBanner ? (
-              <View style={styles.successBanner}>
+              <View style={[styles.successBanner, { backgroundColor: mainColor.mainColor }]}>
                 <ThemedText type="small" style={styles.successText}>
                   {isEditMode ? 'Note updated successfully.' : 'Note saved successfully.'}
                 </ThemedText>
@@ -251,7 +257,6 @@ const styles = StyleSheet.create({
     alignItems: 'stretch',
   },
   headerBar: {
-    backgroundColor: UIColors.brand.primary,
     paddingBottom: Spacing.one + 7,
     paddingHorizontal: Spacing.three,
   },
@@ -274,7 +279,6 @@ const styles = StyleSheet.create({
   },
   successBanner: {
     borderRadius: 12,
-    backgroundColor: UIColors.feedback.success,
     paddingHorizontal: Spacing.three,
     paddingVertical: Spacing.two,
   },

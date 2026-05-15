@@ -1,11 +1,24 @@
 /**
- * Below are the colors that are used in the app. The colors are defined in the light and dark mode.
- * There are many other ways to style your app. For example, [Nativewind](https://www.nativewind.dev/), [Tamagui](https://tamagui.dev/), [unistyles](https://reactnativeunistyles.vercel.app), etc.
+ * App color tokens. Neutrals (`Colors`, grays, surfaces) are fixed across main-color choices.
+ * Accent tokens come from `main-color-palettes.ts` — prefer `useMainColor()` in UI code (V1.39+).
  */
 
 import '@/global.css';
 
 import { Platform } from 'react-native';
+
+import {
+  buildMatchingNoteCardColors,
+  DEFAULT_MAIN_COLOR_PALETTE,
+} from '@/constants/main-color-palettes';
+
+export {
+  DEFAULT_MAIN_COLOR_PALETTE,
+  MAIN_COLOR_PALETTES,
+  ORANGE_MAIN_COLOR_PALETTE,
+  type MainColorPalette,
+  type MainColorPaletteId,
+} from '@/constants/main-color-palettes';
 
 export const Colors = {
   light: {
@@ -26,14 +39,9 @@ export const Colors = {
 
 export type ThemeColor = keyof typeof Colors.light & keyof typeof Colors.dark;
 
+const defaultMain = DEFAULT_MAIN_COLOR_PALETTE;
+
 export const UIColors = {
-  brand: {
-    primary: '#FF6600',
-    primaryPressed: '#E55C00',
-    headerBorder: '#CC4A00',
-    secondary: '#FFE8D6',
-    secondaryDark: '#FFD2AE',
-  },
   neutral: {
     white: '#FFFFFF',
     black: '#000000',
@@ -44,6 +52,10 @@ export const UIColors = {
     borderDark: '#5B616B',
     borderDarkSubtle: '#444444',
   },
+  surface: {
+    tableBorderLight: '#D8DDE5',
+    tableRowStripeLight: '#F1F3F6',
+  },
   text: {
     linkPrimary: '#3C87F7',
   },
@@ -51,15 +63,11 @@ export const UIColors = {
     light: '#1A1A1A',
     dark: '#B0B4BA',
   },
+  /** Fixed red palette for errors, alerts, and destructive actions (never follows main color). */
   feedback: {
-    success: '#1F7A1F',
-    successBg: '#CFF5D8',
-    error: '#C83434',
-    errorBg: '#FCE8E8',
-  },
-  danger: {
-    soft: '#C13E3E',
-    softPressed: '#A73737',
+    error: '#CC0000',
+    errorPressed: '#A30000',
+    errorBg: '#FFE5E5',
   },
   button: {
     dark: '#000000',
@@ -69,6 +77,12 @@ export const UIColors = {
   state: {
     disabledDark: '#2E333A',
     disabledLight: '#DADDE3',
+    /**
+     * Filled controls that keep a white label (e.g. Search “Save current”). Tuned between `input.borderDark`
+     * and lighter neutrals — no single existing token matches; slightly lighter than borderDark for a softer inactive read.
+     */
+    disabledPrimaryBackgroundDark: '#6E788A',
+    disabledPrimaryBackgroundLight: '#8A939F',
   },
   splash: {
     gradientStart: '#3C9FFE',
@@ -76,36 +90,27 @@ export const UIColors = {
     background: '#208AEF',
   },
   icon: {
-    inactiveOnOrangeBar: '#D65500',
+    inactiveOnMainColorBar: defaultMain.mainColorSubdued,
     inactiveOnRecentLightBar: '#505760',
     inactiveOnRecentDarkBar: '#363B42',
   },
   noteCards: {
-    matching: {
-      band: '#FF6600',
-      background: '#FFE8D6',
-      backgroundPressed: '#FFD8B8',
-      labelText: '#000000',
-      valueText: '#000000',
-      artistText: '#FFFFFF',
-      /** Same as `Colors.light.textSecondary` — matching cards stay on a light surface in both app themes. */
-      captionText: '#60646C',
-    },
+    matching: buildMatchingNoteCardColors(defaultMain),
     recent: {
       light: {
-        band: '#000000',
-        background: '#EBECF1',
-        backgroundPressed: '#DBDDE4',
-        labelText: '#000000',
-        valueText: '#000000',
+        band: Colors.light.text,
+        background: Colors.light.backgroundElement,
+        backgroundPressed: Colors.light.backgroundSelected,
+        labelText: Colors.light.text,
+        valueText: Colors.light.text,
         artistText: '#FFFFFF',
       },
       dark: {
         band: '#5B616B',
-        background: '#000000',
+        background: Colors.dark.backgroundElement,
         backgroundPressed: '#1A1A1A',
-        labelText: '#FFFFFF',
-        valueText: '#FFFFFF',
+        labelText: Colors.dark.text,
+        valueText: Colors.dark.text,
         artistText: '#FFFFFF',
       },
     },
@@ -114,13 +119,9 @@ export const UIColors = {
 
 export const Fonts = Platform.select({
   ios: {
-    /** iOS `UIFontDescriptorSystemDesignDefault` */
     sans: 'system-ui',
-    /** iOS `UIFontDescriptorSystemDesignSerif` */
     serif: 'ui-serif',
-    /** iOS `UIFontDescriptorSystemDesignRounded` */
     rounded: 'ui-rounded',
-    /** iOS `UIFontDescriptorSystemDesignMonospaced` */
     mono: 'ui-monospace',
   },
   default: {
@@ -147,6 +148,5 @@ export const Spacing = {
   six: 64,
 } as const;
 
-/** Approximate tab bar content height (icons + labels) for scroll padding; keep in sync with `app-tabs` layout. */
 export const BottomTabInset = Platform.select({ ios: 43, android: 47 }) ?? 0;
 export const MaxContentWidth = 800;

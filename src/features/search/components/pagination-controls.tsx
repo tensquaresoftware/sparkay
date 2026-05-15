@@ -1,8 +1,10 @@
+import { useMemo } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 
 import { ThemedText } from '@/components/themed-text';
 import { Spacing, UIColors } from '@/constants/theme';
+import { useMainColor } from '@/hooks/use-main-color';
 
 /** Horizontal spacing between adjacent pager controls (uniform in all scenarios). */
 const PAGER_CLUSTER_GAP = 4;
@@ -16,6 +18,16 @@ type PaginationControlsProps = {
 };
 
 export function PaginationControls({ currentPage, totalPages, onChangePage }: PaginationControlsProps) {
+  const mainColor = useMainColor();
+  const accentStyles = useMemo(
+    () => ({
+      border: { borderColor: mainColor.mainColor },
+      activePage: { backgroundColor: mainColor.mainColor },
+      accentText: { color: mainColor.mainColor },
+    }),
+    [mainColor]
+  );
+
   if (totalPages <= 1) {
     return null;
   }
@@ -41,6 +53,7 @@ export function PaginationControls({ currentPage, totalPages, onChangePage }: Pa
     ({ pressed }: { pressed: boolean }) => [
       styles.navButton,
       useCompactNav ? styles.navButtonCompact : null,
+      enabled ? accentStyles.border : null,
       !enabled ? styles.buttonDisabled : null,
       pressed ? styles.buttonPressed : null,
     ];
@@ -61,7 +74,7 @@ export function PaginationControls({ currentPage, totalPages, onChangePage }: Pa
           <Ionicons
             name="play-skip-back"
             size={iconSize}
-            color={!canGoPrevious ? UIColors.input.borderLight : UIColors.brand.primary}
+            color={!canGoPrevious ? UIColors.input.borderLight : mainColor.mainColor}
           />
         </Pressable>
 
@@ -77,7 +90,7 @@ export function PaginationControls({ currentPage, totalPages, onChangePage }: Pa
             name="caret-back"
             size={iconSize}
             style={styles.caretNavIconWide}
-            color={!canGoPrevious ? UIColors.input.borderLight : UIColors.brand.primary}
+            color={!canGoPrevious ? UIColors.input.borderLight : mainColor.mainColor}
           />
         </Pressable>
       </View>
@@ -88,7 +101,7 @@ export function PaginationControls({ currentPage, totalPages, onChangePage }: Pa
           usePaginationWrapLayout ? styles.middleSlotWrap : null,
         ]}>
         {hasLeftEllipsis ? (
-          <ThemedText style={styles.ellipsis} allowFontScaling={false}>
+          <ThemedText style={[styles.ellipsis, accentStyles.accentText]} allowFontScaling={false}>
             …
           </ThemedText>
         ) : null}
@@ -111,13 +124,14 @@ export function PaginationControls({ currentPage, totalPages, onChangePage }: Pa
                 useWidePageButton ? styles.pageButtonRect : styles.pageButtonSquare,
                 useWidePageButton && labelDigits === 3 ? styles.pageButtonThreeDigitRect : null,
                 useWidePageButton && labelDigits >= 4 ? styles.pageButtonFourDigitRect : null,
-                isActive ? styles.pageButtonActive : null,
+                accentStyles.border,
+                isActive ? accentStyles.activePage : null,
                 pressed ? styles.buttonPressed : null,
               ]}>
               <ThemedText
                 style={[
                   styles.buttonText,
-                  isActive ? styles.buttonTextActive : null,
+                  isActive ? styles.buttonTextActive : accentStyles.accentText,
                   { fontSize: pageFontSize, lineHeight: pageFontSize + 2 },
                 ]}>
                 {page}
@@ -127,7 +141,7 @@ export function PaginationControls({ currentPage, totalPages, onChangePage }: Pa
         })}
 
         {hasRightEllipsis ? (
-          <ThemedText style={styles.ellipsis} allowFontScaling={false}>
+          <ThemedText style={[styles.ellipsis, accentStyles.accentText]} allowFontScaling={false}>
             …
           </ThemedText>
         ) : null}
@@ -146,7 +160,7 @@ export function PaginationControls({ currentPage, totalPages, onChangePage }: Pa
             name="caret-forward"
             size={iconSize}
             style={styles.caretNavIconWide}
-            color={!canGoNext ? UIColors.input.borderLight : UIColors.brand.primary}
+            color={!canGoNext ? UIColors.input.borderLight : mainColor.mainColor}
           />
         </Pressable>
 
@@ -161,7 +175,7 @@ export function PaginationControls({ currentPage, totalPages, onChangePage }: Pa
           <Ionicons
             name="play-skip-forward"
             size={iconSize}
-            color={!canGoNext ? UIColors.input.borderLight : UIColors.brand.primary}
+            color={!canGoNext ? UIColors.input.borderLight : mainColor.mainColor}
           />
         </Pressable>
       </View>
@@ -202,7 +216,6 @@ const styles = StyleSheet.create({
     height: 28,
     borderRadius: 10,
     borderWidth: 1,
-    borderColor: UIColors.brand.primary,
     backgroundColor: UIColors.neutral.white,
     alignItems: 'center',
     justifyContent: 'center',
@@ -213,7 +226,6 @@ const styles = StyleSheet.create({
   },
   pageButton: {
     borderWidth: 1,
-    borderColor: UIColors.brand.primary,
     backgroundColor: UIColors.neutral.white,
     alignItems: 'center',
     justifyContent: 'center',
@@ -238,9 +250,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 6,
     minWidth: 30,
   },
-  pageButtonActive: {
-    backgroundColor: UIColors.brand.primary,
-  },
   /** Horizontal stretch only — thicker caret without mirroring `play` (stable across RN versions). */
   caretNavIconWide: {
     transform: [{ scaleX: 1.28 }],
@@ -252,7 +261,6 @@ const styles = StyleSheet.create({
     lineHeight: 14,
     textAlign: 'center',
     textAlignVertical: 'center',
-    color: UIColors.brand.primary,
     fontWeight: 700,
   },
   buttonDisabled: {
@@ -264,7 +272,6 @@ const styles = StyleSheet.create({
     opacity: 0.8,
   },
   buttonText: {
-    color: UIColors.brand.primary,
     fontWeight: 700,
     textAlign: 'center',
   },

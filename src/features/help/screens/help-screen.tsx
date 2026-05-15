@@ -20,6 +20,7 @@ import { SEARCH_HELP_TAG_GROUPS } from '@/features/search/constants/search-help-
 import { getSearchTagAliasesByField, type SearchTagField } from '@/features/search/services/query-parser';
 import { BottomTabInset, Colors, Spacing, UIColors } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
+import { useMainColor, useMatchingNoteCardColors } from '@/hooks/use-main-color';
 import { useTheme } from '@/hooks/use-theme';
 import { getHeaderBarShadowStyle } from '@/shared/styles/header-bar-shadow';
 
@@ -35,9 +36,6 @@ type HelpScrollTarget =
 /** Matches table row inner padding so copy lines up with the FILTER column. */
 const FILTER_TABLE_ROW_PADDING = Spacing.one + 2;
 const FILTER_TABLE_TEXT_INSET = FILTER_TABLE_ROW_PADDING + 1;
-/** Lighter than `UIColors.input.borderLight` for Help filter tables in light theme. */
-const FILTER_TABLE_BORDER_LIGHT = '#D8DDE5';
-const FILTER_TABLE_ROW_STRIPE_LIGHT = '#F1F3F6';
 
 type SearchSubsectionKey = 'operators' | 'filters' | 'examples' | 'troubleshooting';
 
@@ -173,9 +171,11 @@ function FilterTableSection({
   footnoteColor,
   tableBorderColor,
 }: FilterTableSectionProps) {
+  const mainColor = useMainColor();
+
   return (
     <View style={styles.filterGroup}>
-      <View style={styles.filterTableTab}>
+      <View style={[styles.filterTableTab, { backgroundColor: mainColor.mainColor }]}>
         <ThemedText
           type="small"
           allowFontScaling={false}
@@ -210,7 +210,7 @@ function FilterReferenceTable({
   tableBorderColor,
 }: FilterReferenceTableProps) {
   const rowEven = isDark ? Colors.dark.background : Colors.light.background;
-  const rowOdd = isDark ? Colors.dark.backgroundElement : FILTER_TABLE_ROW_STRIPE_LIGHT;
+  const rowOdd = isDark ? Colors.dark.backgroundElement : UIColors.surface.tableRowStripeLight;
   const headerBg = isDark ? UIColors.noteCards.recent.dark.band : UIColors.noteCards.recent.light.band;
   const headerText = UIColors.neutral.white;
   const visibleFields = fields.filter((field) => {
@@ -315,6 +315,7 @@ export function HelpScreen() {
   const insets = useSafeAreaInsets();
   const isDark = useColorScheme() === 'dark';
   const theme = useTheme();
+  const mainColor = useMainColor();
   const params = useLocalSearchParams<{ section?: string | string[] }>();
   const section = Array.isArray(params.section) ? params.section[0] : params.section;
   const scrollRef = useRef<ScrollView>(null);
@@ -447,7 +448,7 @@ export function HelpScreen() {
 
   const neutralCardBorder =
     theme.background === Colors.dark.background ? UIColors.input.borderDark : UIColors.input.borderLight;
-  const matchingCard = UIColors.noteCards.matching;
+  const matchingCard = useMatchingNoteCardColors();
   const recentCard =
     theme.background === Colors.dark.background ? UIColors.noteCards.recent.dark : UIColors.noteCards.recent.light;
   const recentCaptionColor =
@@ -455,7 +456,7 @@ export function HelpScreen() {
   const pageBackground =
     theme.background === Colors.dark.background ? Colors.dark.backgroundSelected : Colors.light.backgroundElement;
   const nestedAccordionBodyBg = isDark ? recentCard.background : Colors.light.background;
-  const filterTableBorderColor = isDark ? neutralCardBorder : FILTER_TABLE_BORDER_LIGHT;
+  const filterTableBorderColor = isDark ? neutralCardBorder : UIColors.surface.tableBorderLight;
   const scrollBottomPadding = BottomTabInset + insets.bottom + Spacing.three;
 
   return (
@@ -467,7 +468,12 @@ export function HelpScreen() {
         { backgroundColor: pageBackground, paddingBottom: scrollBottomPadding },
       ]}
       stickyHeaderIndices={[0]}>
-      <View style={[styles.headerBar, { paddingTop: insets.top + Spacing.half }, getHeaderBarShadowStyle(isDark)]}>
+      <View
+        style={[
+          styles.headerBar,
+          { paddingTop: insets.top + Spacing.half, backgroundColor: mainColor.mainColor },
+          getHeaderBarShadowStyle(isDark, mainColor),
+        ]}>
         <ThemedText style={styles.headerTitle}>Help</ThemedText>
       </View>
       <ThemedView style={[styles.container, { backgroundColor: pageBackground }]}>
@@ -630,7 +636,7 @@ export function HelpScreen() {
                         </ThemedText>
                         <ThemedText type="small" style={[styles.filtersAlignedText, { color: recentCaptionColor }]}>
                           Accent-insensitive text. Multi-word values: wrap in double quotes, e.g.
-                          title:&quot;it's my life&quot;.
+                          title:&quot;it&apos;s my life&quot;.
                         </ThemedText>
                         <ThemedText type="small" style={[styles.filtersAlignedText, { color: recentCaptionColor }]}>
                           Boolean filters (Compilation, Mix): short aliases (c, m) accept y or n; long aliases accept
@@ -696,7 +702,7 @@ export function HelpScreen() {
                               ? { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: neutralCardBorder }
                               : null,
                           ]}>
-                          <ThemedText type="smallBold" style={{ color: UIColors.brand.primary }}>
+                          <ThemedText type="smallBold" style={{ color: mainColor.mainColor }}>
                             {ex.title}
                           </ThemedText>
                           {ex.kind === 'operators' ? (
@@ -856,7 +862,6 @@ const styles = StyleSheet.create({
     alignItems: 'stretch',
   },
   headerBar: {
-    backgroundColor: UIColors.brand.primary,
     paddingBottom: Spacing.one + 7,
     paddingHorizontal: Spacing.three,
   },
@@ -975,7 +980,6 @@ const styles = StyleSheet.create({
   },
   filterTableTab: {
     alignSelf: 'flex-start',
-    backgroundColor: UIColors.brand.primary,
     borderTopLeftRadius: 10,
     borderTopRightRadius: 10,
     paddingHorizontal: Spacing.two,

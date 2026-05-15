@@ -4,7 +4,6 @@ import * as Sharing from 'expo-sharing';
 import { useCallback, useEffect, useState } from 'react';
 import { useFocusEffect } from '@react-navigation/native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
 import { Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -30,7 +29,9 @@ import {
   validateCsvForStrictImport,
 } from '@/features/tools/services/csv-import';
 import { useColorScheme } from '@/hooks/use-color-scheme';
+import { useMainColor, useMainColorFeedback, useMatchingNoteCardColors } from '@/hooks/use-main-color';
 import { useTheme } from '@/hooks/use-theme';
+import { SystemChevronDisc } from '@/features/tools/components/system-chevron-disc';
 import { getHeaderBarShadowStyle } from '@/shared/styles/header-bar-shadow';
 
 type ImportStatus =
@@ -78,6 +79,9 @@ export function SystemDatabaseScreen() {
   const insets = useSafeAreaInsets();
   const theme = useTheme();
   const isDark = useColorScheme() === 'dark';
+  const mainColor = useMainColor();
+  const mainColorFeedback = useMainColorFeedback();
+  const matchingCard = useMatchingNoteCardColors();
   const [isImporting, setIsImporting] = useState(false);
   const [isExporting, setIsExporting] = useState(false);
   const [isClearingFavorites, setIsClearingFavorites] = useState(false);
@@ -316,7 +320,11 @@ export function SystemDatabaseScreen() {
       ]}
       stickyHeaderIndices={[0]}>
       <View
-        style={[styles.headerBar, { paddingTop: insets.top + Spacing.half }, getHeaderBarShadowStyle(isDark)]}>
+        style={[
+          styles.headerBar,
+          { paddingTop: insets.top + Spacing.half, backgroundColor: mainColor.mainColor },
+          getHeaderBarShadowStyle(isDark, mainColor),
+        ]}>
         <View style={styles.headerRow}>
           <Pressable
             onPress={() => router.back()}
@@ -324,7 +332,7 @@ export function SystemDatabaseScreen() {
             accessibilityRole="button"
             accessibilityLabel="Back to System"
             style={({ pressed }) => [styles.headerBack, pressed ? styles.headerBackPressed : null]}>
-            <Ionicons name="chevron-back" size={22} color={UIColors.neutral.white} />
+            <SystemChevronDisc direction="back" mainColor={mainColor.mainColor} appearance="subPage" />
             <ThemedText style={styles.headerBackLabel}>System</ThemedText>
           </Pressable>
           <ThemedText style={styles.headerTitle} pointerEvents="none">
@@ -338,8 +346,14 @@ export function SystemDatabaseScreen() {
           {statsReport ? (
             <ThemedView
               type="backgroundElement"
-              style={styles.databaseStateCard}>
-              <View style={styles.databaseStateTitleBar}>
+              style={[
+                styles.databaseStateCard,
+                {
+                  backgroundColor: matchingCard.background,
+                  borderColor: matchingCard.band,
+                },
+              ]}>
+              <View style={[styles.databaseStateTitleBar, { backgroundColor: matchingCard.band }]}>
                 <ThemedText type="smallBold" style={styles.databaseStateTitleText}>
                   NOTES OVERVIEW
                 </ThemedText>
@@ -398,45 +412,64 @@ export function SystemDatabaseScreen() {
           ) : null}
 
           {status.type === 'success' ? (
-            <View style={styles.successBanner}>
+            <View
+              style={[
+                styles.successBanner,
+                {
+                  backgroundColor: mainColorFeedback.successMutedBackground,
+                  borderColor: mainColorFeedback.successMutedBorder,
+                },
+              ]}>
               <Pressable
                 onPress={() => setStatus({ type: 'idle' })}
                 hitSlop={8}
                 style={({ pressed }) => [
                   styles.dismissButtonAbsolute,
-                  styles.dismissButtonSuccess,
+                  { backgroundColor: mainColorFeedback.successDismiss },
                   pressed ? styles.dismissPressed : null,
                 ]}>
                 <ThemedText type="smallBold" style={styles.dismissTextOnColor}>
                   ×
                 </ThemedText>
               </Pressable>
-              <ThemedText type="small" style={styles.successText}>
+              <ThemedText type="small" style={[styles.successText, { color: mainColorFeedback.successMutedText }]}>
                 {status.message}
               </ThemedText>
               {status.exportReport ? (
                 <View style={styles.successReportBody}>
                   <View style={styles.successReportRow}>
-                    <ThemedText type="small" style={styles.successReportLabel}>
+                    <ThemedText
+                      type="small"
+                      style={[styles.successReportLabel, { color: mainColorFeedback.successMutedText }]}>
                       File
                     </ThemedText>
-                    <ThemedText type="small" style={styles.successReportValue}>
+                    <ThemedText
+                      type="small"
+                      style={[styles.successReportValue, { color: mainColorFeedback.successMutedText }]}>
                       {status.exportReport.fileName}
                     </ThemedText>
                   </View>
                   <View style={styles.successReportRow}>
-                    <ThemedText type="small" style={styles.successReportLabel}>
+                    <ThemedText
+                      type="small"
+                      style={[styles.successReportLabel, { color: mainColorFeedback.successMutedText }]}>
                       Notes
                     </ThemedText>
-                    <ThemedText type="small" style={styles.successReportValue}>
+                    <ThemedText
+                      type="small"
+                      style={[styles.successReportValue, { color: mainColorFeedback.successMutedText }]}>
                       {status.exportReport.rows}
                     </ThemedText>
                   </View>
                   <View style={styles.successReportRow}>
-                    <ThemedText type="small" style={styles.successReportLabel}>
+                    <ThemedText
+                      type="small"
+                      style={[styles.successReportLabel, { color: mainColorFeedback.successMutedText }]}>
                       Date
                     </ThemedText>
-                    <ThemedText type="small" style={styles.successReportValue}>
+                    <ThemedText
+                      type="small"
+                      style={[styles.successReportValue, { color: mainColorFeedback.successMutedText }]}>
                       {formatExportTimestampForDisplay(status.exportReport.exportedAt)}
                     </ThemedText>
                   </View>
@@ -498,8 +531,8 @@ export function SystemDatabaseScreen() {
                       backgroundColor: isImporting
                         ? theme.backgroundSelected
                         : pressed
-                          ? UIColors.brand.primaryPressed
-                          : UIColors.brand.primary,
+                          ? mainColor.mainColorPressed
+                          : mainColor.mainColor,
                       opacity: isImporting ? 0.6 : 1,
                     },
                   ]}>
@@ -524,8 +557,8 @@ export function SystemDatabaseScreen() {
                       backgroundColor: isExporting
                         ? theme.backgroundSelected
                         : pressed
-                          ? UIColors.brand.primaryPressed
-                          : UIColors.brand.primary,
+                          ? mainColor.mainColorPressed
+                          : mainColor.mainColor,
                       opacity: isExporting ? 0.6 : 1,
                     },
                   ]}>
@@ -563,8 +596,8 @@ export function SystemDatabaseScreen() {
                       backgroundColor: isClearingFavorites
                         ? theme.backgroundSelected
                         : pressed
-                          ? UIColors.danger.softPressed
-                          : UIColors.danger.soft,
+                          ? UIColors.feedback.errorPressed
+                          : UIColors.feedback.error,
                       opacity: isClearingFavorites ? 0.6 : 1,
                     },
                   ]}>
@@ -578,8 +611,8 @@ export function SystemDatabaseScreen() {
                     styles.secondaryAction,
                     {
                       backgroundColor: pressed
-                        ? UIColors.danger.softPressed
-                        : UIColors.danger.soft,
+                        ? UIColors.feedback.errorPressed
+                        : UIColors.feedback.error,
                     },
                   ]}>
                   <ThemedText style={styles.secondaryActionText} numberOfLines={1}>
@@ -597,8 +630,8 @@ export function SystemDatabaseScreen() {
                       backgroundColor: isResettingDatabase
                         ? theme.backgroundSelected
                         : pressed
-                          ? UIColors.danger.softPressed
-                          : UIColors.danger.soft,
+                          ? UIColors.feedback.errorPressed
+                          : UIColors.feedback.error,
                       opacity: isResettingDatabase ? 0.6 : 1,
                     },
                   ]}>
@@ -683,7 +716,6 @@ const styles = StyleSheet.create({
     alignItems: 'stretch',
   },
   headerBar: {
-    backgroundColor: UIColors.brand.primary,
     paddingBottom: Spacing.one + 7,
     paddingHorizontal: Spacing.three,
   },
@@ -697,8 +729,7 @@ const styles = StyleSheet.create({
     zIndex: 1,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 2,
-    marginLeft: -4,
+    gap: Spacing.one,
     paddingVertical: 2,
     paddingRight: Spacing.two,
   },
@@ -819,24 +850,19 @@ const styles = StyleSheet.create({
     gap: Spacing.one,
   },
   successReportLabel: {
-    color: UIColors.feedback.success,
     width: 44,
   },
   successReportValue: {
-    color: UIColors.feedback.success,
     fontWeight: 700,
     flex: 1,
   },
   databaseStateCard: {
     borderRadius: 12,
     borderWidth: 1,
-    backgroundColor: UIColors.noteCards.matching.background,
-    borderColor: UIColors.noteCards.matching.band,
     padding: 0,
     overflow: 'hidden',
   },
   databaseStateTitleBar: {
-    backgroundColor: UIColors.noteCards.matching.band,
     paddingHorizontal: Spacing.two,
     paddingVertical: Spacing.one,
     marginBottom: Spacing.one,
@@ -865,15 +891,12 @@ const styles = StyleSheet.create({
   },
   successBanner: {
     borderRadius: 12,
-    backgroundColor: UIColors.feedback.successBg,
     borderWidth: 1,
-    borderColor: UIColors.feedback.success,
     paddingHorizontal: Spacing.three,
     paddingVertical: Spacing.two,
     paddingRight: Spacing.five,
   },
   successText: {
-    color: UIColors.feedback.success,
     fontWeight: 700,
   },
   errorCard: {
@@ -899,9 +922,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     zIndex: 2,
-  },
-  dismissButtonSuccess: {
-    backgroundColor: UIColors.feedback.success,
   },
   dismissButtonError: {
     backgroundColor: UIColors.feedback.error,

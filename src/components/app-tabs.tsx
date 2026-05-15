@@ -2,10 +2,15 @@ import { Tabs, useRouter } from 'expo-router';
 import React from 'react';
 import { Platform, useColorScheme } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { StackActions } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Colors, Spacing, UIColors } from '@/constants/theme';
+import { useMainColor } from '@/hooks/use-main-color';
 import { APP_ROUTES } from '@/shared/constants/app-routes';
+
+/** Pop System stack to hub when leaving the tab from Settings — avoids a one-frame Settings flash on return. */
+const SETTINGS_ROUTE = 'settings';
 
 const TAB_BAR_BASE_HEIGHT = Platform.OS === 'ios' ? 43 : 47;
 
@@ -18,6 +23,7 @@ const TAB_ICON_SIZE_BOOST_BY_ROUTE: Partial<Record<string, number>> = {
 export default function AppTabs() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  const mainColor = useMainColor();
   const scheme = useColorScheme();
   const colors = Colors[scheme === 'unspecified' ? 'light' : scheme];
   const isDark = scheme === 'dark';
@@ -33,7 +39,7 @@ export default function AppTabs() {
     <Tabs
       screenOptions={({ route }) => ({
         headerShown: false,
-        tabBarActiveTintColor: UIColors.brand.primary,
+        tabBarActiveTintColor: mainColor.mainColor,
         tabBarInactiveTintColor: isDark ? UIColors.neutral.white : UIColors.neutral.black,
         tabBarIcon: ({ color, size }) => {
           const iconBoost = TAB_ICON_SIZE_BOOST_BY_ROUTE[route.name] ?? 0;
@@ -100,12 +106,29 @@ export default function AppTabs() {
       <Tabs.Screen
         name={APP_ROUTES.tools}
         options={{ title: 'SYSTEM' }}
-        listeners={{
+        listeners={({ navigation }) => ({
           tabPress: (event) => {
             event.preventDefault();
             router.replace(`/${APP_ROUTES.tools}`);
           },
-        }}
+          blur: () => {
+            const tabState = navigation.getState();
+            const toolsRoute = tabState.routes.find((r) => r.name === APP_ROUTES.tools) as
+              | { state?: { key: string; index?: number; routes: { name?: string }[] } }
+              | undefined;
+            const stackState = toolsRoute?.state;
+            if (!stackState?.key || !stackState.routes?.length) return;
+            const idx =
+              typeof stackState.index === 'number' ? stackState.index : stackState.routes.length - 1;
+            const top = stackState.routes[idx];
+            if (top?.name === SETTINGS_ROUTE) {
+              navigation.dispatch({
+                ...StackActions.popToTop(),
+                target: stackState.key,
+              });
+            }
+          },
+        })}
       />
       <Tabs.Screen name="note/[id]" options={{ href: null }} />
       <Tabs.Screen name="settings" options={{ href: null }} />

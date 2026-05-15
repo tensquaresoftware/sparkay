@@ -2,14 +2,15 @@ import Constants from 'expo-constants';
 import { useRouter } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Ionicons } from '@expo/vector-icons';
 
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { BottomTabInset, Colors, Spacing, UIColors } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
+import { useMainColor } from '@/hooks/use-main-color';
 import { useTheme } from '@/hooks/use-theme';
 import { getHeaderBarShadowStyle } from '@/shared/styles/header-bar-shadow';
+import { SystemChevronDisc } from '@/features/tools/components/system-chevron-disc';
 
 const appDisplayVersion = Constants.expoConfig?.version ?? '—';
 
@@ -46,8 +47,11 @@ export function SystemHubScreen() {
   const insets = useSafeAreaInsets();
   const theme = useTheme();
   const isDark = useColorScheme() === 'dark';
+  const mainColor = useMainColor();
   const pageBackground =
-    theme.background === Colors.dark.background ? Colors.dark.backgroundSelected : Colors.light.backgroundElement;
+    theme.background === Colors.dark.background
+      ? Colors.dark.backgroundSelected
+      : Colors.light.background;
   const scrollBottomPadding = BottomTabInset + insets.bottom + Spacing.three;
 
   return (
@@ -59,7 +63,11 @@ export function SystemHubScreen() {
       ]}
       stickyHeaderIndices={[0]}>
       <View
-        style={[styles.headerBar, { paddingTop: insets.top + Spacing.half }, getHeaderBarShadowStyle(isDark)]}>
+        style={[
+          styles.headerBar,
+          { paddingTop: insets.top + Spacing.half, backgroundColor: mainColor.mainColor },
+          getHeaderBarShadowStyle(isDark, mainColor),
+        ]}>
         <ThemedText style={styles.headerTitle}>System</ThemedText>
       </View>
       <ThemedView style={[styles.container, { backgroundColor: pageBackground }]}>
@@ -83,12 +91,18 @@ export function SystemHubScreen() {
                   pressed ? styles.hubRowPressed : null,
                 ]}>
                 <View style={styles.hubRowText}>
-                  <ThemedText type="smallBold">{row.title}</ThemedText>
+                  <ThemedText type="smallBold" style={styles.hubRowTitle}>
+                    {row.title}
+                  </ThemedText>
                   <ThemedText type="small" themeColor="textSecondary">
                     {row.subtitle}
                   </ThemedText>
                 </View>
-                <Ionicons name="chevron-forward" size={22} color={UIColors.brand.primary} />
+                <SystemChevronDisc
+                  direction="forward"
+                  mainColor={mainColor.mainColor}
+                  appearance="hub"
+                />
               </Pressable>
             ))}
           </ThemedView>
@@ -111,7 +125,6 @@ const styles = StyleSheet.create({
     alignItems: 'stretch',
   },
   headerBar: {
-    backgroundColor: UIColors.brand.primary,
     paddingBottom: Spacing.one + 7,
     paddingHorizontal: Spacing.three,
   },
@@ -166,5 +179,9 @@ const styles = StyleSheet.create({
     flex: 1,
     gap: 4,
     minWidth: 0,
+  },
+  hubRowTitle: {
+    textTransform: 'uppercase',
+    letterSpacing: 0.6,
   },
 });
