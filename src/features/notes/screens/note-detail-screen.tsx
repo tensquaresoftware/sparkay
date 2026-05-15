@@ -426,14 +426,6 @@ export function NoteDetailScreen() {
 
               <View style={styles.actionsRow}>
                 <Pressable
-                  onPress={handleEdit}
-                  style={({ pressed }) => [
-                    styles.primaryAction,
-                    { backgroundColor: pressed ? mainColor.mainColorPressed : mainColor.mainColor },
-                  ]}>
-                  <ThemedText style={styles.actionText}>Edit</ThemedText>
-                </Pressable>
-                <Pressable
                   onPress={handleDelete}
                   disabled={isDeleting}
                   style={({ pressed }) => [
@@ -447,6 +439,14 @@ export function NoteDetailScreen() {
                     },
                   ]}>
                   <ThemedText style={styles.actionText}>{isDeleting ? 'Deleting…' : 'Delete'}</ThemedText>
+                </Pressable>
+                <Pressable
+                  onPress={handleEdit}
+                  style={({ pressed }) => [
+                    styles.primaryAction,
+                    { backgroundColor: pressed ? mainColor.mainColorPressed : mainColor.mainColor },
+                  ]}>
+                  <ThemedText style={styles.actionText}>Edit</ThemedText>
                 </Pressable>
               </View>
             </>
@@ -557,10 +557,10 @@ const styles = StyleSheet.create({
   content: {
     width: '100%',
     maxWidth: 480,
-    gap: Spacing.two,
+    gap: Spacing.three,
     alignSelf: 'center',
     paddingHorizontal: Spacing.three,
-    marginTop: Spacing.one + 5,
+    marginTop: Spacing.three,
     paddingBottom: Spacing.three,
   },
   sectionCard: {
@@ -568,15 +568,15 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     overflow: 'hidden',
     paddingBottom: Spacing.two,
-    gap: 2,
+    gap: Spacing.two,
   },
   emiSection: {
-    gap: 2,
+    gap: Spacing.two,
   },
   sectionTitleBar: {
     paddingHorizontal: Spacing.two,
     paddingVertical: Spacing.one,
-    marginBottom: Spacing.one,
+    marginBottom: 0,
   },
   sectionTitleBarText: {
     color: UIColors.neutral.white,

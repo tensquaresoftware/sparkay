@@ -18,6 +18,7 @@ import { ThemedView } from '@/components/themed-view';
 import { Collapsible } from '@/components/ui/collapsible';
 import { Colors, Spacing, UIColors } from '@/constants/theme';
 import { useMainColor } from '@/hooks/use-main-color';
+import { useMainColorTextInputCaretProps } from '@/hooks/use-main-color-text-input-caret';
 import {
   getCaptureAutocompleteValues,
   type CaptureAutocompleteValues,
@@ -61,6 +62,7 @@ function Field({
 }) {
   const theme = useTheme();
   const mainColor = useMainColor();
+  const textInputCaretProps = useMainColorTextInputCaretProps();
   const fieldBorderColor =
     theme.background === Colors.light.background ? UIColors.input.borderLight : theme.backgroundSelected;
   const [isFocused, setIsFocused] = useState(false);
@@ -117,12 +119,15 @@ function Field({
           multiline={multiline}
           keyboardType={keyboardType}
           autoFocus={autoFocus}
+          {...textInputCaretProps}
           style={[
             styles.input,
             multiline && styles.inputMultiline,
             value.length > 0 && styles.inputWithClear,
             {
               color: theme.text,
+              /** Match Search bar (`searchInput.borderWidth`) so error rings read clearly. */
+              borderWidth: error ? 2 : 1,
               borderColor: error ? UIColors.feedback.error : fieldBorderColor,
               backgroundColor:
                 theme.background === Colors.dark.background ? Colors.dark.backgroundElement : theme.background,

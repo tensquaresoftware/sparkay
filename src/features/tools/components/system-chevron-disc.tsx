@@ -3,25 +3,26 @@ import { StyleSheet, View } from 'react-native';
 
 import { UIColors } from '@/constants/theme';
 
+/** Matches note-detail nav carets: widen horizontally without mirroring (avoids flaky `scaleX: -1`). */
+const CARET_SCALE_X = 1.28;
+
 type SystemChevronDiscProps = {
   direction: 'back' | 'forward';
   /** Accent primary color from `useMainColor()`. */
   mainColor: string;
   /**
-   * When set, overrides the play triangle color (`hub`: default white; `subPage`: default `mainColor`).
+   * When set, overrides the caret color (`hub`: default white; `subPage`: default `mainColor`).
    */
   symbolColor?: string;
   /**
-   * `hub` — colored disc + white play triangle (System root rows).
-   * `subPage` — white disc + colored triangle (Settings / Database / Debug headers on accent bar).
+   * `hub` — colored disc + white caret (System root rows).
+   * `subPage` — white disc + colored caret (Settings / Database / Debug headers on accent bar).
    */
   appearance: 'hub' | 'subPage';
   diameter?: number;
 };
 
 const DEFAULT_DIAMETER = 22;
-/** Slightly smaller ratio so the play glyph sits comfortably in the circle. */
-const ICON_SIZE_RATIO = 0.48;
 
 export function SystemChevronDisc({
   direction,
@@ -30,7 +31,8 @@ export function SystemChevronDisc({
   appearance,
   diameter = DEFAULT_DIAMETER,
 }: SystemChevronDiscProps) {
-  const iconSize = Math.round(diameter * ICON_SIZE_RATIO);
+  const iconSize = Math.max(12, Math.round(diameter * 0.52));
+  const iconName = direction === 'back' ? 'caret-back' : 'caret-forward';
   const discColor = appearance === 'hub' ? mainColor : UIColors.neutral.white;
   const symbolColor =
     symbolColorProp ?? (appearance === 'hub' ? UIColors.neutral.white : mainColor);
@@ -47,12 +49,12 @@ export function SystemChevronDisc({
         },
       ]}>
       <Ionicons
-        name="play"
+        name={iconName}
         size={iconSize}
         color={symbolColor}
         style={[
-          styles.playTriangle,
-          direction === 'back' ? styles.playLeft : styles.playRight,
+          styles.caretWide,
+          direction === 'back' ? styles.caretBackInDisc : styles.caretForwardInDisc,
         ]}
       />
     </View>
@@ -64,13 +66,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  /** Same family as note-detail navigation: Ionicons play triangle, direction via flip + nudge. */
-  playTriangle: {},
-  playRight: {
-    marginLeft: 2,
+  caretWide: {
+    transform: [{ scaleX: CARET_SCALE_X }],
   },
-  playLeft: {
-    transform: [{ scaleX: -1 }],
+  caretBackInDisc: {
     marginRight: 2,
+  },
+  caretForwardInDisc: {
+    marginLeft: 2,
   },
 });

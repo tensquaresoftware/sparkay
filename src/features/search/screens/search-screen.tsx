@@ -23,6 +23,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { APP_ROUTES } from '@/shared/constants/app-routes';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useMainColor } from '@/hooks/use-main-color';
+import { useMainColorTextInputCaretProps } from '@/hooks/use-main-color-text-input-caret';
 import { getHeaderBarShadowStyle } from '@/shared/styles/header-bar-shadow';
 
 export function SearchScreen() {
@@ -36,6 +37,7 @@ export function SearchScreen() {
   const insets = useSafeAreaInsets();
   const isDark = useColorScheme() === 'dark';
   const mainColor = useMainColor();
+  const textInputCaretProps = useMainColorTextInputCaretProps();
   const disabledHistoryButtonBg = isDark
     ? UIColors.state.disabledPrimaryBackgroundDark
     : UIColors.state.disabledPrimaryBackgroundLight;
@@ -145,6 +147,7 @@ export function SearchScreen() {
               autoCapitalize="none"
               placeholder="Use keywords & filters"
               placeholderTextColor={Colors.light.textSecondary}
+              {...textInputCaretProps}
               style={[
                 styles.searchInput,
                 {
