@@ -63,41 +63,71 @@ const FIELD_LABELS: Record<SearchTagField, string> = {
   comments: 'Comments',
 };
 
-const EXAMPLE_QUERIES: readonly { title: string; query: string; note: string }[] = [
+type HelpExampleQuery =
+  | {
+      title: string;
+      note: string;
+      kind: 'operators';
+      operatorLabel: string;
+      query: string;
+    }
+  | {
+      title: string;
+      note: string;
+      kind: 'filters';
+      queryShort: string;
+      queryLong: string;
+    };
+
+const EXAMPLE_QUERIES: readonly HelpExampleQuery[] = [
   {
-    title: 'Artist contains text',
-    query: 'ar:queen',
-    note: 'Matches notes whose artist normalizes to contain “queen”.',
+    kind: 'operators',
+    title: 'Optional keywords (OR)',
+    operatorLabel: 'Natural keyword search',
+    query: 'vinyl sampling',
+    note: 'Each word is an option: a note appears in the results if any of these terms is found in searchable text. Use +vinyl +sampling when every term must match.',
   },
   {
-    title: 'Quoted multi-word value',
-    query: 'artist:"depeche mode"',
-    note: 'Spaces inside quotes stay in the value; accent marks are folded when matching.',
-  },
-  {
+    kind: 'operators',
     title: 'Required and excluded keywords',
+    operatorLabel: 'Inclusion & exclusion operators',
     query: '+guitar -drum',
-    note: '+ means the word must appear; − means it must not. Other words are optional (OR-style).',
+    note: 'Matches notes that must include “guitar” and must not include “drum”. Other words are optional (OR-style).',
   },
   {
+    kind: 'filters',
+    title: 'Artist contains text',
+    queryShort: 'ar:goldie',
+    queryLong: 'artist:goldie',
+    note: 'Matches notes whose artist normalizes to contain “goldie”.',
+  },
+  {
+    kind: 'filters',
+    title: 'Quoted multi-word value',
+    queryShort: 'ar:"aes dana"',
+    queryLong: 'artist:"aes dana"',
+    note: 'Matches notes whose artist is the full phrase “aes dana”; spaces inside quotes stay in the value. Accent marks are folded when matching.',
+  },
+  {
+    kind: 'filters',
+    title: 'Exclude a filter',
+    queryShort: '-g:metal',
+    queryLong: '-genre:metal',
+    note: 'Excludes notes that match this structured filter (genre contains “metal”). This is not the same as −metal, which searches for the word “metal” anywhere in searchable text.',
+  },
+  {
+    kind: 'filters',
     title: 'Combine filters and keywords',
-    query: 'ny:2024 g:jazz live',
-    note: 'Note year 2024, genre jazz, and the word “live” as an optional term.',
+    queryShort: 'ny:2024 g:jazz live',
+    queryLong: 'noteyear:2024 genre:jazz live',
+    note: 'Note created on 2024, genre jazz, and the word “live” as an optional term.',
   },
   {
-    title: 'Exclude compilations (short boolean)',
-    query: '-c:y',
-    note: 'Short aliases c and m only accept y or n after the colon.',
-  },
-  {
-    title: 'Require non-compilation (long boolean)',
-    query: 'compilation:no',
-    note: 'Long aliases compilation and mix accept yes or no.',
-  },
-  {
-    title: 'Negated filter',
-    query: '-al:remix',
-    note: 'Leading + / − on a filter excludes or keeps the structured match.',
+    kind: 'filters',
+    title: 'Operators, keywords, and filters',
+    queryShort: '+chorus +pad -sidechain g:ambient c:n m:y',
+    queryLong: '+chorus +pad -sidechain genre:ambient compilation:no mix:yes',
+    note: 'Must include “chorus” and “pad”, must not include “sidechain”, genre ambient, non-compilation releases (c:n / compilation:no), and mix tracks (m:y / mix:yes). Short booleans use y or n; long booleans use yes or no.',
   },
 ];
 
@@ -547,7 +577,7 @@ export function HelpScreen() {
                         Excluded: the note must not contain this word.
                       </ThemedText>
                       <ThemedText type="smallBold" style={[styles.bulletLead, { color: recentCard.valueText }]}>
-                        &quot;…&quot;
+                        &quot;some words&quot;
                       </ThemedText>
                       <ThemedText type="small" style={[styles.bulletBody, { color: recentCaptionColor }]}>
                         Double quotes group spaces: only text inside quotes is one token. Close every opening quote or
@@ -599,16 +629,16 @@ export function HelpScreen() {
                           plain tokens unless noted.
                         </ThemedText>
                         <ThemedText type="small" style={[styles.filtersAlignedText, { color: recentCaptionColor }]}>
-                          Accent-insensitive text. Multi-word values: wrap in double quotes, e.g. title:&quot;love
-                          song&quot;.
+                          Accent-insensitive text. Multi-word values: wrap in double quotes, e.g.
+                          title:&quot;it's my life&quot;.
                         </ThemedText>
                         <ThemedText type="small" style={[styles.filtersAlignedText, { color: recentCaptionColor }]}>
                           Boolean filters (Compilation, Mix): short aliases (c, m) accept y or n; long aliases accept
                           yes or no.
                         </ThemedText>
                         <ThemedText type="small" style={[styles.filtersAlignedText, { color: recentCaptionColor }]}>
-                          Time filters (Start time, End time, Duration): use hh:mm:ss in search (e.g. 01:05:30). In
-                          Capture, mm:ss entry is also accepted; values are stored as hh:mm:ss.
+                          Time filters (Start time, End time, Duration): use hh:mm:ss in search (e.g. 01:05:30). While
+                          capturing a note, mm:ss entry is also accepted; values are stored as hh:mm:ss.
                         </ThemedText>
                         {SEARCH_HELP_TAG_GROUPS.map((group) => (
                           <FilterTableSection
@@ -657,17 +687,63 @@ export function HelpScreen() {
                   </Pressable>
                   {subsectionOpen.examples ? (
                     <View style={[styles.nestedAccordionBody, styles.searchHelpSubsectionBody, { backgroundColor: nestedAccordionBodyBg }]}>
-                      {EXAMPLE_QUERIES.map((ex) => (
+                      {EXAMPLE_QUERIES.map((ex, index) => (
                         <View
                           key={ex.title}
-                          style={[styles.exampleBlock, { borderBottomColor: neutralCardBorder }]}>
-                          <ThemedText type="smallBold" style={{ color: recentCard.valueText }}>
+                          style={[
+                            styles.exampleBlock,
+                            index < EXAMPLE_QUERIES.length - 1
+                              ? { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: neutralCardBorder }
+                              : null,
+                          ]}>
+                          <ThemedText type="smallBold" style={{ color: UIColors.brand.primary }}>
                             {ex.title}
                           </ThemedText>
-                          <ThemedText type="small" style={[styles.monoLine, { color: recentCard.valueText }]} selectable>
-                            {ex.query}
-                          </ThemedText>
-                          <ThemedText type="small" style={{ color: recentCaptionColor }}>
+                          {ex.kind === 'operators' ? (
+                            <>
+                              <ThemedText
+                                type="small"
+                                style={[styles.exampleFilterKind, { color: recentCaptionColor }]}>
+                                {ex.operatorLabel}
+                              </ThemedText>
+                              <ThemedText
+                                type="small"
+                                style={[styles.monoLine, { color: recentCard.valueText }]}
+                                selectable>
+                                {ex.query}
+                              </ThemedText>
+                            </>
+                          ) : (
+                            <>
+                              <ThemedText
+                                type="small"
+                                style={[styles.exampleFilterKind, { color: recentCaptionColor }]}>
+                                Short filter
+                              </ThemedText>
+                              <ThemedText
+                                type="small"
+                                style={[styles.monoLine, { color: recentCard.valueText }]}
+                                selectable>
+                                {ex.queryShort}
+                              </ThemedText>
+                              <ThemedText
+                                type="small"
+                                style={[
+                                  styles.exampleFilterKind,
+                                  styles.exampleFilterKindSpaced,
+                                  { color: recentCaptionColor },
+                                ]}>
+                                Long filter
+                              </ThemedText>
+                              <ThemedText
+                                type="small"
+                                style={[styles.monoLine, { color: recentCard.valueText }]}
+                                selectable>
+                                {ex.queryLong}
+                              </ThemedText>
+                            </>
+                          )}
+                          <ThemedText type="small" style={[styles.exampleNote, { color: recentCaptionColor }]}>
                             {ex.note}
                           </ThemedText>
                         </View>
@@ -975,6 +1051,14 @@ const styles = StyleSheet.create({
   exampleBlock: {
     gap: Spacing.half,
     paddingBottom: Spacing.two,
-    borderBottomWidth: StyleSheet.hairlineWidth,
+  },
+  exampleFilterKind: {
+    marginTop: Spacing.half,
+  },
+  exampleFilterKindSpaced: {
+    marginTop: Spacing.one + Spacing.half,
+  },
+  exampleNote: {
+    marginTop: Spacing.half,
   },
 });
