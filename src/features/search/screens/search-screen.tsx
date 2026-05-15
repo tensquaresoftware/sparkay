@@ -24,6 +24,7 @@ import { APP_ROUTES } from '@/shared/constants/app-routes';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useMainColor } from '@/hooks/use-main-color';
 import { useMainColorTextInputCaretProps } from '@/hooks/use-main-color-text-input-caret';
+import { useTheme } from '@/hooks/use-theme';
 import { getHeaderBarShadowStyle } from '@/shared/styles/header-bar-shadow';
 
 export function SearchScreen() {
@@ -36,11 +37,15 @@ export function SearchScreen() {
   const { query, setQuery, filteredNotes, hasQuery, warnings } = useSearch(notes);
   const insets = useSafeAreaInsets();
   const isDark = useColorScheme() === 'dark';
+  const theme = useTheme();
   const mainColor = useMainColor();
   const textInputCaretProps = useMainColorTextInputCaretProps();
-  const disabledHistoryButtonBg = isDark
-    ? UIColors.state.disabledPrimaryBackgroundDark
-    : UIColors.state.disabledPrimaryBackgroundLight;
+  const inactiveFilledButtonBg =
+    theme.background === Colors.dark.background
+      ? UIColors.state.inactiveFilledCapsuleBackgroundDark
+      : theme.backgroundSelected;
+  const inactiveFilledButtonLabelColor =
+    theme.background === Colors.dark.background ? UIColors.state.inactiveFilledCapsuleLabelDark : theme.textSecondary;
   const listDisplayMode = useListDisplayMode();
   const recentQueries = useSearchQueryHistory();
   const historyHydrated = useSearchQueryHistoryHydrated();
@@ -215,14 +220,20 @@ export function SearchScreen() {
                     styles.saveCurrentButton,
                     {
                       backgroundColor: !canSaveCurrentQuery
-                        ? disabledHistoryButtonBg
+                        ? inactiveFilledButtonBg
                         : pressed
                           ? mainColor.mainColorPressed
                           : mainColor.mainColor,
+                      opacity: !canSaveCurrentQuery ? 0.55 : 1,
                     },
                     pressed && canSaveCurrentQuery ? styles.clearRecentQueriesPressed : null,
                   ]}>
-                  <ThemedText type="small" style={styles.historyButtonText}>
+                  <ThemedText
+                    type="small"
+                    style={[
+                      styles.historyButtonText,
+                      { color: !canSaveCurrentQuery ? inactiveFilledButtonLabelColor : UIColors.neutral.white },
+                    ]}>
                     Save Current
                   </ThemedText>
                 </Pressable>
@@ -236,14 +247,20 @@ export function SearchScreen() {
                     styles.clearAllHistoryButton,
                     {
                       backgroundColor: !canClearHistory
-                        ? disabledHistoryButtonBg
+                        ? inactiveFilledButtonBg
                         : pressed
                           ? mainColor.mainColorPressed
                           : mainColor.mainColor,
+                      opacity: !canClearHistory ? 0.55 : 1,
                     },
                     pressed && canClearHistory ? styles.clearRecentQueriesPressed : null,
                   ]}>
-                  <ThemedText type="small" style={styles.historyButtonText}>
+                  <ThemedText
+                    type="small"
+                    style={[
+                      styles.historyButtonText,
+                      { color: !canClearHistory ? inactiveFilledButtonLabelColor : UIColors.neutral.white },
+                    ]}>
                     Clear All
                   </ThemedText>
                 </Pressable>

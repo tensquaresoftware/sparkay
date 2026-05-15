@@ -261,8 +261,12 @@ export function CaptureForm({
     touched,
     validationErrors,
   } = form;
-  const disabledBackground = theme.backgroundSelected;
-  const disabledText = theme.textSecondary;
+  const disabledBackground =
+    theme.background === Colors.dark.background
+      ? UIColors.state.inactiveFilledCapsuleBackgroundDark
+      : theme.backgroundSelected;
+  const disabledText =
+    theme.background === Colors.dark.background ? UIColors.state.inactiveFilledCapsuleLabelDark : theme.textSecondary;
   const accentLabelColor = UIColors.neutral.black;
   const accentBlockStyle = useMemo(
     () => ({

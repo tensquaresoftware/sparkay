@@ -30,7 +30,7 @@ export const Colors = {
   },
   dark: {
     text: '#ffffff',
-    background: '#202226',
+    background: '#1C1E22',
     backgroundElement: '#000000',
     backgroundSelected: '#2E3135',
     textSecondary: '#B0B4BA',
@@ -83,6 +83,11 @@ export const UIColors = {
      */
     disabledPrimaryBackgroundDark: '#6E788A',
     disabledPrimaryBackgroundLight: '#8A939F',
+    /**
+     * Disabled filled pills (Capture Save/Reset, Search Recent Queries): slightly lighter than `Colors.dark.backgroundSelected` / `textSecondary` so inactive chrome reads clearer on dark canvas.
+     */
+    inactiveFilledCapsuleBackgroundDark: '#3E434A',
+    inactiveFilledCapsuleLabelDark: '#C6CBD3',
   },
   splash: {
     gradientStart: '#3C9FFE',
