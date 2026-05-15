@@ -145,7 +145,7 @@ export function SearchScreen() {
                       : UIColors.brand.secondary,
                   color: UIColors.neutral.black,
                   borderColor: UIColors.brand.primary,
-                  paddingRight: showClearQuery ? 38 : showSearchHelpCapsule ? 112 : Spacing.two,
+                  paddingRight: showClearQuery ? 38 : showSearchHelpCapsule ? 60 : Spacing.two,
                 },
               ]}
             />
@@ -169,13 +169,14 @@ export function SearchScreen() {
                 }
                 hitSlop={10}
                 accessibilityRole="button"
-                accessibilityLabel="Open search help"
+                accessibilityLabel="Open help"
                 style={({ pressed }) => [
+                  styles.saveCurrentButton,
                   styles.searchHelpCapsule,
-                  pressed ? styles.searchHelpCapsulePressed : null,
+                  pressed ? styles.clearRecentQueriesPressed : null,
                 ]}>
-                <ThemedText type="smallBold" style={styles.searchHelpCapsuleText}>
-                  Search Help
+                <ThemedText type="small" style={styles.historyButtonText}>
+                  Help
                 </ThemedText>
               </Pressable>
             ) : null}
@@ -433,22 +434,7 @@ const styles = StyleSheet.create({
   searchHelpCapsule: {
     position: 'absolute',
     right: Spacing.two,
-    top: 5,
-    bottom: 5,
-    justifyContent: 'center',
-    alignItems: 'center',
-    paddingHorizontal: Spacing.two + 4,
-    borderRadius: 999,
-    backgroundColor: UIColors.brand.primary,
-    minWidth: 96,
-  },
-  searchHelpCapsulePressed: {
-    backgroundColor: UIColors.brand.primaryPressed,
-  },
-  searchHelpCapsuleText: {
-    color: UIColors.neutral.white,
-    fontSize: 11,
-    letterSpacing: 0.2,
+    top: 7,
   },
   recentQueriesSection: {
     gap: Spacing.one,

@@ -35,6 +35,9 @@ type HelpScrollTarget =
 /** Matches table row inner padding so copy lines up with the FILTER column. */
 const FILTER_TABLE_ROW_PADDING = Spacing.one + 2;
 const FILTER_TABLE_TEXT_INSET = FILTER_TABLE_ROW_PADDING + 1;
+/** Lighter than `UIColors.input.borderLight` for Help filter tables in light theme. */
+const FILTER_TABLE_BORDER_LIGHT = '#D8DDE5';
+const FILTER_TABLE_ROW_STRIPE_LIGHT = '#F1F3F6';
 
 type SearchSubsectionKey = 'operators' | 'filters' | 'examples' | 'troubleshooting';
 
@@ -177,7 +180,7 @@ function FilterReferenceTable({
   tableBorderColor,
 }: FilterReferenceTableProps) {
   const rowEven = isDark ? Colors.dark.background : Colors.light.background;
-  const rowOdd = isDark ? Colors.dark.backgroundElement : '#E8EBF0';
+  const rowOdd = isDark ? Colors.dark.backgroundElement : FILTER_TABLE_ROW_STRIPE_LIGHT;
   const headerBg = isDark ? UIColors.noteCards.recent.dark.band : UIColors.noteCards.recent.light.band;
   const headerText = UIColors.neutral.white;
   const visibleFields = fields.filter((field) => {
@@ -422,6 +425,7 @@ export function HelpScreen() {
   const pageBackground =
     theme.background === Colors.dark.background ? Colors.dark.backgroundSelected : Colors.light.backgroundElement;
   const nestedAccordionBodyBg = isDark ? recentCard.background : Colors.light.background;
+  const filterTableBorderColor = isDark ? neutralCardBorder : FILTER_TABLE_BORDER_LIGHT;
   const scrollBottomPadding = BottomTabInset + insets.bottom + Spacing.three;
 
   return (
@@ -618,7 +622,7 @@ export function HelpScreen() {
                             intro={group.intro}
                             introAfterTable={group.introAfterTable}
                             footnoteColor={recentCaptionColor}
-                            tableBorderColor={neutralCardBorder}
+                            tableBorderColor={filterTableBorderColor}
                           />
                         ))}
                       </View>
