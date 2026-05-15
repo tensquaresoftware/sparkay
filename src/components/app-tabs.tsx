@@ -48,6 +48,7 @@ export default function AppTabs() {
           height: TAB_BAR_BASE_HEIGHT + insets.bottom,
           paddingTop: Spacing.three - Spacing.two,
           paddingBottom: Math.max(insets.bottom, Spacing.two),
+          paddingHorizontal: Spacing.two,
           shadowColor: isDark ? UIColors.shadow.dark : UIColors.shadow.light,
           shadowOffset: { width: 0, height: isDark ? -3 : -2 },
           shadowOpacity: isDark ? 0.2 : 0.14,
