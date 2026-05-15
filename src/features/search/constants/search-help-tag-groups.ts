@@ -7,13 +7,22 @@ import type { SearchTagField } from '@/features/search/services/query-parser';
 export const SEARCH_HELP_TAG_GROUPS: readonly {
   readonly category: string;
   readonly fields: readonly SearchTagField[];
+  readonly intro?: string;
+  /** When set with `intro`, show the note below the table instead of above. */
+  readonly introAfterTable?: boolean;
 }[] = [
-  { category: 'Note dates', fields: ['noteYear', 'noteMonth', 'noteDate', 'noteDay'] },
-  { category: 'Artist & release text', fields: ['artist', 'album', 'title', 'genre', 'description'] },
-  { category: 'Event time', fields: ['startTime', 'endTime'] },
-  { category: 'Track & catalog', fields: ['trackNumber', 'duration', 'tempo', 'label', 'releaseYear'] },
-  { category: 'Flags', fields: ['isCompilation', 'isMix'] },
-  { category: 'Comments', fields: ['comments'] },
+  { category: 'MUSICAL WORK', fields: ['artist', 'album', 'title', 'genre'] },
+  { category: 'MUSICAL EVENT', fields: ['description', 'startTime', 'endTime', 'comments'] },
+  {
+    category: 'TRACK INFOS',
+    fields: ['trackNumber', 'duration', 'tempo', 'label', 'releaseYear', 'isCompilation', 'isMix'],
+  },
+  {
+    category: 'NOTE DATES',
+    intro: 'These filters apply to each note’s creation date.',
+    introAfterTable: true,
+    fields: ['noteDate', 'noteYear', 'noteMonth', 'noteDay'],
+  },
 ] as const;
 
 type GroupedField = (typeof SEARCH_HELP_TAG_GROUPS)[number]['fields'][number];

@@ -24,28 +24,32 @@ import { getHeaderBarShadowStyle } from '@/shared/styles/header-bar-shadow';
 
 const SEARCH_SECTION_ID = 'search-reference';
 
+/** Matches table row inner padding so copy lines up with the FILTER column. */
+const FILTER_TABLE_ROW_PADDING = Spacing.one + 2;
+const FILTER_TABLE_TEXT_INSET = FILTER_TABLE_ROW_PADDING + 1;
+
 type SearchSubsectionKey = 'operators' | 'filters' | 'examples' | 'troubleshooting';
 
 const FIELD_LABELS: Record<SearchTagField, string> = {
-  noteYear: 'Calendar year of the note',
-  noteMonth: 'Month of the note (1–12)',
-  noteDate: 'Full note date',
-  noteDay: 'Day of month of the note',
-  artist: 'Artist name',
-  album: 'Album name',
-  title: 'Track / work title',
+  noteYear: 'Year',
+  noteMonth: 'Month',
+  noteDate: 'Full date',
+  noteDay: 'Day of month',
+  artist: 'Artist',
+  album: 'Album',
+  title: 'Title',
   genre: 'Genre',
-  description: 'Note / event description',
-  startTime: 'Event start time',
-  endTime: 'Event end time',
-  trackNumber: 'Track number',
+  description: 'Description',
+  startTime: 'Start time',
+  endTime: 'End time',
+  trackNumber: 'Track #',
   duration: 'Duration',
-  tempo: 'Tempo / BPM',
-  label: 'Record label',
-  releaseYear: 'Original release year',
-  isCompilation: 'Compilation flag',
-  isMix: 'Mix flag',
-  comments: 'Comments text',
+  tempo: 'Tempo',
+  label: 'Label',
+  releaseYear: 'Year',
+  isCompilation: 'Compilation',
+  isMix: 'Mix',
+  comments: 'Comments',
 };
 
 const EXAMPLE_QUERIES: readonly { title: string; query: string; note: string }[] = [
@@ -86,15 +90,170 @@ const EXAMPLE_QUERIES: readonly { title: string; query: string; note: string }[]
   },
 ];
 
-function formatAliasList(aliases: readonly string[]) {
-  return aliases.map((a) => `${a}:`).join(' · ');
+function splitShortLongAliases(aliases: readonly string[]): { short: string; long: string } {
+  if (aliases.length === 0) {
+    return { short: '—', long: '—' };
+  }
+  if (aliases.length === 1) {
+    return { short: `${aliases[0]}:`, long: '—' };
+  }
+  const sorted = [...aliases].sort((a, b) => a.length - b.length || a.localeCompare(b));
+  return {
+    short: `${sorted[0]}:`,
+    long: `${sorted[sorted.length - 1]}:`,
+  };
 }
 
-function valueHintForField(field: SearchTagField): string {
-  if (field === 'isCompilation' || field === 'isMix') {
-    return 'Short form (c, m): use y or n. Long form (compilation, mix): use yes or no.';
-  }
-  return 'Accent-insensitive text. Multi-word values: wrap in double quotes, e.g. title:"love song".';
+type FilterReferenceTableProps = {
+  fields: readonly SearchTagField[];
+  aliasMap: ReadonlyMap<SearchTagField, readonly string[]>;
+  isDark: boolean;
+  labelColor: string;
+  captionColor: string;
+  tableBorderColor: string;
+};
+
+type FilterTableSectionProps = FilterReferenceTableProps & {
+  category: string;
+  intro?: string;
+  introAfterTable?: boolean;
+  footnoteColor: string;
+};
+
+function FilterTableSection({
+  category,
+  fields,
+  aliasMap,
+  isDark,
+  labelColor,
+  captionColor,
+  intro,
+  introAfterTable,
+  footnoteColor,
+  tableBorderColor,
+}: FilterTableSectionProps) {
+  return (
+    <View style={styles.filterGroup}>
+      <View style={styles.filterTableTab}>
+        <ThemedText
+          type="small"
+          allowFontScaling={false}
+          maxFontSizeMultiplier={1}
+          style={styles.filterTableTabTitle}>
+          {category}
+        </ThemedText>
+      </View>
+      <FilterReferenceTable
+        fields={fields}
+        aliasMap={aliasMap}
+        isDark={isDark}
+        labelColor={labelColor}
+        captionColor={captionColor}
+        tableBorderColor={tableBorderColor}
+      />
+      {intro && introAfterTable ? (
+        <ThemedText type="small" style={[styles.filterTableFootnote, styles.filtersAlignedText, { color: footnoteColor }]}>
+          {intro}
+        </ThemedText>
+      ) : null}
+    </View>
+  );
+}
+
+function FilterReferenceTable({
+  fields,
+  aliasMap,
+  isDark,
+  labelColor,
+  captionColor,
+  tableBorderColor,
+}: FilterReferenceTableProps) {
+  const rowEven = isDark ? Colors.dark.background : Colors.light.background;
+  const rowOdd = isDark ? Colors.dark.backgroundElement : '#E8EBF0';
+  const headerBg = isDark ? UIColors.noteCards.recent.dark.band : UIColors.noteCards.recent.light.band;
+  const headerText = UIColors.neutral.white;
+  const visibleFields = fields.filter((field) => {
+    const aliases = aliasMap.get(field);
+    return Boolean(aliases?.length);
+  });
+
+  return (
+    <View>
+      <View style={[styles.filterTableRow, styles.filterTableHeaderRow, { backgroundColor: headerBg }]}>
+        <View style={styles.filterTableHeaderFilterCol}>
+          <ThemedText
+            type="small"
+            allowFontScaling={false}
+            maxFontSizeMultiplier={1}
+            style={[styles.filterTableHeaderLabel, { color: headerText }]}>
+            Filter
+          </ThemedText>
+        </View>
+        <View style={styles.filterTableShortAliasCol}>
+          <ThemedText
+            type="small"
+            allowFontScaling={false}
+            maxFontSizeMultiplier={1}
+            style={[styles.filterTableHeaderLabel, { color: headerText }]}>
+            Short
+          </ThemedText>
+        </View>
+        <View style={styles.filterTableLongAliasCol}>
+          <ThemedText
+            type="small"
+            allowFontScaling={false}
+            maxFontSizeMultiplier={1}
+            style={[styles.filterTableHeaderLabel, { color: headerText }]}>
+            Long
+          </ThemedText>
+        </View>
+      </View>
+      <View style={[styles.filterTableBody, { borderColor: tableBorderColor }]}>
+        <View style={styles.filterTableBodyClip}>
+      {visibleFields.map((field, index) => {
+        const aliases = aliasMap.get(field);
+        if (!aliases?.length) {
+          return null;
+        }
+        const { short, long } = splitShortLongAliases(aliases);
+        const rowBg = index % 2 === 0 ? rowEven : rowOdd;
+        const isLastRow = index === visibleFields.length - 1;
+        return (
+          <View
+            key={field}
+            style={[
+              styles.filterTableRow,
+              { backgroundColor: rowBg },
+              !isLastRow && { borderBottomWidth: 1, borderBottomColor: tableBorderColor },
+            ]}>
+            <ThemedText type="small" style={[styles.filterTableFilterCell, { color: labelColor }]}>
+              {FIELD_LABELS[field]}
+            </ThemedText>
+            <View style={styles.filterTableShortAliasCol}>
+              <ThemedText
+                type="small"
+                numberOfLines={1}
+                style={[styles.filterTableAliasText, styles.monoLine, { color: captionColor }]}
+                selectable>
+                {short}
+              </ThemedText>
+            </View>
+            <View style={styles.filterTableLongAliasCol}>
+              <ThemedText
+                type="small"
+                numberOfLines={1}
+                style={[styles.filterTableAliasText, styles.monoLine, { color: captionColor }]}
+                selectable>
+                {long}
+              </ThemedText>
+            </View>
+          </View>
+        );
+      })}
+        </View>
+      </View>
+    </View>
+  );
 }
 
 function runAccordionLayoutAnimation() {
@@ -205,6 +364,7 @@ export function HelpScreen() {
     theme.background === Colors.dark.background ? Colors.dark.textSecondary : Colors.light.textSecondary;
   const pageBackground =
     theme.background === Colors.dark.background ? Colors.dark.backgroundSelected : Colors.light.backgroundElement;
+  const nestedAccordionBodyBg = isDark ? recentCard.background : Colors.light.background;
   const scrollBottomPadding = BottomTabInset + insets.bottom + Spacing.three;
 
   return (
@@ -235,8 +395,16 @@ export function HelpScreen() {
             </View>
             <View style={[styles.sectionBody, { backgroundColor: matchingCard.background }]}>
               <ThemedText type="small" style={{ color: matchingCard.captionText }}>
-                Sparkae is for music producers and curious listeners: capture sparks of inspiration—tracks, gigs,
-                references—and find them again with search and structured filters.
+                Sparkae helps music producers, sound professionals, and curious listeners keep musical creativity within
+                reach.
+              </ThemedText>
+              <ThemedText type="small" style={{ color: matchingCard.captionText }}>
+                Turn sparks of inspiration — Tracks, Gigs, References, etc. — into notes: each one can describe a musical
+                event that matters to you in plain language, plus free comments for anything else on your mind.
+              </ThemedText>
+              <ThemedText type="small" style={{ color: matchingCard.captionText }}>
+                When you need to act on a feeling or a direction, structured search and filters bring the right notes back
+                fast. Re-reading those notes can reignite your creative momentum.
               </ThemedText>
             </View>
           </ThemedView>
@@ -269,10 +437,10 @@ export function HelpScreen() {
                 <ThemedText type="small" style={[styles.searchHelpIntro, { color: matchingCard.captionText }]}>
                   Search combines free-text tokens with optional structured filters. Tokens match in a forgiving way
                   (accents folded, case-insensitive). Several optional words act like OR: a note matches if any of them
-                  hit, unless you use + or − rules below.
+                  hit, unless you use + or − operators.
                 </ThemedText>
 
-                <View style={[styles.nestedAccordion, { borderColor: recentCard.band }]}>
+                <View style={[styles.nestedAccordion, { borderColor: neutralCardBorder }]}>
                   <Pressable
                     onPress={() => toggleSubsection('operators')}
                     accessibilityRole="button"
@@ -295,7 +463,7 @@ export function HelpScreen() {
                     </View>
                   </Pressable>
                   {subsectionOpen.operators ? (
-                    <View style={[styles.nestedAccordionBody, { backgroundColor: recentCard.background }]}>
+                    <View style={[styles.nestedAccordionBody, styles.searchHelpSubsectionBody, { backgroundColor: nestedAccordionBodyBg }]}>
                       <ThemedText type="smallBold" style={[styles.bulletLead, { color: recentCard.valueText }]}>
                         Plain word
                       </ThemedText>
@@ -306,13 +474,13 @@ export function HelpScreen() {
                         +word
                       </ThemedText>
                       <ThemedText type="small" style={[styles.bulletBody, { color: recentCaptionColor }]}>
-                        Required: the note must contain this term somewhere in searchable text.
+                        Required: the note must contain this word somewhere in searchable text.
                       </ThemedText>
                       <ThemedText type="smallBold" style={[styles.bulletLead, { color: recentCard.valueText }]}>
                         −word
                       </ThemedText>
                       <ThemedText type="small" style={[styles.bulletBody, { color: recentCaptionColor }]}>
-                        Excluded: the note must not contain this term.
+                        Excluded: the note must not contain this word.
                       </ThemedText>
                       <ThemedText type="smallBold" style={[styles.bulletLead, { color: recentCard.valueText }]}>
                         &quot;…&quot;
@@ -325,15 +493,15 @@ export function HelpScreen() {
                         filter:value
                       </ThemedText>
                       <ThemedText type="small" style={[styles.bulletBody, { color: recentCaptionColor }]}>
-                        Structured filter: alias (short or long), colon, then value. Prefix +filter: or −filter: to
-                        require or exclude that match.
+                        Structured filter: alias (short or long), colon, then value. Prefix +filter:value or −filter:value
+                        to require or exclude that match.
                       </ThemedText>
                     </View>
                   ) : null}
                 </View>
 
                 <View nativeID={SEARCH_SECTION_ID} style={styles.filtersAnchor}>
-                  <View style={[styles.nestedAccordion, { borderColor: recentCard.band }]}>
+                  <View style={[styles.nestedAccordion, { borderColor: neutralCardBorder }]}>
                     <Pressable
                       onPress={() => toggleSubsection('filters')}
                       accessibilityRole="button"
@@ -356,51 +524,46 @@ export function HelpScreen() {
                       </View>
                     </Pressable>
                     {subsectionOpen.filters ? (
-                      <View style={[styles.nestedAccordionBody, { backgroundColor: recentCard.background }]}>
-                        <ThemedText type="small" style={[styles.sectionIntro, { color: recentCaptionColor }]}>
-                          Every supported filter is listed below with all parser aliases (short and long). Values are
-                          normalized like plain tokens unless noted.
+                      <View style={[styles.nestedAccordionBody, styles.filtersSubsectionBody, { backgroundColor: nestedAccordionBodyBg }]}>
+                        <ThemedText
+                          type="small"
+                          style={[styles.sectionIntro, styles.filtersAlignedText, { color: recentCaptionColor }]}>
+                          Every supported filter is listed below with short and long aliases. Values are normalized like
+                          plain tokens unless noted.
+                        </ThemedText>
+                        <ThemedText type="small" style={[styles.filtersAlignedText, { color: recentCaptionColor }]}>
+                          Accent-insensitive text. Multi-word values: wrap in double quotes, e.g. title:&quot;love
+                          song&quot;.
+                        </ThemedText>
+                        <ThemedText type="small" style={[styles.filtersAlignedText, { color: recentCaptionColor }]}>
+                          Boolean filters (Compilation, Mix): short aliases (c, m) accept y or n; long aliases accept
+                          yes or no.
+                        </ThemedText>
+                        <ThemedText type="small" style={[styles.filtersAlignedText, { color: recentCaptionColor }]}>
+                          Time filters (Start time, End time, Duration): use hh:mm:ss in search (e.g. 01:05:30). In
+                          Capture, mm:ss entry is also accepted; values are stored as hh:mm:ss.
                         </ThemedText>
                         {SEARCH_HELP_TAG_GROUPS.map((group) => (
-                          <View key={group.category} style={styles.filterGroup}>
-                            <ThemedText type="smallBold" style={styles.filterGroupTitle}>
-                              {group.category}
-                            </ThemedText>
-                            {group.fields.map((field) => {
-                              const aliases = aliasMap.get(field);
-                              if (!aliases?.length) {
-                                return null;
-                              }
-                              return (
-                                <View
-                                  key={field}
-                                  style={[styles.filterRow, { borderBottomColor: neutralCardBorder }]}>
-                                  <ThemedText type="smallBold" style={[styles.fieldName, { color: recentCard.valueText }]}>
-                                    {field}
-                                  </ThemedText>
-                                  <ThemedText type="small" style={{ color: recentCaptionColor }}>
-                                    {FIELD_LABELS[field]}
-                                  </ThemedText>
-                                  <ThemedText
-                                    type="small"
-                                    style={[styles.monoLine, { color: recentCard.valueText }]}
-                                    selectable>
-                                    {formatAliasList(aliases)}
-                                  </ThemedText>
-                                  <ThemedText type="small" style={{ color: recentCaptionColor }}>
-                                    {valueHintForField(field)}
-                                  </ThemedText>
-                                </View>
-                              );
-                            })}
-                          </View>
+                          <FilterTableSection
+                            key={group.category}
+                            category={group.category}
+                            fields={group.fields}
+                            aliasMap={aliasMap}
+                            isDark={isDark}
+                            labelColor={recentCard.valueText}
+                            captionColor={recentCaptionColor}
+                            intro={group.intro}
+                            introAfterTable={group.introAfterTable}
+                            footnoteColor={recentCaptionColor}
+                            tableBorderColor={neutralCardBorder}
+                          />
                         ))}
                       </View>
                     ) : null}
                   </View>
                 </View>
 
-                <View style={[styles.nestedAccordion, { borderColor: recentCard.band }]}>
+                <View style={[styles.nestedAccordion, { borderColor: neutralCardBorder }]}>
                   <Pressable
                     onPress={() => toggleSubsection('examples')}
                     accessibilityRole="button"
@@ -423,7 +586,7 @@ export function HelpScreen() {
                     </View>
                   </Pressable>
                   {subsectionOpen.examples ? (
-                    <View style={[styles.nestedAccordionBody, { backgroundColor: recentCard.background }]}>
+                    <View style={[styles.nestedAccordionBody, styles.searchHelpSubsectionBody, { backgroundColor: nestedAccordionBodyBg }]}>
                       {EXAMPLE_QUERIES.map((ex) => (
                         <View
                           key={ex.title}
@@ -443,7 +606,7 @@ export function HelpScreen() {
                   ) : null}
                 </View>
 
-                <View style={[styles.nestedAccordion, { borderColor: recentCard.band }]}>
+                <View style={[styles.nestedAccordion, { borderColor: neutralCardBorder }]}>
                   <Pressable
                     onPress={() => toggleSubsection('troubleshooting')}
                     accessibilityRole="button"
@@ -466,7 +629,7 @@ export function HelpScreen() {
                     </View>
                   </Pressable>
                   {subsectionOpen.troubleshooting ? (
-                    <View style={[styles.nestedAccordionBody, { backgroundColor: recentCard.background }]}>
+                    <View style={[styles.nestedAccordionBody, styles.searchHelpSubsectionBody, { backgroundColor: nestedAccordionBodyBg }]}>
                       <ThemedText type="smallBold" style={[styles.bulletLead, { color: recentCard.valueText }]}>
                         Unknown filter
                       </ThemedText>
@@ -599,7 +762,7 @@ const styles = StyleSheet.create({
   },
   nestedAccordion: {
     borderRadius: 10,
-    borderWidth: StyleSheet.hairlineWidth,
+    borderWidth: 1,
     overflow: 'hidden',
   },
   nestedAccordionHeader: {
@@ -620,6 +783,20 @@ const styles = StyleSheet.create({
     gap: Spacing.two,
     backgroundColor: 'transparent',
   },
+  searchHelpSubsectionBody: {
+    paddingHorizontal: Spacing.three,
+    paddingTop: Spacing.two,
+    paddingBottom: Spacing.two + Spacing.half,
+  },
+  /** Horizontal inset matches Δ/2 (same as searchHelpInner gutter vs nested accordions). */
+  filtersSubsectionBody: {
+    paddingHorizontal: Spacing.two,
+    paddingTop: Spacing.two,
+    paddingBottom: Spacing.two + Spacing.half,
+  },
+  filtersAlignedText: {
+    paddingLeft: FILTER_TABLE_TEXT_INSET,
+  },
   filtersAnchor: {
     width: '100%',
   },
@@ -639,24 +816,84 @@ const styles = StyleSheet.create({
     marginTop: Spacing.half,
     marginLeft: Spacing.one,
   },
+  /** Same scale as table body (`type="small"` / `smallBold`); width-independent. */
+  filterTableHeaderLabel: {
+    flexShrink: 0,
+  },
   filterGroup: {
-    gap: Spacing.two,
+    gap: 0,
     marginTop: Spacing.two,
   },
-  filterGroupTitle: {
-    color: UIColors.brand.primary,
+  filterTableTab: {
+    alignSelf: 'flex-start',
+    backgroundColor: UIColors.brand.primary,
+    borderTopLeftRadius: 10,
+    borderTopRightRadius: 10,
+    paddingHorizontal: Spacing.two,
+    paddingVertical: Spacing.one,
+    justifyContent: 'center',
+  },
+  filterTableTabTitle: {
+    color: UIColors.neutral.white,
     textTransform: 'uppercase',
-    letterSpacing: 0.8,
-    fontSize: 11,
-  },
-  filterRow: {
-    gap: Spacing.half,
-    paddingBottom: Spacing.two,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-  },
-  fieldName: {
-    fontFamily: Platform.select({ ios: 'Menlo', android: 'monospace', default: 'monospace' }),
     fontSize: 12,
+    fontWeight: '700',
+    ...Platform.select({
+      android: { includeFontPadding: false, textAlignVertical: 'center' as const },
+      default: {},
+    }),
+  },
+  filterTableFootnote: {
+    marginTop: Spacing.one,
+  },
+  filterTableHeaderRow: {
+    borderTopRightRadius: 8,
+  },
+  filterTableBody: {
+    borderLeftWidth: 1,
+    borderRightWidth: 1,
+    borderBottomWidth: 1,
+    borderBottomLeftRadius: 8,
+    borderBottomRightRadius: 8,
+  },
+  filterTableBodyClip: {
+    overflow: 'hidden',
+    borderBottomLeftRadius: 8,
+    borderBottomRightRadius: 8,
+  },
+  filterTableRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: Spacing.one,
+    paddingHorizontal: FILTER_TABLE_ROW_PADDING,
+    gap: Spacing.one,
+  },
+  filterTableHeaderFilterCol: {
+    flex: 1,
+    flexShrink: 1,
+    minWidth: 0,
+    justifyContent: 'center',
+  },
+  filterTableFilterCell: {
+    flex: 1,
+    flexShrink: 1,
+    minWidth: 0,
+    textAlign: 'left',
+  },
+  filterTableShortAliasCol: {
+    width: 48,
+    flexShrink: 0,
+    alignItems: 'flex-start',
+  },
+  filterTableLongAliasCol: {
+    width: 88,
+    flexShrink: 0,
+    alignItems: 'flex-start',
+  },
+  filterTableAliasText: {
+    textAlign: 'left',
+    alignSelf: 'flex-start',
+    flexShrink: 0,
   },
   monoLine: {
     fontFamily: Platform.select({ ios: 'Menlo', android: 'monospace', default: 'monospace' }),
