@@ -48,6 +48,8 @@ export function SearchScreen() {
   const canSaveCurrentQuery = normalizedQuery.length > 0 && !hasMatchingSavedQuery;
   const canClearHistory = recentQueries.length > 0;
   const matchingCount = filteredNotes.length;
+  const showSearchHelpCapsule = query.length === 0;
+  const showClearQuery = query.trim().length > 0;
   const shouldShowInspirationSpark = hasQuery && matchingCount > 0;
   const headerMatchDisplayCount = shouldShowInspirationSpark ? matchingCount : 0;
   const headerBadgeUsesCapsule =
@@ -132,7 +134,7 @@ export function SearchScreen() {
               value={query}
               onChangeText={setQuery}
               autoCapitalize="none"
-              placeholder='Example: ar:"depeche mode" +choir -drum'
+              placeholder="Use keywords & filters"
               placeholderTextColor={Colors.light.textSecondary}
               style={[
                 styles.searchInput,
@@ -143,10 +145,11 @@ export function SearchScreen() {
                       : UIColors.brand.secondary,
                   color: UIColors.neutral.black,
                   borderColor: UIColors.brand.primary,
+                  paddingRight: showClearQuery ? 38 : showSearchHelpCapsule ? 112 : Spacing.two,
                 },
               ]}
             />
-            {query.trim().length > 0 ? (
+            {showClearQuery ? (
               <Pressable
                 onPress={() => setQuery('')}
                 hitSlop={8}
@@ -154,6 +157,26 @@ export function SearchScreen() {
                 accessibilityLabel="Clear search"
                 style={({ pressed }) => [styles.clearSearchButton, pressed ? styles.clearSearchButtonPressed : null]}>
                 <ThemedText style={styles.clearSearchButtonText}>×</ThemedText>
+              </Pressable>
+            ) : null}
+            {showSearchHelpCapsule ? (
+              <Pressable
+                onPress={() =>
+                  router.push({
+                    pathname: '/help',
+                    params: { section: 'search' },
+                  })
+                }
+                hitSlop={10}
+                accessibilityRole="button"
+                accessibilityLabel="Open search help"
+                style={({ pressed }) => [
+                  styles.searchHelpCapsule,
+                  pressed ? styles.searchHelpCapsulePressed : null,
+                ]}>
+                <ThemedText type="smallBold" style={styles.searchHelpCapsuleText}>
+                  Search Help
+                </ThemedText>
               </Pressable>
             ) : null}
           </View>
@@ -371,7 +394,6 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     borderWidth: 2,
     paddingHorizontal: Spacing.two,
-    paddingRight: 38,
     paddingVertical: 6,
     fontSize: 15,
   },
@@ -407,6 +429,26 @@ const styles = StyleSheet.create({
     lineHeight: 16,
     fontWeight: 700,
     textAlign: 'center',
+  },
+  searchHelpCapsule: {
+    position: 'absolute',
+    right: Spacing.two,
+    top: 5,
+    bottom: 5,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingHorizontal: Spacing.two + 4,
+    borderRadius: 999,
+    backgroundColor: UIColors.brand.primary,
+    minWidth: 96,
+  },
+  searchHelpCapsulePressed: {
+    backgroundColor: UIColors.brand.primaryPressed,
+  },
+  searchHelpCapsuleText: {
+    color: UIColors.neutral.white,
+    fontSize: 11,
+    letterSpacing: 0.2,
   },
   recentQueriesSection: {
     gap: Spacing.one,

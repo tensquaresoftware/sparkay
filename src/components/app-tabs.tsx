@@ -19,6 +19,7 @@ export default function AppTabs() {
     [APP_ROUTES.home]: 'home',
     [APP_ROUTES.capture]: 'create',
     [APP_ROUTES.search]: 'sparkles',
+    [APP_ROUTES.help]: 'help-circle',
     [APP_ROUTES.tools]: 'cog',
   };
 
@@ -72,6 +73,16 @@ export default function AppTabs() {
         }}
       />
       <Tabs.Screen name={APP_ROUTES.search} options={{ title: 'SEARCH' }} />
+      <Tabs.Screen
+        name={APP_ROUTES.help}
+        options={{ title: 'HELP' }}
+        listeners={{
+          tabPress: (event) => {
+            event.preventDefault();
+            router.replace(`/${APP_ROUTES.help}`);
+          },
+        }}
+      />
       <Tabs.Screen
         name={APP_ROUTES.tools}
         options={{ title: 'SYSTEM' }}

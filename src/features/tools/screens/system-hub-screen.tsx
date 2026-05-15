@@ -6,8 +6,9 @@ import { Ionicons } from '@expo/vector-icons';
 
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
-import { Spacing, UIColors } from '@/constants/theme';
+import { BottomTabInset, Colors, Spacing, UIColors } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
+import { useTheme } from '@/hooks/use-theme';
 import { getHeaderBarShadowStyle } from '@/shared/styles/header-bar-shadow';
 
 const appDisplayVersion = Constants.expoConfig?.version ?? '—';
@@ -43,15 +44,25 @@ const HUB_ROWS: HubRow[] = [
 export function SystemHubScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  const theme = useTheme();
   const isDark = useColorScheme() === 'dark';
+  const pageBackground =
+    theme.background === Colors.dark.background ? Colors.dark.backgroundSelected : Colors.light.backgroundElement;
+  const scrollBottomPadding = BottomTabInset + insets.bottom + Spacing.three;
 
   return (
-    <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollContent} stickyHeaderIndices={[0]}>
+    <ScrollView
+      style={[styles.scroll, { backgroundColor: pageBackground }]}
+      contentContainerStyle={[
+        styles.scrollContent,
+        { backgroundColor: pageBackground, paddingBottom: scrollBottomPadding },
+      ]}
+      stickyHeaderIndices={[0]}>
       <View
         style={[styles.headerBar, { paddingTop: insets.top + Spacing.half }, getHeaderBarShadowStyle(isDark)]}>
         <ThemedText style={styles.headerTitle}>System</ThemedText>
       </View>
-      <ThemedView style={styles.container}>
+      <ThemedView style={[styles.container, { backgroundColor: pageBackground }]}>
         <View style={styles.content}>
           <View style={styles.pageIntro}>
             <ThemedText type="small" themeColor="textSecondary" style={styles.versionCaption}>
@@ -93,7 +104,6 @@ const styles = StyleSheet.create({
   },
   scrollContent: {
     flexGrow: 1,
-    paddingBottom: Spacing.three,
   },
   container: {
     flex: 1,

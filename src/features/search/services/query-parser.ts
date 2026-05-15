@@ -214,6 +214,28 @@ export function parseQuery(rawQuery: string): ParsedQuery {
   return { requiredTerms, excludedTerms, optionalTerms, tagFilters, warnings };
 }
 
+let searchTagAliasesByFieldCache: ReadonlyMap<SearchTagField, readonly string[]> | null = null;
+
+/** Aliases accepted in queries for each structured field (sync with Help / search reference). */
+export function getSearchTagAliasesByField(): ReadonlyMap<SearchTagField, readonly string[]> {
+  if (searchTagAliasesByFieldCache) {
+    return searchTagAliasesByFieldCache;
+  }
+  const map = new Map<SearchTagField, string[]>();
+  for (const [alias, field] of Object.entries(TAG_ALIASES) as [string, SearchTagField][]) {
+    const list = map.get(field) ?? [];
+    if (!list.includes(alias)) {
+      list.push(alias);
+    }
+    map.set(field, list);
+  }
+  for (const list of map.values()) {
+    list.sort((a, b) => a.length - b.length || a.localeCompare(b));
+  }
+  searchTagAliasesByFieldCache = map;
+  return map;
+}
+
 export function normalizeSearchableText(value: string) {
   return normalizeText(value);
 }

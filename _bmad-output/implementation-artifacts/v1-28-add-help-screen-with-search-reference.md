@@ -2,7 +2,7 @@
 
 ## Status
 
-backlog
+done (implemented 2026-05-15)
 
 ## Why this story now
 
