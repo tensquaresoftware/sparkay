@@ -3,6 +3,7 @@ import { useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
+  InteractionManager,
   LayoutAnimation,
   Platform,
   Pressable,
@@ -23,6 +24,13 @@ import { useTheme } from '@/hooks/use-theme';
 import { getHeaderBarShadowStyle } from '@/shared/styles/header-bar-shadow';
 
 const SEARCH_SECTION_ID = 'search-reference';
+
+/** Gap between sticky Help header and a scrolled-to subsection title bar. */
+const SUBSECTION_SCROLL_TOP_GAP = Spacing.two;
+
+type HelpScrollTarget =
+  | { kind: 'searchHelp' }
+  | { kind: 'subsection'; key: SearchSubsectionKey };
 
 /** Matches table row inner padding so copy lines up with the FILTER column. */
 const FILTER_TABLE_ROW_PADDING = Spacing.one + 2;
@@ -278,11 +286,16 @@ export function HelpScreen() {
   const section = Array.isArray(params.section) ? params.section[0] : params.section;
   const scrollRef = useRef<ScrollView>(null);
   const contentRef = useRef<View>(null);
-  const searchHelpBodyRef = useRef<View>(null);
-  const [headerBarHeight, setHeaderBarHeight] = useState(0);
+  const searchHelpHeaderRef = useRef<View>(null);
+  const subsectionHeaderRefs = useRef<Partial<Record<SearchSubsectionKey, View | null>>>({});
+  const pendingScrollTargetRef = useRef<HelpScrollTarget | null>(null);
+  const searchHelpExpandedRef = useRef(false);
+  const subsectionOpenRef = useRef(ALL_SUBSECTIONS_COLLAPSED);
   const [searchHelpExpanded, setSearchHelpExpanded] = useState(false);
   const [captureExpanded, setCaptureExpanded] = useState(false);
   const [subsectionOpen, setSubsectionOpen] = useState(ALL_SUBSECTIONS_COLLAPSED);
+  searchHelpExpandedRef.current = searchHelpExpanded;
+  subsectionOpenRef.current = subsectionOpen;
 
   const aliasMap = getSearchTagAliasesByField();
 
@@ -291,6 +304,7 @@ export function HelpScreen() {
       setSearchHelpExpanded(true);
       setCaptureExpanded(false);
       setSubsectionOpen({ ...ALL_SUBSECTIONS_COLLAPSED });
+      pendingScrollTargetRef.current = { kind: 'searchHelp' };
     } else {
       setSearchHelpExpanded(false);
       setCaptureExpanded(false);
@@ -308,17 +322,17 @@ export function HelpScreen() {
     }, [syncAccordionStateFromRoute]),
   );
 
-  const scrollToSearchHelpBody = useCallback(() => {
+  const scrollContentChildBelowHeader = useCallback((target: View | null, topGap = SUBSECTION_SCROLL_TOP_GAP) => {
     const content = contentRef.current;
-    const body = searchHelpBodyRef.current;
-    if (!content || !body) {
+    if (!content || !target) {
       return;
     }
-    body.measureLayout(
+    target.measureLayout(
       content,
       (_x, y) => {
+        // Sticky Help header already pins the top of the viewport; do not add headerBarHeight here.
         scrollRef.current?.scrollTo({
-          y: Math.max(0, headerBarHeight + Spacing.three + y - Spacing.two),
+          y: Math.max(0, Spacing.three + y - topGap),
           animated: true,
         });
       },
@@ -326,33 +340,76 @@ export function HelpScreen() {
         // measureLayout failed (e.g. node not ready); ignore
       },
     );
-  }, [headerBarHeight]);
+  }, []);
 
-  useEffect(() => {
-    if (section !== 'search' || !searchHelpExpanded) {
+  const runPendingHelpScroll = useCallback(() => {
+    const pending = pendingScrollTargetRef.current;
+    if (!pending) {
       return;
     }
-    const id = requestAnimationFrame(() => {
-      requestAnimationFrame(() => {
-        scrollToSearchHelpBody();
-      });
+
+    const isReady =
+      pending.kind === 'searchHelp' ? searchHelpExpanded : subsectionOpen[pending.key];
+    if (!isReady) {
+      return;
+    }
+
+    pendingScrollTargetRef.current = null;
+    const target =
+      pending.kind === 'searchHelp'
+        ? searchHelpHeaderRef.current
+        : (subsectionHeaderRefs.current[pending.key] ?? null);
+    scrollContentChildBelowHeader(target);
+  }, [searchHelpExpanded, subsectionOpen, scrollContentChildBelowHeader]);
+
+  useEffect(() => {
+    if (!pendingScrollTargetRef.current) {
+      return;
+    }
+    const task = InteractionManager.runAfterInteractions(() => {
+      runPendingHelpScroll();
     });
-    return () => cancelAnimationFrame(id);
-  }, [section, searchHelpExpanded, scrollToSearchHelpBody]);
+    return () => task.cancel();
+  }, [searchHelpExpanded, subsectionOpen, runPendingHelpScroll]);
 
   const toggleSearchHelp = useCallback(() => {
     runAccordionLayoutAnimation();
-    setSearchHelpExpanded((v) => !v);
+    const opening = !searchHelpExpandedRef.current;
+    setSearchHelpExpanded((wasOpen) => {
+      const willOpen = !wasOpen;
+      if (willOpen) {
+        setCaptureExpanded(false);
+      }
+      return willOpen;
+    });
+    if (opening) {
+      pendingScrollTargetRef.current = { kind: 'searchHelp' };
+    }
   }, []);
 
   const toggleCapture = useCallback(() => {
     runAccordionLayoutAnimation();
-    setCaptureExpanded((v) => !v);
+    setCaptureExpanded((wasOpen) => {
+      const willOpen = !wasOpen;
+      if (willOpen) {
+        setSearchHelpExpanded(false);
+      }
+      return willOpen;
+    });
   }, []);
 
   const toggleSubsection = useCallback((key: SearchSubsectionKey) => {
     runAccordionLayoutAnimation();
-    setSubsectionOpen((prev) => ({ ...prev, [key]: !prev[key] }));
+    const opening = !subsectionOpenRef.current[key];
+    setSubsectionOpen((prev) => {
+      if (prev[key]) {
+        return { ...ALL_SUBSECTIONS_COLLAPSED };
+      }
+      return { ...ALL_SUBSECTIONS_COLLAPSED, [key]: true };
+    });
+    if (opening) {
+      pendingScrollTargetRef.current = { kind: 'subsection', key };
+    }
   }, []);
 
   const neutralCardBorder =
@@ -376,9 +433,7 @@ export function HelpScreen() {
         { backgroundColor: pageBackground, paddingBottom: scrollBottomPadding },
       ]}
       stickyHeaderIndices={[0]}>
-      <View
-        onLayout={(event) => setHeaderBarHeight(event.nativeEvent.layout.height)}
-        style={[styles.headerBar, { paddingTop: insets.top + Spacing.half }, getHeaderBarShadowStyle(isDark)]}>
+      <View style={[styles.headerBar, { paddingTop: insets.top + Spacing.half }, getHeaderBarShadowStyle(isDark)]}>
         <ThemedText style={styles.headerTitle}>Help</ThemedText>
       </View>
       <ThemedView style={[styles.container, { backgroundColor: pageBackground }]}>
@@ -417,7 +472,9 @@ export function HelpScreen() {
               accessibilityRole="button"
               accessibilityState={{ expanded: searchHelpExpanded }}
               accessibilityLabel="Search help">
-              <View style={[styles.accordionParentHeader, { backgroundColor: matchingCard.band }]}>
+              <View
+                ref={searchHelpHeaderRef}
+                style={[styles.accordionParentHeader, { backgroundColor: matchingCard.band }]}>
                 <ThemedText
                   type="smallBold"
                   style={[styles.parentBlockTitle, { color: matchingCard.artistText }]}>
@@ -433,7 +490,7 @@ export function HelpScreen() {
               </View>
             </Pressable>
             {searchHelpExpanded ? (
-              <View ref={searchHelpBodyRef} style={[styles.searchHelpInner, { backgroundColor: matchingCard.background }]}>
+              <View style={[styles.searchHelpInner, { backgroundColor: matchingCard.background }]}>
                 <ThemedText type="small" style={[styles.searchHelpIntro, { color: matchingCard.captionText }]}>
                   Search combines free-text tokens with optional structured filters. Tokens match in a forgiving way
                   (accents folded, case-insensitive). Several optional words act like OR: a note matches if any of them
@@ -447,6 +504,9 @@ export function HelpScreen() {
                     accessibilityState={{ expanded: subsectionOpen.operators }}
                     accessibilityLabel="Operators and quotes">
                     <View
+                      ref={(node) => {
+                        subsectionHeaderRefs.current.operators = node;
+                      }}
                       style={[styles.nestedAccordionHeader, { backgroundColor: recentCard.band }]}>
                       <ThemedText
                         type="smallBold"
@@ -508,6 +568,9 @@ export function HelpScreen() {
                       accessibilityState={{ expanded: subsectionOpen.filters }}
                       accessibilityLabel="Filters">
                       <View
+                        ref={(node) => {
+                          subsectionHeaderRefs.current.filters = node;
+                        }}
                         style={[styles.nestedAccordionHeader, { backgroundColor: recentCard.band }]}>
                         <ThemedText
                           type="smallBold"
@@ -570,6 +633,9 @@ export function HelpScreen() {
                     accessibilityState={{ expanded: subsectionOpen.examples }}
                     accessibilityLabel="Examples">
                     <View
+                      ref={(node) => {
+                        subsectionHeaderRefs.current.examples = node;
+                      }}
                       style={[styles.nestedAccordionHeader, { backgroundColor: recentCard.band }]}>
                       <ThemedText
                         type="smallBold"
@@ -613,6 +679,9 @@ export function HelpScreen() {
                     accessibilityState={{ expanded: subsectionOpen.troubleshooting }}
                     accessibilityLabel="Troubleshooting">
                     <View
+                      ref={(node) => {
+                        subsectionHeaderRefs.current.troubleshooting = node;
+                      }}
                       style={[styles.nestedAccordionHeader, { backgroundColor: recentCard.band }]}>
                       <ThemedText
                         type="smallBold"
