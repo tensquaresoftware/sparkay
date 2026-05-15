@@ -9,6 +9,12 @@ import { APP_ROUTES } from '@/shared/constants/app-routes';
 
 const TAB_BAR_BASE_HEIGHT = Platform.OS === 'ios' ? 43 : 47;
 
+/** help-circle and cog read smaller than home/create/sparkles at the same pt size. */
+const TAB_ICON_SIZE_BOOST_BY_ROUTE: Partial<Record<string, number>> = {
+  [APP_ROUTES.help]: 3,
+  [APP_ROUTES.tools]: 3,
+};
+
 export default function AppTabs() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
@@ -29,9 +35,16 @@ export default function AppTabs() {
         headerShown: false,
         tabBarActiveTintColor: UIColors.brand.primary,
         tabBarInactiveTintColor: isDark ? UIColors.neutral.white : UIColors.neutral.black,
-        tabBarIcon: ({ color, size }) => (
-          <Ionicons name={iconNameByRoute[route.name] ?? 'ellipse'} size={size} color={color} />
-        ),
+        tabBarIcon: ({ color, size }) => {
+          const iconBoost = TAB_ICON_SIZE_BOOST_BY_ROUTE[route.name] ?? 0;
+          return (
+            <Ionicons
+              name={iconNameByRoute[route.name] ?? 'ellipse'}
+              size={size + iconBoost}
+              color={color}
+            />
+          );
+        },
         sceneStyle: { backgroundColor: colors.background },
         tabBarItemStyle: {
           flex: 1,
