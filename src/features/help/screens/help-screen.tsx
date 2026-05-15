@@ -325,6 +325,7 @@ export function HelpScreen() {
   const pendingScrollTargetRef = useRef<HelpScrollTarget | null>(null);
   const searchHelpExpandedRef = useRef(false);
   const subsectionOpenRef = useRef(ALL_SUBSECTIONS_COLLAPSED);
+  const [aboutSparkaeExpanded, setAboutSparkaeExpanded] = useState(true);
   const [searchHelpExpanded, setSearchHelpExpanded] = useState(false);
   const [captureExpanded, setCaptureExpanded] = useState(false);
   const [subsectionOpen, setSubsectionOpen] = useState(ALL_SUBSECTIONS_COLLAPSED);
@@ -335,11 +336,13 @@ export function HelpScreen() {
 
   const syncAccordionStateFromRoute = useCallback(() => {
     if (section === 'search') {
+      setAboutSparkaeExpanded(false);
       setSearchHelpExpanded(true);
       setCaptureExpanded(false);
       setSubsectionOpen({ ...ALL_SUBSECTIONS_COLLAPSED });
       pendingScrollTargetRef.current = { kind: 'searchHelp' };
     } else {
+      setAboutSparkaeExpanded(true);
       setSearchHelpExpanded(false);
       setCaptureExpanded(false);
       setSubsectionOpen({ ...ALL_SUBSECTIONS_COLLAPSED });
@@ -406,6 +409,18 @@ export function HelpScreen() {
     return () => task.cancel();
   }, [searchHelpExpanded, subsectionOpen, runPendingHelpScroll]);
 
+  const toggleAboutSparkae = useCallback(() => {
+    runAccordionLayoutAnimation();
+    setAboutSparkaeExpanded((wasOpen) => {
+      const willOpen = !wasOpen;
+      if (willOpen) {
+        setSearchHelpExpanded(false);
+        setCaptureExpanded(false);
+      }
+      return willOpen;
+    });
+  }, []);
+
   const toggleSearchHelp = useCallback(() => {
     runAccordionLayoutAnimation();
     const opening = !searchHelpExpandedRef.current;
@@ -413,6 +428,7 @@ export function HelpScreen() {
       const willOpen = !wasOpen;
       if (willOpen) {
         setCaptureExpanded(false);
+        setAboutSparkaeExpanded(false);
       }
       return willOpen;
     });
@@ -427,6 +443,7 @@ export function HelpScreen() {
       const willOpen = !wasOpen;
       if (willOpen) {
         setSearchHelpExpanded(false);
+        setAboutSparkaeExpanded(false);
       }
       return willOpen;
     });
@@ -481,27 +498,42 @@ export function HelpScreen() {
           <ThemedView
             type="backgroundElement"
             style={[styles.sectionCard, { borderColor: matchingCard.band, backgroundColor: matchingCard.background }]}>
-            <View style={[styles.sectionTitleBar, { backgroundColor: matchingCard.band }]}>
-              <ThemedText
-                type="smallBold"
-                style={[styles.parentBlockTitle, { color: matchingCard.artistText }]}>
-                ABOUT SPARKAE
-              </ThemedText>
-            </View>
-            <View style={[styles.sectionBody, { backgroundColor: matchingCard.background }]}>
-              <ThemedText type="small" style={{ color: matchingCard.captionText }}>
-                Sparkae helps music producers, sound professionals, and curious listeners keep musical creativity within
-                reach.
-              </ThemedText>
-              <ThemedText type="small" style={{ color: matchingCard.captionText }}>
-                Turn sparks of inspiration — Tracks, Gigs, References, etc. — into notes: each one can describe a musical
-                event that matters to you in plain language, plus free comments for anything else on your mind.
-              </ThemedText>
-              <ThemedText type="small" style={{ color: matchingCard.captionText }}>
-                When you need to act on a feeling or a direction, structured search and filters bring the right notes back
-                fast. Re-reading those notes can reignite your creative momentum.
-              </ThemedText>
-            </View>
+            <Pressable
+              onPress={toggleAboutSparkae}
+              accessibilityRole="button"
+              accessibilityState={{ expanded: aboutSparkaeExpanded }}
+              accessibilityLabel="About Sparkae">
+              <View style={[styles.accordionParentHeader, { backgroundColor: matchingCard.band }]}>
+                <ThemedText
+                  type="smallBold"
+                  style={[styles.parentBlockTitle, { color: matchingCard.artistText }]}>
+                  ABOUT SPARKAE
+                </ThemedText>
+                <Ionicons
+                  name={aboutSparkaeExpanded ? 'chevron-down' : 'chevron-forward'}
+                  size={20}
+                  color={matchingCard.artistText}
+                  accessibilityElementsHidden
+                  importantForAccessibility="no-hide-descendants"
+                />
+              </View>
+            </Pressable>
+            {aboutSparkaeExpanded ? (
+              <View style={[styles.sectionBody, { backgroundColor: matchingCard.background }]}>
+                <ThemedText type="small" style={{ color: matchingCard.captionText }}>
+                  Sparkae helps music producers, sound professionals, and curious listeners keep musical creativity within
+                  reach.
+                </ThemedText>
+                <ThemedText type="small" style={{ color: matchingCard.captionText }}>
+                  Turn sparks of inspiration — Tracks, Gigs, References, etc. — into notes: each one can describe a musical
+                  event that matters to you in plain language, plus free comments for anything else on your mind.
+                </ThemedText>
+                <ThemedText type="small" style={{ color: matchingCard.captionText }}>
+                  When you need to act on a feeling or a direction, structured search and filters bring the right notes back
+                  fast. Re-reading those notes can reignite your creative momentum.
+                </ThemedText>
+              </View>
+            ) : null}
           </ThemedView>
 
           <ThemedView
@@ -537,7 +569,7 @@ export function HelpScreen() {
                   hit, unless you use + or − operators.
                 </ThemedText>
 
-                <View style={[styles.nestedAccordion, { borderColor: neutralCardBorder }]}>
+                <View style={[styles.nestedAccordion, { borderColor: mainColor.mainColorAccentMidBorder }]}>
                   <Pressable
                     onPress={() => toggleSubsection('operators')}
                     accessibilityRole="button"
@@ -547,16 +579,16 @@ export function HelpScreen() {
                       ref={(node) => {
                         subsectionHeaderRefs.current.operators = node;
                       }}
-                      style={[styles.nestedAccordionHeader, { backgroundColor: recentCard.band }]}>
+                      style={[styles.nestedAccordionHeader, { backgroundColor: mainColor.mainColorAccentMid }]}>
                       <ThemedText
                         type="smallBold"
-                        style={[styles.nestedAccordionTitle, { color: recentCard.artistText }]}>
+                        style={[styles.nestedAccordionTitle, { color: matchingCard.artistText }]}>
                         Operators & Quotes
                       </ThemedText>
                       <Ionicons
                         name={subsectionOpen.operators ? 'chevron-down' : 'chevron-forward'}
                         size={18}
-                        color={recentCard.artistText}
+                        color={matchingCard.artistText}
                         accessibilityElementsHidden
                         importantForAccessibility="no-hide-descendants"
                       />
@@ -601,7 +633,7 @@ export function HelpScreen() {
                 </View>
 
                 <View nativeID={SEARCH_SECTION_ID} style={styles.filtersAnchor}>
-                  <View style={[styles.nestedAccordion, { borderColor: neutralCardBorder }]}>
+                  <View style={[styles.nestedAccordion, { borderColor: mainColor.mainColorAccentMidBorder }]}>
                     <Pressable
                       onPress={() => toggleSubsection('filters')}
                       accessibilityRole="button"
@@ -611,16 +643,16 @@ export function HelpScreen() {
                         ref={(node) => {
                           subsectionHeaderRefs.current.filters = node;
                         }}
-                        style={[styles.nestedAccordionHeader, { backgroundColor: recentCard.band }]}>
+                        style={[styles.nestedAccordionHeader, { backgroundColor: mainColor.mainColorAccentMid }]}>
                         <ThemedText
                           type="smallBold"
-                          style={[styles.nestedAccordionTitle, { color: recentCard.artistText }]}>
+                          style={[styles.nestedAccordionTitle, { color: matchingCard.artistText }]}>
                           Filters
                         </ThemedText>
                         <Ionicons
                           name={subsectionOpen.filters ? 'chevron-down' : 'chevron-forward'}
                           size={18}
-                          color={recentCard.artistText}
+                          color={matchingCard.artistText}
                           accessibilityElementsHidden
                           importantForAccessibility="no-hide-descendants"
                         />
@@ -666,7 +698,7 @@ export function HelpScreen() {
                   </View>
                 </View>
 
-                <View style={[styles.nestedAccordion, { borderColor: neutralCardBorder }]}>
+                <View style={[styles.nestedAccordion, { borderColor: mainColor.mainColorAccentMidBorder }]}>
                   <Pressable
                     onPress={() => toggleSubsection('examples')}
                     accessibilityRole="button"
@@ -676,16 +708,16 @@ export function HelpScreen() {
                       ref={(node) => {
                         subsectionHeaderRefs.current.examples = node;
                       }}
-                      style={[styles.nestedAccordionHeader, { backgroundColor: recentCard.band }]}>
+                      style={[styles.nestedAccordionHeader, { backgroundColor: mainColor.mainColorAccentMid }]}>
                       <ThemedText
                         type="smallBold"
-                        style={[styles.nestedAccordionTitle, { color: recentCard.artistText }]}>
+                        style={[styles.nestedAccordionTitle, { color: matchingCard.artistText }]}>
                         Examples
                       </ThemedText>
                       <Ionicons
                         name={subsectionOpen.examples ? 'chevron-down' : 'chevron-forward'}
                         size={18}
-                        color={recentCard.artistText}
+                        color={matchingCard.artistText}
                         accessibilityElementsHidden
                         importantForAccessibility="no-hide-descendants"
                       />
@@ -699,7 +731,7 @@ export function HelpScreen() {
                           style={[
                             styles.exampleBlock,
                             index < EXAMPLE_QUERIES.length - 1
-                              ? { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: neutralCardBorder }
+                              ? { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: mainColor.mainColorAccentMidBorder }
                               : null,
                           ]}>
                           <ThemedText type="smallBold" style={{ color: mainColor.mainColor }}>
@@ -758,7 +790,7 @@ export function HelpScreen() {
                   ) : null}
                 </View>
 
-                <View style={[styles.nestedAccordion, { borderColor: neutralCardBorder }]}>
+                <View style={[styles.nestedAccordion, { borderColor: mainColor.mainColorAccentMidBorder }]}>
                   <Pressable
                     onPress={() => toggleSubsection('troubleshooting')}
                     accessibilityRole="button"
@@ -768,16 +800,16 @@ export function HelpScreen() {
                       ref={(node) => {
                         subsectionHeaderRefs.current.troubleshooting = node;
                       }}
-                      style={[styles.nestedAccordionHeader, { backgroundColor: recentCard.band }]}>
+                      style={[styles.nestedAccordionHeader, { backgroundColor: mainColor.mainColorAccentMid }]}>
                       <ThemedText
                         type="smallBold"
-                        style={[styles.nestedAccordionTitle, { color: recentCard.artistText }]}>
+                        style={[styles.nestedAccordionTitle, { color: matchingCard.artistText }]}>
                         Troubleshooting
                       </ThemedText>
                       <Ionicons
                         name={subsectionOpen.troubleshooting ? 'chevron-down' : 'chevron-forward'}
                         size={18}
-                        color={recentCard.artistText}
+                        color={matchingCard.artistText}
                         accessibilityElementsHidden
                         importantForAccessibility="no-hide-descendants"
                       />

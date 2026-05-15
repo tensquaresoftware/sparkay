@@ -74,7 +74,12 @@ export function DebugScreen({ nestedInSystemHub = false }: DebugScreenProps) {
               accessibilityRole="button"
               accessibilityLabel="Back to System"
               style={({ pressed }) => [styles.headerBack, pressed ? styles.headerBackPressed : null]}>
-              <SystemChevronDisc direction="back" mainColor={mainColor.mainColor} appearance="subPage" />
+              <SystemChevronDisc
+                direction="back"
+                mainColor={mainColor.mainColor}
+                appearance="subPage"
+                symbolColor={UIColors.feedback.error}
+              />
               <ThemedText style={styles.headerBackLabel}>System</ThemedText>
             </Pressable>
             <ThemedText style={[styles.headerTitle, styles.headerTitleOverlay]} pointerEvents="none">

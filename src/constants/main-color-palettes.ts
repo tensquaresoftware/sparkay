@@ -24,6 +24,13 @@ export type MainColorPalette = {
   mainColor: string;
   mainColorPressed: string;
   mainColorBorder: string;
+  /**
+   * Step below solid `mainColor` for nested stripes: lower HSL lightness, with saturation eased so it stays on-brand
+   * perceptually (avoids “hotter” hues when only darkening L).
+   */
+  mainColorAccentMid: string;
+  /** Border for regions filled with `mainColorAccentMid`. */
+  mainColorAccentMidBorder: string;
   /** Light tinted surfaces (Capture blocks, matching card background) */
   mainColorSurface: string;
   mainColorSurfaceDark: string;

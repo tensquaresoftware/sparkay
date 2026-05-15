@@ -8,6 +8,10 @@ type SystemChevronDiscProps = {
   /** Accent primary color from `useMainColor()`. */
   mainColor: string;
   /**
+   * When set, overrides the play triangle color (`hub`: default white; `subPage`: default `mainColor`).
+   */
+  symbolColor?: string;
+  /**
    * `hub` — colored disc + white play triangle (System root rows).
    * `subPage` — white disc + colored triangle (Settings / Database / Debug headers on accent bar).
    */
@@ -22,12 +26,14 @@ const ICON_SIZE_RATIO = 0.48;
 export function SystemChevronDisc({
   direction,
   mainColor,
+  symbolColor: symbolColorProp,
   appearance,
   diameter = DEFAULT_DIAMETER,
 }: SystemChevronDiscProps) {
   const iconSize = Math.round(diameter * ICON_SIZE_RATIO);
   const discColor = appearance === 'hub' ? mainColor : UIColors.neutral.white;
-  const symbolColor = appearance === 'hub' ? UIColors.neutral.white : mainColor;
+  const symbolColor =
+    symbolColorProp ?? (appearance === 'hub' ? UIColors.neutral.white : mainColor);
 
   return (
     <View
