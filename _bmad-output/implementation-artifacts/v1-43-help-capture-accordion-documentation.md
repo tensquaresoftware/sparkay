@@ -1,4 +1,4 @@
-# Story V1.43 - Document Capture Help accordion on Help screen
+# Story V1.43 - Document Capture Notes accordion on Help screen
 
 ## Status
 
@@ -6,65 +6,65 @@ done
 
 ## Why this story now
 
-The Help screen already exposes a **Capture Help** parent accordion with placeholder copy (“Coming soon…”). **V1.42** adds header shortcuts that land producers on this section; the accordion must then explain Capture workflows clearly (required fields, save feedback, edit mode, optional blocks, timecodes, etc.).
+The Help screen already exposed a **Capture Help** parent accordion with placeholder copy (“Coming soon…”). **V1.42** adds header shortcuts that land producers on this section; the accordion must then explain Capture workflows clearly (required fields, edit workflow, optional blocks, tips, etc.).
 
 ## User Story
 
 As a producer using **Capture**,  
-I want concise **Capture Help** on the Help tab,  
+I want concise **Capture Notes** help on the Help tab,  
 so I understand how to enter and save notes without leaving the app.
 
 ## Scope
 
-### Content — Capture Help accordion
+### Content — Capture Notes accordion
 
-Replace the placeholder under **CAPTURE HELP** with structured guidance, English for V1 (i18n later with V1.26), including at minimum:
+Replace the placeholder under **CAPTURE NOTES** (renamed from CAPTURE HELP) with structured guidance, English for V1 (i18n later with V1.26), including:
 
-1. **Purpose** — what Capture is for (EMI / inspiration note entry).
-2. **Required fields** — Artist, Album, Title, Genre, start/end time, event description; validation behavior.
-3. **Optional fields** — when to use track number, duration, tempo, label, year, compilation/mix, comments; distinction **description** vs **comments** if relevant in UI.
-4. **Save flow** — save button, success banner, navigation after save (new vs edit).
-5. **Edit mode** — opening an existing note from Home/Search/Detail (high level).
-6. **Tips** — autocomplete, keyboard/dictation (native OS), offline (local-first).
+1. **Intro** — structured text notes, musical event, Search for inspiration later (three short paragraphs, key terms emphasized).
+2. **Required Fields** (nested) — TRACK INFO, MUSICAL EVENT (Description as heart of note), times, Save button validation.
+3. **Optional Details** (nested) — OPTIONAL DETAILS block; comments vs musical event; deferred capture when rushed.
+4. **Edit a Note** (nested) — quick first save, return via Edit button → Edit Note screen; mobile / calm-moment workflow.
+5. **Tips** (nested) — autocompletion, offline local capture, Help icon in Capture header.
 
-Optional nested sub-accordions (only if they improve scanability without cloning Search Help complexity):
-
-- Operators / examples not required unless Capture gains query-like syntax later.
+**Not shipped as a nested section:** dedicated **Save flow** subsection (on-screen behavior only; Save covered briefly under Required Fields). Removed as low value vs. product copy goals.
 
 ### UX / consistency
 
-- Match **About Sparkae** and **Search Help** typography, colors (`matchingCard` bands), and parent/nested accordion behavior.
+- Match **About Sparkae** and **Search for Notes** typography, colors (`matchingCard` bands), and parent/nested accordion behavior.
 - Keep mutual exclusion with other parent accordions when opened via toggle.
-- Ensure `?section=capture` from **V1.42** scrolls/focuses this block after content exists (verify after copy lands).
+- `?section=capture` from **V1.42** scrolls/focuses this block.
+- **V1.42 follow-up:** focus and scroll restore on Capture when returning from Help via Back.
 
 ### Out of scope
 
 - Help icons in headers (**V1.42**).
 - Changing Capture form validation rules or field set.
 - Video or external links.
+- **Backup & Transfer** Help (separate follow-up work on Help screen).
 
 ## Acceptance Criteria
 
-1. **Capture Help** accordion contains **no** “Coming soon” placeholder; copy is accurate vs current Capture UI.
-2. Structure is scannable (headings, short paragraphs, bullets where useful).
-3. Deep link ` /help?section=capture` opens this accordion expanded with content visible.
+1. **Capture Notes** accordion contains **no** “Coming soon” placeholder; copy is accurate vs current Capture UI.
+2. Structure is scannable (intro + nested sub-accordions).
+3. Deep link `/help?section=capture` opens this accordion expanded with content visible.
 4. Copy reviewed for consistency with Help screen tone (factual, producer-oriented).
 5. `npm run lint` passes.
 
 ## Minimum Test Plan
 
-- Open Help → expand Capture Help → read full content on small phone.
-- Capture → header Help icon → lands on documented Capture section (**V1.42**).
+- Open Help → expand Capture Notes → read full content on small phone.
+- Capture → header Help icon → lands on documented section (**V1.42**); Back restores field focus.
 - Compare field names in copy against `capture-form.tsx` / validation schema.
 
 ## Dependencies
 
-- **V1.42** (recommended first) — producers can reach Capture Help via header; acceptable to ship V1.43 immediately after.
+- **V1.42** — header shortcuts and deep link to Capture section.
 - **V1.3 / V1.4 / V1.7** — Capture behavior reference.
 
 ## References
 
-- `src/features/help/screens/help-screen.tsx` — Capture accordion block (~CAPTURE HELP).
+- `src/features/help/screens/help-screen.tsx` — Capture Notes accordion and nested bodies.
 - `src/features/capture/components/capture-form.tsx`, `src/features/capture/screens/capture-screen.tsx`.
+- `src/features/capture/constants/capture-focus-restore.ts` — focus restore when returning from Help.
 - `v1-38-help-screen-about-sparkae-and-search-accordions.md` — Help layout patterns.
 - `v1-42-home-capture-header-help-shortcuts-to-help-sections.md` — navigation entry points.
