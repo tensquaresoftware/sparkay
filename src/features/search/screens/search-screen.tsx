@@ -113,7 +113,7 @@ export function SearchScreen() {
               </ThemedText>
             </View>
           </View>
-          <ThemedText style={styles.headerTitle}>Find Notes</ThemedText>
+          <ThemedText style={styles.headerTitle}>Search</ThemedText>
           <View style={styles.modeToggleGroup}>
             <Pressable
               onPress={() => setListDisplayMode('infinite')}

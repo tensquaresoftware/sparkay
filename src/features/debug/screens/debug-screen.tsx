@@ -192,7 +192,7 @@ const styles = StyleSheet.create({
     marginTop: Spacing.three,
   },
   sectionBody: {
-    gap: Spacing.two,
+    gap: Spacing.three,
   },
   primaryAction: {
     height: 40,

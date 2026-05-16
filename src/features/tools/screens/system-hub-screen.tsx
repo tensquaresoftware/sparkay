@@ -102,6 +102,7 @@ export function SystemHubScreen() {
                   direction="forward"
                   mainColor={mainColor.mainColor}
                   appearance="hub"
+                  discColor={row.id === 'debug' ? UIColors.feedback.error : undefined}
                 />
               </Pressable>
             ))}

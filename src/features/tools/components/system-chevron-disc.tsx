@@ -11,6 +11,10 @@ type SystemChevronDiscProps = {
   /** Accent primary color from `useMainColor()`. */
   mainColor: string;
   /**
+   * When set, overrides the disc fill (`hub`: default `mainColor`; `subPage`: default white).
+   */
+  discColor?: string;
+  /**
    * When set, overrides the caret color (`hub`: default white; `subPage`: default `mainColor`).
    */
   symbolColor?: string;
@@ -27,13 +31,15 @@ const DEFAULT_DIAMETER = 22;
 export function SystemChevronDisc({
   direction,
   mainColor,
+  discColor: discColorProp,
   symbolColor: symbolColorProp,
   appearance,
   diameter = DEFAULT_DIAMETER,
 }: SystemChevronDiscProps) {
   const iconSize = Math.max(12, Math.round(diameter * 0.52));
   const iconName = direction === 'back' ? 'caret-back' : 'caret-forward';
-  const discColor = appearance === 'hub' ? mainColor : UIColors.neutral.white;
+  const discColor =
+    discColorProp ?? (appearance === 'hub' ? mainColor : UIColors.neutral.white);
   const symbolColor =
     symbolColorProp ?? (appearance === 'hub' ? UIColors.neutral.white : mainColor);
 

@@ -108,15 +108,7 @@ export function ResultsList({
   }, [displayMode, displayedNotes.length, notes.length, renderStartedAt]);
 
   if (notes.length === 0) {
-    return (
-      <ThemedView type="backgroundElement" style={styles.emptyCard}>
-        <ThemedText type="smallBold">No result found</ThemedText>
-        <ThemedText type="small">Try one of these:</ThemedText>
-        <ThemedText type="small">• Remove one required `+word`</ThemedText>
-        <ThemedText type="small">• Remove one excluded `-word`</ThemedText>
-        <ThemedText type="small">• Try a broader word</ThemedText>
-      </ThemedView>
-    );
+    return <ResultsListEmptyState variant={variant} />;
   }
 
   return (
@@ -250,6 +242,33 @@ export function ResultsList({
         </Pressable>
       ) : null}
     </View>
+  );
+}
+
+function ResultsListEmptyState({ variant }: { variant: ResultsListProps['variant'] }) {
+  if (variant === 'recent') {
+    return (
+      <ThemedView type="backgroundElement" style={styles.emptyCard}>
+        <ThemedText type="smallBold">No recent notes</ThemedText>
+        <ThemedText type="small">
+          There are no recent notes to show. Your library is currently empty.
+        </ThemedText>
+        <ThemedText type="small">
+          Capture a note or import a CSV from System {'>'} Database — your latest notes will appear
+          here.
+        </ThemedText>
+      </ThemedView>
+    );
+  }
+
+  return (
+    <ThemedView type="backgroundElement" style={styles.emptyCard}>
+      <ThemedText type="smallBold">No result found</ThemedText>
+      <ThemedText type="small">Try one of these:</ThemedText>
+      <ThemedText type="small">• Remove one required `+word`</ThemedText>
+      <ThemedText type="small">• Remove one excluded `-word`</ThemedText>
+      <ThemedText type="small">• Try a broader word</ThemedText>
+    </ThemedView>
   );
 }
 

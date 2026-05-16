@@ -189,7 +189,7 @@ export function CaptureScreen() {
   function handleFieldFocusTarget(fieldId: string, target: number) {
     setCaptureLastFocusedField(fieldId);
     // Smaller offset = less upward scroll. Artist sits under the sticky header; a large
-    // shared offset (e.g. 235) hid the "Artist" label behind "Capture New Note".
+    // shared offset (e.g. 235) hid the "Artist" label behind the header title.
     let additionalOffset = 52;
     if (fieldId === 'artist') {
       additionalOffset = 78;
@@ -221,7 +221,7 @@ export function CaptureScreen() {
           ]}>
           <View style={styles.headerContent}>
             <ThemedText style={styles.headerTitle} pointerEvents="none">
-              {isEditMode ? 'Edit Note' : 'Capture New Note'}
+              {isEditMode ? 'Edit Note' : 'Capture'}
             </ThemedText>
             <View style={styles.headerHelpSlot}>
               <HeaderHelpButton section="capture" accessibilityLabel="Open Capture help" />
