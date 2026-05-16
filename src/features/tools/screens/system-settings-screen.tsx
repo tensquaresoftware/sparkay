@@ -1,4 +1,6 @@
+import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
+import { useState, type ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -10,22 +12,81 @@ import {
   MAIN_COLOR_PRIMARY_HEX,
   MAIN_COLOR_SETTINGS_SWATCH_COLUMNS,
 } from '@/constants/main-color-palettes';
-import { BottomTabInset, Colors, Spacing, UIColors } from '@/constants/theme';
+import type { MainColorPalette } from '@/constants/main-color-palettes';
+import { BottomTabInset, Spacing, UIColors } from '@/constants/theme';
 import {
   setMainColorPaletteId,
   useMainColorPaletteId,
 } from '@/features/settings/store/main-color-preference-store';
+import {
+  setThemePreferenceMode,
+  type ThemePreferenceMode,
+  useThemePreferenceMode,
+} from '@/features/settings/store/theme-preference-store';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useMainColor } from '@/hooks/use-main-color';
 import { useTheme } from '@/hooks/use-theme';
 import { getHeaderBarShadowStyle } from '@/shared/styles/header-bar-shadow';
 
-const GRID_GAP = Spacing.two;
+/** Inset/gap between controls inside settings blocks (between `Spacing.two` and `Spacing.four`). */
+const GRID_GAP = Spacing.three;
+const SECTION_BODY_PADDING = Spacing.three;
 const SWATCH_CORNER = 14;
-/** Transparent inset between focus ring and swatch fill when selected. */
-const SWATCH_FOCUS_RING_GAP = Spacing.half;
-const SWATCH_INNER_RADIUS_DEFAULT = SWATCH_CORNER - 1;
-const SWATCH_INNER_RADIUS_SELECTED = SWATCH_CORNER - 3 - SWATCH_FOCUS_RING_GAP;
+const SWATCH_SELECTED_ICON_SIZE = 24;
+
+const THEME_OPTIONS: { mode: ThemePreferenceMode; label: string }[] = [
+  { mode: 'system', label: 'System' },
+  { mode: 'light', label: 'Light' },
+  { mode: 'dark', label: 'Dark' },
+];
+
+const LANGUAGE_OPTIONS = [
+  { id: 'en', label: 'English' },
+  { id: 'fr', label: 'French' },
+] as const;
+
+type LanguagePreviewId = (typeof LANGUAGE_OPTIONS)[number]['id'];
+
+/** Inactive choice buttons (Language / Theme) — same gray in light and dark theme. */
+const INACTIVE_SETTINGS_BUTTON_BG = UIColors.noteCards.recent.dark.band;
+
+function getSettingsChoiceButtonColors(isSelected: boolean, mainColor: MainColorPalette) {
+  if (isSelected) {
+    return {
+      backgroundColor: mainColor.mainColor,
+      labelColor: UIColors.neutral.white,
+    };
+  }
+  return {
+    backgroundColor: INACTIVE_SETTINGS_BUTTON_BG,
+    labelColor: UIColors.neutral.white,
+  };
+}
+
+function SettingsSectionBlock({
+  title,
+  borderColor,
+  backgroundColor,
+  children,
+}: {
+  title: string;
+  borderColor: string;
+  backgroundColor: string;
+  children: ReactNode;
+}) {
+  return (
+    <ThemedView
+      type="backgroundElement"
+      style={[styles.sectionCard, { borderColor, backgroundColor }]}>
+      <View style={[styles.sectionTitleBar, { backgroundColor: borderColor }]}>
+        <ThemedText type="smallBold" style={styles.sectionTitleBarText}>
+          {title}
+        </ThemedText>
+      </View>
+      <View style={styles.sectionBody}>{children}</View>
+    </ThemedView>
+  );
+}
 
 export function SystemSettingsScreen() {
   const router = useRouter();
@@ -33,10 +94,13 @@ export function SystemSettingsScreen() {
   const theme = useTheme();
   const isDark = useColorScheme() === 'dark';
   const mainColor = useMainColor();
+  const recentCard = isDark ? UIColors.noteCards.recent.dark : UIColors.noteCards.recent.light;
   const selectedPaletteId = useMainColorPaletteId();
-  const swatchSelectedBorder = isDark ? UIColors.neutral.white : UIColors.neutral.black;
-  const pageBackground =
-    theme.background === Colors.dark.background ? Colors.dark.backgroundSelected : Colors.light.backgroundElement;
+  const themePreferenceMode = useThemePreferenceMode();
+  const [languagePreview, setLanguagePreview] = useState<LanguagePreviewId>('en');
+  const sectionAccentColor = recentCard.band;
+  const pageBackground = theme.background;
+  const blockBackground = recentCard.background;
   const scrollBottomPadding = BottomTabInset + insets.bottom + Spacing.three;
 
   return (
@@ -70,57 +134,102 @@ export function SystemSettingsScreen() {
       </View>
       <ThemedView style={[styles.container, { backgroundColor: pageBackground }]}>
         <View style={styles.content}>
-          <ThemedText type="smallBold" style={styles.sectionTitle}>
-            Primary color
-          </ThemedText>
-          <View style={styles.swatchGrid}>
-            {MAIN_COLOR_SETTINGS_SWATCH_COLUMNS.map((column, columnIndex) => (
-              <View key={columnIndex} style={styles.swatchColumn}>
-                {column.map((paletteId) => {
-                  const isSelected = paletteId === selectedPaletteId;
-                  const swatchHex = MAIN_COLOR_PRIMARY_HEX[paletteId];
-                  return (
-                    <Pressable
-                      key={paletteId}
-                      onPress={() => setMainColorPaletteId(paletteId)}
-                      accessibilityRole="button"
-                      accessibilityLabel={`${MAIN_COLOR_LABELS[paletteId]}${isSelected ? ', selected' : ''}`}
-                      accessibilityState={{ selected: isSelected }}
-                      style={({ pressed }) => [
-                        styles.swatchCell,
-                        pressed ? styles.swatchButtonPressed : null,
-                      ]}>
-                      <View
-                        style={[
-                          styles.swatchChrome,
-                          isSelected
-                            ? {
-                                borderWidth: 3,
-                                borderColor: swatchSelectedBorder,
-                                padding: SWATCH_FOCUS_RING_GAP,
-                              }
-                            : {
-                                borderWidth: 1,
-                                borderColor: UIColors.input.borderLight,
-                                padding: 0,
-                              },
-                        ]}>
-                        <View
-                          style={[
-                            styles.swatchColor,
-                            {
-                              backgroundColor: swatchHex,
-                              borderRadius: isSelected ? SWATCH_INNER_RADIUS_SELECTED : SWATCH_INNER_RADIUS_DEFAULT,
-                            },
-                          ]}
-                        />
-                      </View>
-                    </Pressable>
-                  );
-                })}
+          <SettingsSectionBlock
+            title="LANGUAGE"
+            borderColor={sectionAccentColor}
+            backgroundColor={blockBackground}>
+            <View style={styles.choiceRow}>
+              {LANGUAGE_OPTIONS.map((option) => {
+                const isSelected = languagePreview === option.id;
+                const colors = getSettingsChoiceButtonColors(isSelected, mainColor);
+                return (
+                  <Pressable
+                    key={option.id}
+                    onPress={() => setLanguagePreview(option.id)}
+                    accessibilityRole="button"
+                    accessibilityLabel={`${option.label}${isSelected ? ', selected' : ''}`}
+                    accessibilityState={{ selected: isSelected }}
+                    style={({ pressed }) => [
+                      styles.choiceButton,
+                      { backgroundColor: colors.backgroundColor },
+                      pressed ? styles.choiceButtonPressed : null,
+                    ]}>
+                    <ThemedText type="smallBold" style={{ color: colors.labelColor }}>
+                      {option.label}
+                    </ThemedText>
+                  </Pressable>
+                );
+              })}
+            </View>
+          </SettingsSectionBlock>
+
+          <SettingsSectionBlock
+            title="THEME"
+            borderColor={sectionAccentColor}
+            backgroundColor={blockBackground}>
+            <View style={styles.choiceRow}>
+              {THEME_OPTIONS.map((option) => {
+                const isSelected = themePreferenceMode === option.mode;
+                const colors = getSettingsChoiceButtonColors(isSelected, mainColor);
+                return (
+                  <Pressable
+                    key={option.mode}
+                    onPress={() => setThemePreferenceMode(option.mode)}
+                    accessibilityRole="button"
+                    accessibilityLabel={`${option.label} theme${isSelected ? ', selected' : ''}`}
+                    accessibilityState={{ selected: isSelected }}
+                    style={({ pressed }) => [
+                      styles.choiceButton,
+                      { backgroundColor: colors.backgroundColor },
+                      pressed ? styles.choiceButtonPressed : null,
+                    ]}>
+                    <ThemedText type="smallBold" style={{ color: colors.labelColor }}>
+                      {option.label}
+                    </ThemedText>
+                  </Pressable>
+                );
+              })}
+            </View>
+          </SettingsSectionBlock>
+
+          <SettingsSectionBlock
+            title="MAIN COLOR"
+            borderColor={sectionAccentColor}
+            backgroundColor={blockBackground}>
+              <View style={styles.swatchGrid}>
+                {MAIN_COLOR_SETTINGS_SWATCH_COLUMNS.map((column, columnIndex) => (
+                  <View key={columnIndex} style={styles.swatchColumn}>
+                    {column.map((paletteId) => {
+                      const isSelected = paletteId === selectedPaletteId;
+                      const swatchHex = MAIN_COLOR_PRIMARY_HEX[paletteId];
+                      return (
+                        <Pressable
+                          key={paletteId}
+                          onPress={() => setMainColorPaletteId(paletteId)}
+                          accessibilityRole="button"
+                          accessibilityLabel={`${MAIN_COLOR_LABELS[paletteId]}${isSelected ? ', selected' : ''}`}
+                          accessibilityState={{ selected: isSelected }}
+                          style={({ pressed }) => [
+                            styles.swatchCell,
+                            pressed ? styles.swatchButtonPressed : null,
+                          ]}>
+                          <View style={[styles.swatchColor, { backgroundColor: swatchHex }]}>
+                            {isSelected ? (
+                              <Ionicons
+                                name="sparkles"
+                                size={SWATCH_SELECTED_ICON_SIZE}
+                                color={UIColors.neutral.white}
+                                pointerEvents="none"
+                              />
+                            ) : null}
+                          </View>
+                        </Pressable>
+                      );
+                    })}
+                  </View>
+                ))}
               </View>
-            ))}
-          </View>
+          </SettingsSectionBlock>
         </View>
       </ThemedView>
     </ScrollView>
@@ -135,8 +244,6 @@ const styles = StyleSheet.create({
     flexGrow: 1,
   },
   container: {
-    flex: 1,
-    justifyContent: 'flex-start',
     alignItems: 'stretch',
   },
   headerBar: {
@@ -181,16 +288,47 @@ const styles = StyleSheet.create({
   content: {
     width: '100%',
     maxWidth: 480,
-    gap: Spacing.two,
+    gap: Spacing.three,
     alignSelf: 'center',
     paddingHorizontal: Spacing.three,
-    marginTop: Spacing.one + 5,
+    marginTop: Spacing.three,
+    paddingBottom: Spacing.three,
   },
-  sectionTitle: {
-    alignSelf: 'stretch',
-    textAlign: 'center',
-    textTransform: 'uppercase',
+  sectionCard: {
+    borderRadius: 12,
+    borderWidth: 1,
+    overflow: 'hidden',
+  },
+  sectionTitleBar: {
+    paddingHorizontal: Spacing.two,
+    paddingVertical: Spacing.one,
+  },
+  sectionTitleBarText: {
+    color: UIColors.neutral.white,
     letterSpacing: 0.6,
+  },
+  sectionBody: {
+    paddingHorizontal: SECTION_BODY_PADDING,
+    paddingTop: SECTION_BODY_PADDING,
+    paddingBottom: SECTION_BODY_PADDING,
+    gap: SECTION_BODY_PADDING,
+  },
+  choiceRow: {
+    flexDirection: 'row',
+    alignSelf: 'stretch',
+    gap: GRID_GAP,
+  },
+  choiceButton: {
+    flex: 1,
+    minHeight: 40,
+    borderRadius: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: Spacing.one,
+    paddingVertical: Spacing.two,
+  },
+  choiceButtonPressed: {
+    opacity: 0.85,
   },
   swatchGrid: {
     flexDirection: 'row',
@@ -211,12 +349,11 @@ const styles = StyleSheet.create({
     width: '100%',
     aspectRatio: 1,
   },
-  swatchChrome: {
+  swatchColor: {
     flex: 1,
     borderRadius: SWATCH_CORNER,
     overflow: 'hidden',
-  },
-  swatchColor: {
-    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 });

@@ -2,7 +2,7 @@
 
 ## Status
 
-backlog
+done
 
 ## Why this story now
 
@@ -69,5 +69,36 @@ A single derived flag (e.g. `isDatabaseBusy`) should be **true** if **any** of t
 
 ## References
 
-- Current implementation: `src/features/tools/screens/tools-screen.tsx` (`isImporting`, `isExporting`, `isClearingFavorites`, `isResettingDatabase`, etc.).
-- Related navigation split: `v1-29-structure-system-hub-with-settings-database-debug-subpages.md`.
+- Current implementation: `src/features/tools/screens/system-database-screen.tsx`
+- Related navigation split: `v1-29-structure-system-hub-with-settings-database-debug-subpages.md`
+
+## Dev Agent Record
+
+### Completion Notes
+
+- Applied on **Database sub-screen** (`SystemDatabaseScreen`) after V1.29 hub split.
+- `isDatabaseBusy` covers import, export, clear favorites, clear notes, reset database.
+- Busy indicator on **TOOLS** title bar: subdued main-color disc + white `sync` arrows (`database-busy-gear.tsx`); respects **Reduce motion**.
+- TOOLS block: main-color title bar (no grey border on title), `backgroundElement` body, main-color border (`matchingCard.band`).
+- Section spacing: intro and Danger Zone aligned with note-card rhythm (`Spacing.one` / `Spacing.two`).
+- Status bubbles: headline + detail lines (e.g. `Import completed:` / `N notes inserted.`).
+- All maintenance actions, back navigation, status dismiss (×), and bottom tab bar disabled while busy (`database-busy-store` + `AppTabBar`).
+- **Clear Notes** shows **Clearing…** and participates in busy state.
+- Settings / Help page backgrounds use `theme.background` (white in light mode).
+- Accepted by Guillaume; lint OK.
+
+### File List
+
+- `src/features/tools/screens/system-database-screen.tsx`
+- `src/features/tools/components/database-busy-gear.tsx`
+- `src/features/tools/store/database-busy-store.ts`
+- `src/components/app-tab-bar.tsx`
+- `src/components/app-tabs.tsx`
+- `src/features/tools/screens/system-settings-screen.tsx`
+- `src/features/help/screens/help-screen.tsx`
+
+### Change Log
+
+- 2026-05-16: Implemented V1.30 on Database sub-screen; status → `review`.
+- 2026-05-16: UX pass — sync indicator on TOOLS bar, tab bar lock, status copy layout, Tools card polish.
+- 2026-05-16: User sign-off; status → `done`.

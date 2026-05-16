@@ -2,7 +2,7 @@
 
 ## Status
 
-backlog
+abandoned
 
 ## Why this story now
 
@@ -50,3 +50,16 @@ so I can complete required fields faster without extra taps outside the keyboard
 
 - `src/features/capture/components/capture-form.tsx` (and related `Field` / input components).
 - React Native `TextInput`: `returnKeyType`, `blurOnSubmit`, `onSubmitEditing`.
+
+## Dev Agent Record
+
+### Abandonment (2026-05-16)
+
+- **Prototype:** Artist → Album → Title via `returnKeyType` + `onSubmitEditing` (reverted in code).
+- **Decision:** Abandoned after iPhone test — replacing **Return** with the system **Next** arrow on the virtual keyboard felt unintuitive.
+- **Follow-up:** A future story could explore an **InputAccessoryView**-style **Previous / Next** toolbar above the keyboard (higher effort, especially Android). Not scheduled unless explicitly requested.
+
+### Change Log
+
+- 2026-05-16: Prototype Artist → Album → Title on Capture.
+- 2026-05-16: Story abandoned; prototype reverted; status `abandoned`.

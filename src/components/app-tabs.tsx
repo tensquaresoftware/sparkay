@@ -1,10 +1,13 @@
 import { Tabs, useRouter } from 'expo-router';
 import React from 'react';
-import { Platform, useColorScheme } from 'react-native';
+import { Platform } from 'react-native';
+
+import { useColorScheme } from '@/hooks/use-color-scheme';
 import { Ionicons } from '@expo/vector-icons';
 import { StackActions } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { AppTabBar } from '@/components/app-tab-bar';
 import { Colors, Spacing, UIColors } from '@/constants/theme';
 import { useMainColor } from '@/hooks/use-main-color';
 import { APP_ROUTES } from '@/shared/constants/app-routes';
@@ -37,6 +40,7 @@ export default function AppTabs() {
 
   return (
     <Tabs
+      tabBar={(props) => <AppTabBar {...props} />}
       screenOptions={({ route }) => ({
         headerShown: false,
         tabBarActiveTintColor: mainColor.mainColor,

@@ -2,7 +2,7 @@
 
 ## Status
 
-in-progress
+done
 
 ## Why this story now
 
@@ -81,6 +81,7 @@ so I can retrieve the exact notes I need in seconds without ambiguity.
 - Visual chips UI for active filters.
 - Autocomplete for tags.
 - Additional boolean value forms (`true/false`, `1/0`).
+- **Android device QA** — tracked separately when hardware is available (`v1-25b-android-structured-search-parity-qa.md`). Not required to close this story.
 
 ## Acceptance Criteria (technical)
 
@@ -97,6 +98,8 @@ so I can retrieve the exact notes I need in seconds without ambiguity.
 
 ## Minimum Test Plan
 
+**Platform for this story:** iPhone (iOS) only. Same checks should be repeated on Android under the separate parity QA story when a device is available.
+
 - `ny:2025` returns notes created in 2025.
 - `nm:2025-04` and `nm:04` behave as specified.
 - `nd:2025-04-30` and `nday:30` behave as specified.
@@ -111,8 +114,10 @@ so I can retrieve the exact notes I need in seconds without ambiguity.
 ## Definition of Done story
 
 - AC 1 to 10 validated.
-- Manual tests executed on iOS and Android.
+- Minimum test plan executed on **iOS (iPhone)**.
 - Lint OK.
+
+**Not part of this DoD:** Android manual validation (see `v1-25b-android-structured-search-parity-qa.md` and product story 2.5 when scheduling platform parity work).
 
 ## Dev Agent Record
 
@@ -123,11 +128,13 @@ so I can retrieve the exact notes I need in seconds without ambiguity.
 - Search now applies structured filters together with existing plain word, `+word`, and `-word` behavior.
 - Search notes now expose the metadata fields needed by structured filters.
 - Technical verification executed: `npm run lint` OK.
+- 2026-05-16: Automated `parseQuery` acceptance checks passed (minimum test plan, parser layer).
+- iOS (iPhone) manual validation executed during implementation iterations; satisfies this story's DoD.
+- Android parity QA decoupled to `v1-25b-android-structured-search-parity-qa.md` (backlog until device available).
 
 ### File List
 
 - `_bmad-output/implementation-artifacts/v1-25-add-structured-search-tags-with-quoted-values.md`
-- `_bmad-output/implementation-artifacts/v1-25-qa-android-repeat-manual-search-validation-on-android.md`
 - `src/features/search/services/query-parser.ts`
 - `src/features/search/hooks/use-search.ts`
 - `src/features/search/screens/search-screen.tsx`
@@ -139,3 +146,5 @@ so I can retrieve the exact notes I need in seconds without ambiguity.
 - 2026-05-13: Implemented structured search tags and warning display; manual app validation still pending.
 - 2026-05-15: Long-alias booleans `yes`/`no`; `Unclosed quote` warning; mini-story V1.25 QA Android for deferred Android pass.
 - 2026-05-16: Long aliases `eventdesc` / `eventstart` / `eventend`; unclosed-quote hint only after non-empty tail; hint copy: `Don't forget the closing quote.`
+- 2026-05-16: Dev Story complete for implementation scope; status → `review`.
+- 2026-05-16: DoD scoped to iOS only; Android parity moved to standalone story `v1-25b`; status → `done`.

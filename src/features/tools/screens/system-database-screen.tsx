@@ -4,13 +4,14 @@ import * as Sharing from 'expo-sharing';
 import { useCallback, useEffect, useState } from 'react';
 import { useFocusEffect } from '@react-navigation/native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Alert, AccessibilityInfo, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { BottomTabInset, Colors, Spacing, UIColors } from '@/constants/theme';
 import {
+  cleanNotesDatabase,
   clearAllNotes,
   getNotesDatabaseStats,
   importNotesStrictFromRows,
@@ -31,13 +32,15 @@ import {
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useMainColor, useMainColorFeedback, useMatchingNoteCardColors } from '@/hooks/use-main-color';
 import { useTheme } from '@/hooks/use-theme';
+import { DatabaseBusyGear } from '@/features/tools/components/database-busy-gear';
 import { SystemChevronDisc } from '@/features/tools/components/system-chevron-disc';
+import { setDatabaseBusyState } from '@/features/tools/store/database-busy-store';
 import { getHeaderBarShadowStyle } from '@/shared/styles/header-bar-shadow';
 
 type ImportStatus =
   | { type: 'idle' }
-  | { type: 'success'; message: string; exportReport?: ExportReport }
-  | { type: 'error'; message: string; details: string[] };
+  | { type: 'success'; headline: string; detail?: string; exportReport?: ExportReport }
+  | { type: 'error'; headline: string; detail?: string; details: string[] };
 
 type ExportReport = {
   fileName: string;
@@ -64,6 +67,11 @@ function formatExportTimestamp(date: Date) {
   return `${year}-${month}-${day}-${hours}-${minutes}-${seconds}`;
 }
 
+function formatNoteCountLabel(count: number, pastTenseVerb: string) {
+  const noun = count === 1 ? 'note' : 'notes';
+  return `${count} ${noun} ${pastTenseVerb}.`;
+}
+
 function formatExportTimestampForDisplay(timestamp: string) {
   const parts = timestamp.split('-');
   if (parts.length !== 6) {
@@ -71,6 +79,14 @@ function formatExportTimestampForDisplay(timestamp: string) {
   }
   const [year, month, day, hours, minutes, seconds] = parts;
   return `${year}-${month}-${day} @ ${hours}:${minutes}:${seconds}`;
+}
+
+/** Danger Zone alerts: Cancel (left) + Continue (destructive, right) on iOS/Android. */
+function confirmDangerAction(title: string, message: string, onContinue: () => void) {
+  Alert.alert(title, message, [
+    { text: 'Cancel', style: 'cancel' },
+    { text: 'Continue', style: 'destructive', onPress: onContinue },
+  ]);
 }
 
 export function SystemDatabaseScreen() {
@@ -86,14 +102,19 @@ export function SystemDatabaseScreen() {
   const [isExporting, setIsExporting] = useState(false);
   const [isClearingFavorites, setIsClearingFavorites] = useState(false);
   const [isResettingDatabase, setIsResettingDatabase] = useState(false);
+  const [isClearingNotes, setIsClearingNotes] = useState(false);
+  const [isCleaningDatabase, setIsCleaningDatabase] = useState(false);
+  const [reduceMotionEnabled, setReduceMotionEnabled] = useState(false);
+  const isDatabaseBusy =
+    isImporting ||
+    isExporting ||
+    isClearingFavorites ||
+    isResettingDatabase ||
+    isClearingNotes ||
+    isCleaningDatabase;
   const [status, setStatus] = useState<ImportStatus>({ type: 'idle' });
   const [statsReport, setStatsReport] = useState<StatsReport | null>(null);
-  const neutralCardBorderColor =
-    theme.background === Colors.dark.background ? UIColors.input.borderDark : UIColors.input.borderLight;
-  const neutralTitleBarColor =
-    theme.background === Colors.dark.background ? UIColors.noteCards.recent.dark.band : UIColors.noteCards.recent.light.band;
-  const pageBackground =
-    theme.background === Colors.dark.background ? Colors.dark.backgroundSelected : Colors.light.backgroundElement;
+  const pageBackground = theme.background;
   const scrollBottomPadding = BottomTabInset + insets.bottom + Spacing.three;
   const simulateExportErrorParam = Array.isArray(params.simulateExportError)
     ? params.simulateExportError[0]
@@ -110,15 +131,31 @@ export function SystemDatabaseScreen() {
     }, [loadDatabaseStats])
   );
 
+  useFocusEffect(
+    useCallback(() => {
+      setDatabaseBusyState(isDatabaseBusy);
+      return () => setDatabaseBusyState(false);
+    }, [isDatabaseBusy])
+  );
+
+  useEffect(() => {
+    void AccessibilityInfo.isReduceMotionEnabled().then(setReduceMotionEnabled);
+    const subscription = AccessibilityInfo.addEventListener(
+      'reduceMotionChanged',
+      setReduceMotionEnabled
+    );
+    return () => subscription.remove();
+  }, []);
+
   useEffect(() => {
     if (!simulateExportErrorParam) {
       return;
     }
     setStatus({
       type: 'error',
-      message: 'Export failed (simulated preview).',
+      headline: 'Export failed:',
+      detail: 'This is a simulated preview of the export error bubble.',
       details: [
-        'This is a debug preview of the export error bubble.',
         'No export operation was executed.',
         'Use Export CSV on the Database screen to run the real workflow.',
       ],
@@ -140,7 +177,8 @@ export function SystemDatabaseScreen() {
       if (!preflight.ok) {
         setStatus({
           type: 'error',
-          message: 'Import canceled. CSV validation failed. No data was written.',
+          headline: 'Import canceled:',
+          detail: 'CSV validation failed. No data was written.',
           details: preflight.errors,
         });
         return;
@@ -153,12 +191,14 @@ export function SystemDatabaseScreen() {
       await loadDatabaseStats();
       setStatus({
         type: 'success',
-        message: `Import completed: ${preflight.validation.totalRows} notes inserted.`,
+        headline: 'Import completed:',
+        detail: formatNoteCountLabel(preflight.validation.totalRows, 'inserted'),
       });
     } catch (error) {
       setStatus({
         type: 'error',
-        message: 'Import failed because of an unexpected error.',
+        headline: 'Import failed:',
+        detail: 'An unexpected error occurred.',
         details: [error instanceof Error ? error.message : String(error)],
       });
     } finally {
@@ -176,7 +216,8 @@ export function SystemDatabaseScreen() {
       if (notes.length === 0) {
         setStatus({
           type: 'error',
-          message: 'Export canceled. No notes found in the database.',
+          headline: 'Export canceled:',
+          detail: 'No notes found in the database.',
           details: ['Add at least one note before exporting CSV.'],
         });
         return;
@@ -198,13 +239,15 @@ export function SystemDatabaseScreen() {
 
       setStatus({
         type: 'success',
-        message: 'Export completed',
+        headline: 'Export completed:',
+        detail: formatNoteCountLabel(notes.length, 'exported'),
         exportReport: { fileName, rows: notes.length, exportedAt },
       });
     } catch (error) {
       setStatus({
         type: 'error',
-        message: 'Export failed because of an unexpected error.',
+        headline: 'Export failed:',
+        detail: 'An unexpected error occurred.',
         details: [error instanceof Error ? error.message : String(error)],
       });
     } finally {
@@ -213,101 +256,151 @@ export function SystemDatabaseScreen() {
   }
 
   function handleClearNotes() {
-    Alert.alert(
+    confirmDangerAction(
       'Clear all notes?',
       'This will delete all notes from the local database. This action cannot be undone.',
-      [
-        { text: 'Cancel', style: 'cancel' },
-        {
-          text: 'Clear Notes',
-          style: 'destructive',
-          onPress: async () => {
-            await clearAllNotes();
-            await refreshRecentNotes();
-            void refreshSearchNotesSafely();
+      () => {
+        confirmDangerAction(
+          'Final confirmation',
+          'Please confirm again to delete every note from the local database now.',
+          () => {
+            void (async () => {
+              setIsClearingNotes(true);
+              try {
+                await clearAllNotes();
+                await refreshRecentNotes();
+                void refreshSearchNotesSafely();
+                await loadDatabaseStats();
+                setStatus({
+                  type: 'success',
+                  headline: 'Notes cleared:',
+                  detail: 'All notes were deleted from the database.',
+                });
+              } catch (error) {
+                setStatus({
+                  type: 'error',
+                  headline: 'Clear notes failed:',
+                  detail: 'The operation could not be completed.',
+                  details: [error instanceof Error ? error.message : String(error)],
+                });
+              } finally {
+                setIsClearingNotes(false);
+              }
+            })();
+          }
+        );
+      }
+    );
+  }
+
+  function handleCleanDatabase() {
+    confirmDangerAction(
+      'Clean database?',
+      'This checks database integrity and removes orphaned favorite entries only. Your notes are not deleted.',
+      () => {
+        void (async () => {
+          setIsCleaningDatabase(true);
+          try {
+            const result = await cleanNotesDatabase();
+            if (result.orphanedFavoritesRemoved > 0) {
+              await syncFavoriteNotesFromDb();
+            }
             await loadDatabaseStats();
-            setStatus({ type: 'success', message: 'All notes were deleted from the database.' });
-          },
-        },
-      ]
+            setStatus(
+              result.orphanedFavoritesRemoved > 0
+                ? {
+                    type: 'success',
+                    headline: 'Database cleaned:',
+                    detail: `${result.orphanedFavoritesRemoved} orphaned favorite ${
+                      result.orphanedFavoritesRemoved === 1 ? 'entry was' : 'entries were'
+                    } removed. Your notes were not modified.`,
+                  }
+                : {
+                    type: 'success',
+                    headline: 'Database clean:',
+                    detail: 'No issues found. Your notes were not modified.',
+                  }
+            );
+          } catch (error) {
+            setStatus({
+              type: 'error',
+              headline: 'Database clean failed:',
+              detail: 'Integrity check did not pass or the operation was interrupted. No changes were made.',
+              details: [error instanceof Error ? error.message : String(error)],
+            });
+          } finally {
+            setIsCleaningDatabase(false);
+          }
+        })();
+      }
     );
   }
 
   function handleResetDatabase() {
-    Alert.alert(
+    confirmDangerAction(
       'Reset entire database?',
       'This will fully reset the local database structure and delete every note. This action cannot be undone.',
-      [
-        { text: 'Cancel', style: 'cancel' },
-        {
-          text: 'Continue',
-          style: 'destructive',
-          onPress: () => {
-            Alert.alert(
-              'Final confirmation',
-              'Please confirm again to reset the entire database now.',
-              [
-                { text: 'Cancel', style: 'cancel' },
-                {
-                  text: 'Reset Database',
-                  style: 'destructive',
-                  onPress: async () => {
-                    setIsResettingDatabase(true);
-                    try {
-                      await resetNotesDatabase();
-                      await refreshRecentNotes();
-                      void refreshSearchNotesSafely();
-                      await loadDatabaseStats();
-                      setStatus({
-                        type: 'success',
-                        message: 'Database reset completed successfully.',
-                      });
-                    } catch (error) {
-                      setStatus({
-                        type: 'error',
-                        message: 'Database reset failed.',
-                        details: [error instanceof Error ? error.message : String(error)],
-                      });
-                    } finally {
-                      setIsResettingDatabase(false);
-                    }
-                  },
-                },
-              ]
-            );
-          },
-        },
-      ]
+      () => {
+        confirmDangerAction(
+          'Final confirmation',
+          'Please confirm again to reset the entire database now.',
+          () => {
+            void (async () => {
+              setIsResettingDatabase(true);
+              try {
+                await resetNotesDatabase();
+                await refreshRecentNotes();
+                void refreshSearchNotesSafely();
+                await loadDatabaseStats();
+                setStatus({
+                  type: 'success',
+                  headline: 'Database reset completed:',
+                  detail: 'The local database was reset successfully.',
+                });
+              } catch (error) {
+                setStatus({
+                  type: 'error',
+                  headline: 'Database reset failed:',
+                  detail: 'The operation could not be completed.',
+                  details: [error instanceof Error ? error.message : String(error)],
+                });
+              } finally {
+                setIsResettingDatabase(false);
+              }
+            })();
+          }
+        );
+      }
     );
   }
 
   function handleClearFavorites() {
-    Alert.alert(
+    confirmDangerAction(
       'Clear all favorites?',
       'This will remove the favorite status from every note. Notes will not be deleted.',
-      [
-        { text: 'Cancel', style: 'cancel' },
-        {
-          text: 'Clear Favorites',
-          style: 'destructive',
-          onPress: async () => {
-            setIsClearingFavorites(true);
-            try {
-              await clearFavoriteNotes();
-              await loadDatabaseStats();
-              setStatus({ type: 'success', message: 'All favorites were cleared successfully.' });
-            } catch (error) {
-              setStatus({
-                type: 'error',
-                message: 'Clear favorites failed.',
-                details: [error instanceof Error ? error.message : String(error)],
-              });
-            } finally {
-              setIsClearingFavorites(false);
-            }
-          },
-        },
-      ]
+      () => {
+        void (async () => {
+          setIsClearingFavorites(true);
+          try {
+            await clearFavoriteNotes();
+            await loadDatabaseStats();
+            setStatus({
+              type: 'success',
+              headline: 'Favorites cleared:',
+              detail: 'Favorite status was removed from every note.',
+            });
+          } catch (error) {
+            setStatus({
+              type: 'error',
+              headline: 'Clear favorites failed:',
+              detail: 'The operation could not be completed.',
+              details: [error instanceof Error ? error.message : String(error)],
+            });
+          } finally {
+            setIsClearingFavorites(false);
+          }
+        })();
+      }
     );
   }
 
@@ -327,11 +420,16 @@ export function SystemDatabaseScreen() {
         ]}>
         <View style={styles.headerRow}>
           <Pressable
+            disabled={isDatabaseBusy}
             onPress={() => router.back()}
             hitSlop={10}
             accessibilityRole="button"
             accessibilityLabel="Back to System"
-            style={({ pressed }) => [styles.headerBack, pressed ? styles.headerBackPressed : null]}>
+            style={({ pressed }) => [
+              styles.headerBack,
+              isDatabaseBusy ? styles.headerBackDisabled : null,
+              pressed && !isDatabaseBusy ? styles.headerBackPressed : null,
+            ]}>
             <SystemChevronDisc direction="back" mainColor={mainColor.mainColor} appearance="subPage" />
             <ThemedText style={styles.headerBackLabel}>System</ThemedText>
           </Pressable>
@@ -421,20 +519,33 @@ export function SystemDatabaseScreen() {
                 },
               ]}>
               <Pressable
+                disabled={isDatabaseBusy}
                 onPress={() => setStatus({ type: 'idle' })}
                 hitSlop={8}
                 style={({ pressed }) => [
                   styles.dismissButtonAbsolute,
                   { backgroundColor: mainColorFeedback.successDismiss },
-                  pressed ? styles.dismissPressed : null,
+                  isDatabaseBusy ? styles.dismissDisabled : null,
+                  pressed && !isDatabaseBusy ? styles.dismissPressed : null,
                 ]}>
                 <ThemedText type="smallBold" style={styles.dismissTextOnColor}>
                   ×
                 </ThemedText>
               </Pressable>
-              <ThemedText type="small" style={[styles.successText, { color: mainColorFeedback.successMutedText }]}>
-                {status.message}
-              </ThemedText>
+              <View style={styles.statusCopy}>
+                <ThemedText
+                  type="small"
+                  style={[styles.statusHeadline, { color: mainColorFeedback.successMutedText }]}>
+                  {status.headline}
+                </ThemedText>
+                {status.detail ? (
+                  <ThemedText
+                    type="small"
+                    style={[styles.statusDetail, { color: mainColorFeedback.successMutedText }]}>
+                    {status.detail}
+                  </ThemedText>
+                ) : null}
+              </View>
               {status.exportReport ? (
                 <View style={styles.successReportBody}>
                   <View style={styles.successReportRow}>
@@ -481,20 +592,29 @@ export function SystemDatabaseScreen() {
           {status.type === 'error' ? (
             <View style={styles.errorCard}>
               <Pressable
+                disabled={isDatabaseBusy}
                 onPress={() => setStatus({ type: 'idle' })}
                 hitSlop={8}
                 style={({ pressed }) => [
                   styles.dismissButtonAbsolute,
                   styles.dismissButtonError,
-                  pressed ? styles.dismissPressed : null,
+                  isDatabaseBusy ? styles.dismissDisabled : null,
+                  pressed && !isDatabaseBusy ? styles.dismissPressed : null,
                 ]}>
                 <ThemedText type="smallBold" style={styles.dismissTextOnColor}>
                   ×
                 </ThemedText>
               </Pressable>
-              <ThemedText type="smallBold" style={styles.errorText}>
-                {status.message}
-              </ThemedText>
+              <View style={styles.statusCopy}>
+                <ThemedText type="smallBold" style={styles.errorText}>
+                  {status.headline}
+                </ThemedText>
+                {status.detail ? (
+                  <ThemedText type="small" style={styles.errorText}>
+                    {status.detail}
+                  </ThemedText>
+                ) : null}
+              </View>
               {status.details.slice(0, 12).map((line) => (
                 <ThemedText key={line} type="small" style={styles.errorText}>
                   • {line}
@@ -508,14 +628,26 @@ export function SystemDatabaseScreen() {
             </View>
           ) : null}
 
-          <ThemedView
-            type="backgroundElement"
-            style={[styles.sectionCard, { borderColor: neutralCardBorderColor }]}>
-            <View style={[styles.sectionTitleBar, { backgroundColor: neutralTitleBarColor }]}>
+          <View style={styles.toolsSection}>
+            <View style={[styles.toolsTitleBar, { backgroundColor: mainColor.mainColor }]}>
               <ThemedText type="smallBold" style={styles.sectionTitleText}>
                 TOOLS
               </ThemedText>
+              {isDatabaseBusy ? (
+                <View
+                  accessibilityLabel="Database busy"
+                  accessibilityRole="image"
+                  style={styles.toolsTitleGear}>
+                  <DatabaseBusyGear
+                    reduceMotion={reduceMotionEnabled}
+                    discColor={mainColor.mainColorSubdued}
+                  />
+                </View>
+              ) : null}
             </View>
+            <ThemedView
+              type="backgroundElement"
+              style={[styles.toolsSectionBody, { borderColor: matchingCard.band }]}>
             <View style={styles.sectionBody}>
               <ThemedText type="small" themeColor="textSecondary">
                 Import, export, clean and maintain your local note database.
@@ -523,23 +655,26 @@ export function SystemDatabaseScreen() {
 
               <View style={styles.primaryActionsRow}>
                 <Pressable
-                  disabled={isImporting}
+                  disabled={isDatabaseBusy}
                   onPress={() => void handleImportCsv()}
                   style={({ pressed }) => [
                     styles.primaryAction,
-                    {
-                      backgroundColor: isImporting
-                        ? theme.backgroundSelected
-                        : pressed
-                          ? mainColor.mainColorPressed
-                          : mainColor.mainColor,
-                      opacity: isImporting ? 0.6 : 1,
-                    },
+                    getDatabaseActionStyle({
+                      isActive: isImporting,
+                      isBusy: isDatabaseBusy,
+                      pressed: pressed && !isDatabaseBusy,
+                      activeBackground: mainColor.mainColorPressed,
+                      idleBackground: mainColor.mainColor,
+                      inactiveBackground: theme.backgroundSelected,
+                    }),
                   ]}>
                   <ThemedText
                     style={[
                       styles.primaryActionText,
                       isImporting && theme.background !== Colors.dark.background
+                        ? { color: theme.textSecondary }
+                        : null,
+                      isDatabaseBusy && !isImporting && theme.background !== Colors.dark.background
                         ? { color: theme.textSecondary }
                         : null,
                     ]}
@@ -549,23 +684,26 @@ export function SystemDatabaseScreen() {
                 </Pressable>
 
                 <Pressable
-                  disabled={isExporting}
+                  disabled={isDatabaseBusy}
                   onPress={() => void handleExportCsv()}
                   style={({ pressed }) => [
                     styles.primaryAction,
-                    {
-                      backgroundColor: isExporting
-                        ? theme.backgroundSelected
-                        : pressed
-                          ? mainColor.mainColorPressed
-                          : mainColor.mainColor,
-                      opacity: isExporting ? 0.6 : 1,
-                    },
+                    getDatabaseActionStyle({
+                      isActive: isExporting,
+                      isBusy: isDatabaseBusy,
+                      pressed: pressed && !isDatabaseBusy,
+                      activeBackground: mainColor.mainColorPressed,
+                      idleBackground: mainColor.mainColor,
+                      inactiveBackground: theme.backgroundSelected,
+                    }),
                   ]}>
                   <ThemedText
                     style={[
                       styles.primaryActionText,
                       isExporting && theme.background !== Colors.dark.background
+                        ? { color: theme.textSecondary }
+                        : null,
+                      isDatabaseBusy && !isExporting && theme.background !== Colors.dark.background
                         ? { color: theme.textSecondary }
                         : null,
                     ]}
@@ -588,64 +726,115 @@ export function SystemDatabaseScreen() {
               </ThemedText>
               <View style={styles.secondaryActionsRow}>
                 <Pressable
-                  disabled={isClearingFavorites}
+                  disabled={isDatabaseBusy}
                   onPress={handleClearFavorites}
                   style={({ pressed }) => [
                     styles.secondaryAction,
-                    {
-                      backgroundColor: isClearingFavorites
-                        ? theme.backgroundSelected
-                        : pressed
-                          ? UIColors.feedback.errorPressed
-                          : UIColors.feedback.error,
-                      opacity: isClearingFavorites ? 0.6 : 1,
-                    },
+                    getDatabaseActionStyle({
+                      isActive: isClearingFavorites,
+                      isBusy: isDatabaseBusy,
+                      pressed: pressed && !isDatabaseBusy,
+                      activeBackground: UIColors.feedback.errorPressed,
+                      idleBackground: UIColors.feedback.error,
+                      inactiveBackground: theme.backgroundSelected,
+                    }),
                   ]}>
                   <ThemedText style={styles.secondaryActionText} numberOfLines={1}>
                     {isClearingFavorites ? 'Clearing…' : 'Clear Favs'}
                   </ThemedText>
                 </Pressable>
                 <Pressable
+                  disabled={isDatabaseBusy}
                   onPress={handleClearNotes}
                   style={({ pressed }) => [
                     styles.secondaryAction,
-                    {
-                      backgroundColor: pressed
-                        ? UIColors.feedback.errorPressed
-                        : UIColors.feedback.error,
-                    },
+                    getDatabaseActionStyle({
+                      isActive: isClearingNotes,
+                      isBusy: isDatabaseBusy,
+                      pressed: pressed && !isDatabaseBusy,
+                      activeBackground: UIColors.feedback.errorPressed,
+                      idleBackground: UIColors.feedback.error,
+                      inactiveBackground: theme.backgroundSelected,
+                    }),
                   ]}>
                   <ThemedText style={styles.secondaryActionText} numberOfLines={1}>
-                    Clear Notes
+                    {isClearingNotes ? 'Clearing…' : 'Clear Notes'}
                   </ThemedText>
                 </Pressable>
               </View>
-              <View style={styles.resetRow}>
+              <View style={styles.secondaryActionsRow}>
                 <Pressable
-                  disabled={isResettingDatabase}
-                  onPress={handleResetDatabase}
+                  disabled={isDatabaseBusy}
+                  onPress={handleCleanDatabase}
                   style={({ pressed }) => [
-                    styles.fullWidthAction,
-                    {
-                      backgroundColor: isResettingDatabase
-                        ? theme.backgroundSelected
-                        : pressed
-                          ? UIColors.feedback.errorPressed
-                          : UIColors.feedback.error,
-                      opacity: isResettingDatabase ? 0.6 : 1,
-                    },
+                    styles.secondaryAction,
+                    getDatabaseActionStyle({
+                      isActive: isCleaningDatabase,
+                      isBusy: isDatabaseBusy,
+                      pressed: pressed && !isDatabaseBusy,
+                      activeBackground: UIColors.feedback.errorPressed,
+                      idleBackground: UIColors.feedback.error,
+                      inactiveBackground: theme.backgroundSelected,
+                    }),
                   ]}>
                   <ThemedText style={styles.secondaryActionText} numberOfLines={1}>
-                    {isResettingDatabase ? 'Resetting…' : 'Reset Database'}
+                    {isCleaningDatabase ? 'Cleaning…' : 'Clean DB'}
+                  </ThemedText>
+                </Pressable>
+                <Pressable
+                  disabled={isDatabaseBusy}
+                  onPress={handleResetDatabase}
+                  style={({ pressed }) => [
+                    styles.secondaryAction,
+                    getDatabaseActionStyle({
+                      isActive: isResettingDatabase,
+                      isBusy: isDatabaseBusy,
+                      pressed: pressed && !isDatabaseBusy,
+                      activeBackground: UIColors.feedback.errorPressed,
+                      idleBackground: UIColors.feedback.error,
+                      inactiveBackground: theme.backgroundSelected,
+                    }),
+                  ]}>
+                  <ThemedText style={styles.secondaryActionText} numberOfLines={1}>
+                    {isResettingDatabase ? 'Resetting…' : 'Reset DB'}
                   </ThemedText>
                 </Pressable>
               </View>
             </View>
-          </ThemedView>
+            </ThemedView>
+          </View>
         </View>
       </ThemedView>
     </ScrollView>
   );
+}
+
+function getDatabaseActionStyle({
+  isActive,
+  isBusy,
+  pressed,
+  activeBackground,
+  idleBackground,
+  inactiveBackground,
+}: {
+  isActive: boolean;
+  isBusy: boolean;
+  pressed: boolean;
+  activeBackground: string;
+  idleBackground: string;
+  inactiveBackground: string;
+}) {
+  if (isActive || (isBusy && !isActive)) {
+    return {
+      backgroundColor: inactiveBackground,
+      opacity: 0.6,
+    };
+  }
+
+  return {
+    backgroundColor: pressed ? activeBackground : idleBackground,
+    opacity: 1,
+  };
 }
 
 function collectCsvDuplicateErrors(validation: Extract<CsvImportValidationResult, { ok: true }>) {
@@ -736,6 +925,9 @@ const styles = StyleSheet.create({
   headerBackPressed: {
     opacity: 0.75,
   },
+  headerBackDisabled: {
+    opacity: 0.45,
+  },
   headerBackLabel: {
     color: UIColors.neutral.white,
     fontSize: 16,
@@ -761,24 +953,46 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.three,
     marginTop: Spacing.three,
   },
-  sectionCard: {
+  toolsSection: {
     borderRadius: 14,
+    overflow: 'hidden',
+  },
+  toolsTitleBar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: Spacing.two,
+    paddingVertical: Spacing.one,
+    borderTopLeftRadius: 14,
+    borderTopRightRadius: 14,
+  },
+  toolsSectionBody: {
     borderWidth: 1,
-    borderColor: UIColors.input.borderLight,
+    borderTopWidth: 0,
+    borderBottomLeftRadius: 14,
+    borderBottomRightRadius: 14,
     overflow: 'hidden',
   },
   sectionBody: {
     paddingHorizontal: Spacing.two,
+    paddingTop: Spacing.one,
     paddingBottom: Spacing.two,
     gap: Spacing.two,
   },
-  sectionTitleBar: {
-    paddingHorizontal: Spacing.two,
-    paddingVertical: Spacing.one,
-    marginBottom: Spacing.one,
+  statusCopy: {
+    gap: Spacing.half,
+  },
+  statusHeadline: {
+    fontWeight: '700',
+  },
+  statusDetail: {
+    fontWeight: '700',
   },
   sectionTitleText: {
     color: UIColors.neutral.white,
+  },
+  toolsTitleGear: {
+    marginLeft: Spacing.two,
   },
   primaryAction: {
     flex: 1,
@@ -811,18 +1025,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: Spacing.two,
   },
-  resetRow: {
-    marginTop: 0,
-  },
-  fullWidthAction: {
-    height: 40,
-    borderRadius: 12,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: Spacing.two,
-    paddingVertical: Spacing.two,
-    width: '100%',
-  },
   secondaryActionText: {
     color: UIColors.neutral.white,
     fontWeight: 700,
@@ -834,7 +1036,7 @@ const styles = StyleSheet.create({
   dangerTitleRow: {
     flexDirection: 'row',
     alignItems: 'flex-start',
-    marginTop: Spacing.one,
+    marginTop: Spacing.two,
   },
   dangerTitleEmoji: {
     marginLeft: Spacing.one + 1,
@@ -896,9 +1098,6 @@ const styles = StyleSheet.create({
     paddingVertical: Spacing.two,
     paddingRight: Spacing.five,
   },
-  successText: {
-    fontWeight: 700,
-  },
   errorCard: {
     borderRadius: 12,
     backgroundColor: UIColors.feedback.errorBg,
@@ -928,6 +1127,9 @@ const styles = StyleSheet.create({
   },
   dismissPressed: {
     opacity: 0.65,
+  },
+  dismissDisabled: {
+    opacity: 0.4,
   },
   dismissTextOnColor: {
     color: UIColors.neutral.white,

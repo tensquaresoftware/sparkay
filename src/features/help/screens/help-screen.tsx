@@ -470,8 +470,7 @@ export function HelpScreen() {
     theme.background === Colors.dark.background ? UIColors.noteCards.recent.dark : UIColors.noteCards.recent.light;
   const recentCaptionColor =
     theme.background === Colors.dark.background ? Colors.dark.textSecondary : Colors.light.textSecondary;
-  const pageBackground =
-    theme.background === Colors.dark.background ? Colors.dark.backgroundSelected : Colors.light.backgroundElement;
+  const pageBackground = theme.background;
   const nestedAccordionBodyBg = isDark ? recentCard.background : Colors.light.background;
   const filterTableBorderColor = isDark ? neutralCardBorder : UIColors.surface.tableBorderLight;
   const scrollBottomPadding = BottomTabInset + insets.bottom + Spacing.three;

@@ -1,55 +1,79 @@
-# Story V1.33 - Home header brand: SPARKÆ wordmark with sparkles icon
+# Story V1.33 - Home header brand: Sparkae wordmark with sparkles icon
 
 ## Status
 
-backlog
+done
 
 ## Why this story now
 
-The Home orange header shows a plain **Sparkae** title. Aligning the visible brand with the product name **SPARKAE** while replacing the trailing **A + E** with a single **Æ** (ash / “E dans le A”) sharpens identity. Pairing the title with the existing **three-star / sparkles** motif (already used elsewhere for “inspiration”) gives a simple **logo-like** lockup without introducing a separate image asset in V1.
+The Home orange header shows a plain **Sparkae** text title. A compact **sparkles** accent (already used on Search for inspiration) gives a simple logo-like lockup and aligns Home with the app’s creative positioning—without a separate image asset.
+
+**Naming decision:** keep the standard spelling **Sparkae** (terminal **ae**, not the ligature Æ) for readability, store search, and keyboard input.
 
 ## User Story
 
 As a producer opening the app,  
-I want the Home header to show a clear **SPARKÆ** wordmark with a tasteful **sparkles** accent,  
-so the brand feels intentional and consistent with the app’s creative positioning.
+I want the Home header to show **Sparkae** with a tasteful **sparkles** accent,  
+so the brand feels intentional and consistent with the rest of the app.
 
 ## Scope
 
 ### Typography
 
-- In the **Home** sticky header title area, render the product name as **SPARKÆ**: the letters **SPARK** plus the Unicode ligature **Æ** (`U+00C6`, Latin capital letter AE) replacing the final **A** and **E** of “SPARKAE”.
-- Preserve current header styling intent (**uppercase look**, weight, letter-spacing) unless a small tweak is needed for balance with the new glyph; ensure **Æ** is legible on **iOS and Android** default system fonts at the header size.
+- Home sticky header title: **Sparkae** in the existing uppercase style (weight, letter-spacing, size).
+- No ligature or special Unicode replacements for the name.
 
-### Sparkles “logo” treatment
+### Sparkles lockup
 
-- Use the **Ionicons `sparkles`** icon (three-star burst already used in Search for inspiration) as a **decorative** element integrated with the title—e.g. beside the wordmark (leading or trailing) or nested in a compact row—so the block reads as a **simple logo lockup**, not a second interactive control.
-- Icon color should harmonize with the orange header (reuse patterns such as `UIColors.neutral.white` / inactive tints as appropriate); avoid competing with the mode-toggle icons on the right.
+- **Ionicons `sparkles`** on **both sides** of the wordmark (symmetric lockup)—decorative only, not separate controls.
+- Icon color harmonizes with the orange header (white / subdued white, consistent with Search sparkles usage).
+- Layout must not overlap mode-toggle icons on the right or safe areas.
 
 ### Accessibility
 
-- Expose a sensible **`accessibilityLabel`** for the combined lockup (e.g. “Sparkae, home” or product-approved phrasing) so VoiceOver / TalkBack do not mis-read **Æ** awkwardly.
+- Combined lockup exposes `accessibilityLabel` (e.g. “Sparkae, home”) for VoiceOver / TalkBack.
 
 ## Out of scope
 
-- Replacing the in-app name in **every** screen or marketing asset (this story is **Home header only** unless explicitly extended).
+- Renaming or re-styling **every** screen (Home header only).
 - Custom vector logo files or animated marks.
 - Changing slogan copy (“Fan your creative spark !”).
 
 ## Acceptance Criteria
 
-1. Home header displays **SPARKÆ** (capital **SPARK** + **Æ**) with correct Unicode rendering on iOS and Android.
-2. **Sparkles** icon appears as part of the title/logo treatment per scope; layout does not overlap mode toggles or safe areas.
-3. Accessibility label for the branded header group is set and verified on one device per platform.
-4. No regression to sticky header behavior or scroll; `npm run lint` passes.
+1. Home header displays **Sparkae** with standard **ae** spelling on iOS and Android.
+2. **Sparkles** icons flank the title on left and right; layout does not overlap mode toggles.
+3. Accessibility label on the branded header group is set.
+4. No regression to sticky header or scroll; `npm run lint` passes.
 
 ## Minimum Test Plan
 
-- Visual check Home header: light + dark theme, small device width.
+- Visual check Home header: light + dark theme, narrow width.
 - VoiceOver / TalkBack: focus header, confirm label.
-- Compare with Search sparkles usage for visual consistency (not identical layout required).
+- Compare sparkles styling with Search for consistency (layout may differ).
 
 ## References
 
-- `src/features/home/screens/home-screen.tsx` (`headerTitle`, `headerContent`).
-- Search header sparkles reference: `src/features/search/screens/search-screen.tsx` (`Ionicons` `sparkles`).
+- `src/features/home/screens/home-screen.tsx`
+- `src/features/search/screens/search-screen.tsx` (sparkles reference)
+
+## Dev Agent Record
+
+### Completion Notes
+
+- Home header: centered lockup with `sparkles` on both sides of **Sparkae** (uppercase); standard **ae** spelling.
+- `accessibilityRole="header"` and `accessibilityLabel="Sparkae, home"` on the lockup group.
+- Lint OK.
+- 2026-05-16: Accepted by Guillaume on iPhone; story closed.
+
+### File List
+
+- `src/features/home/screens/home-screen.tsx`
+- `_bmad-output/implementation-artifacts/v1-33-home-brand-title-spark-ae-and-sparkles-icon.md`
+
+### Change Log
+
+- 2026-05-16: Story simplified—drop Æ ligature; keep Sparkae + sparkles lockup only.
+- 2026-05-16: Implemented Home brand lockup; status → `done`.
+- 2026-05-16: Symmetric sparkles flanking Sparkae (left + right).
+- 2026-05-16: User sign-off; story closed.

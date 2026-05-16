@@ -40,6 +40,11 @@ export type NotesDatabaseStats = {
   newestNoteAt: number | null;
 };
 
+export type CleanNotesDatabaseResult = {
+  integrityOk: true;
+  orphanedFavoritesRemoved: number;
+};
+
 export type CaptureAutocompleteValues = {
   artists: string[];
   albums: string[];
@@ -334,6 +339,42 @@ export async function clearAllFavorites() {
   await initNotesDb();
   const db = await getDb();
   await db.runAsync('DELETE FROM favorite_notes');
+}
+
+export async function cleanNotesDatabase(): Promise<CleanNotesDatabaseResult> {
+  await initNotesDb();
+  const db = await getDb();
+
+  await db.execAsync('BEGIN IMMEDIATE;');
+  try {
+    const integrityRows = await db.getAllAsync<{ integrity_check: string }>('PRAGMA integrity_check;');
+    const integrityOk =
+      integrityRows.length === 1 && integrityRows[0]?.integrity_check?.toLowerCase() === 'ok';
+    if (!integrityOk) {
+      throw new Error('Database integrity check failed.');
+    }
+
+    const countRow = await db.getFirstAsync<{ count: number }>(
+      `SELECT COUNT(*) AS count FROM favorite_notes WHERE note_id NOT IN (SELECT id FROM notes)`
+    );
+    const orphanedFavoritesRemoved = countRow?.count ?? 0;
+
+    if (orphanedFavoritesRemoved > 0) {
+      await db.runAsync(`DELETE FROM favorite_notes WHERE note_id NOT IN (SELECT id FROM notes)`);
+    }
+
+    await db.execAsync('COMMIT;');
+
+    if (orphanedFavoritesRemoved > 0) {
+      await db.execAsync('VACUUM;');
+    }
+    await db.execAsync('PRAGMA optimize;');
+
+    return { integrityOk: true, orphanedFavoritesRemoved };
+  } catch (error) {
+    await db.execAsync('ROLLBACK;');
+    throw error;
+  }
 }
 
 export async function resetNotesDatabase() {

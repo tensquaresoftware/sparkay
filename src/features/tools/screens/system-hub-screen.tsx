@@ -25,7 +25,7 @@ const HUB_ROWS: HubRow[] = [
   {
     id: 'settings',
     title: 'Settings',
-    subtitle: 'Language, theme, and preferences',
+    subtitle: 'Language, theme, main color',
     href: '/tools/settings',
   },
   {

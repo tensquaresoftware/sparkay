@@ -47,7 +47,19 @@ export function HomeScreen() {
           getHeaderBarShadowStyle(isDark, mainColor),
         ]}>
         <View style={styles.headerContent}>
-          <ThemedText style={styles.headerTitle}>Sparkae</ThemedText>
+          <View
+            style={styles.brandLockup}
+            accessible
+            accessibilityRole="header"
+            accessibilityLabel="Sparkae, home">
+            <View style={styles.brandSparklesLift}>
+              <Ionicons name="sparkles" size={16} color={UIColors.neutral.white} />
+            </View>
+            <ThemedText style={styles.headerTitle}>Sparkae</ThemedText>
+            <View style={styles.brandSparklesLift}>
+              <Ionicons name="sparkles" size={16} color={UIColors.neutral.white} />
+            </View>
+          </View>
           <View style={styles.modeToggleGroup}>
             <Pressable
               onPress={() => setListDisplayMode('infinite')}
@@ -158,6 +170,15 @@ const styles = StyleSheet.create({
   headerBar: {
     paddingBottom: Spacing.one + 7,
     paddingHorizontal: Spacing.three,
+  },
+  brandLockup: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+  },
+  brandSparklesLift: {
+    marginTop: -2,
   },
   headerTitle: {
     color: UIColors.neutral.white,

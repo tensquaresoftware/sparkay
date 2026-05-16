@@ -2,7 +2,12 @@
 
 ## Status
 
-backlog
+done
+
+## Implementation notes
+
+- `cleanNotesDatabase()` in `notes-db.ts`: `PRAGMA integrity_check` inside `BEGIN IMMEDIATE`; on failure, `ROLLBACK` with no writes. Removes `favorite_notes` rows whose `note_id` is absent from `notes`. `VACUUM` only when orphans were removed; `PRAGMA optimize` after success.
+- Danger Zone: row 1 **Clear Favs** | **Clear Notes**; row 2 **Clean DB** | **Reset DB**. `isCleaningDatabase` participates in `isDatabaseBusy` (V1.30).
 
 ## Why this story now
 
