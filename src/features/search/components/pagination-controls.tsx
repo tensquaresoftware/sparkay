@@ -23,6 +23,8 @@ export function PaginationControls({ currentPage, totalPages, onChangePage }: Pa
     () => ({
       border: { borderColor: mainColor.mainColor },
       activePage: { backgroundColor: mainColor.mainColor },
+      /** Same light fill as matching search note cards (`mainColorSurface`). */
+      inactiveFill: { backgroundColor: mainColor.mainColorSurface },
       accentText: { color: mainColor.mainColor },
     }),
     [mainColor]
@@ -53,7 +55,7 @@ export function PaginationControls({ currentPage, totalPages, onChangePage }: Pa
     ({ pressed }: { pressed: boolean }) => [
       styles.navButton,
       useCompactNav ? styles.navButtonCompact : null,
-      enabled ? accentStyles.border : null,
+      enabled ? [accentStyles.border, accentStyles.inactiveFill] : null,
       !enabled ? styles.buttonDisabled : null,
       pressed ? styles.buttonPressed : null,
     ];
@@ -125,7 +127,7 @@ export function PaginationControls({ currentPage, totalPages, onChangePage }: Pa
                 useWidePageButton && labelDigits === 3 ? styles.pageButtonThreeDigitRect : null,
                 useWidePageButton && labelDigits >= 4 ? styles.pageButtonFourDigitRect : null,
                 accentStyles.border,
-                isActive ? accentStyles.activePage : null,
+                isActive ? accentStyles.activePage : accentStyles.inactiveFill,
                 pressed ? styles.buttonPressed : null,
               ]}>
               <ThemedText
