@@ -16,7 +16,11 @@ export type MainColorPaletteId =
   | 'violet'
   | 'magenta'
   | 'brown'
-  | 'yellow';
+  | 'yellow'
+  | 'extra1'
+  | 'extra2'
+  | 'extra3'
+  | 'extra4';
 
 export type MainColorPalette = {
   id: MainColorPaletteId;
@@ -45,14 +49,19 @@ export const MAIN_COLOR_PRIMARY_HEX: Record<MainColorPaletteId, string> = {
   blue: '#3399CC',
   green: '#009933',
   greenDark: '#006633',
-  turquoise: '#00CC99',
+  turquoise: '#01BB8B',
   blueMedium: '#3366FF',
-  blueDark: '#0000FF',
+  blueDark: '#2C2CDF',
   mauve: '#9933CC',
-  violet: '#6600FF',
-  magenta: '#FF00FF',
+  violet: '#5611BD',
+  magenta: '#E257E2',
   brown: '#993300',
-  yellow: '#FF9900',
+  yellow: '#F5BC03',
+  /** Placeholder grays until final accents are chosen (V1.39+ expansion to 16). */
+  extra1: '#8A939F',
+  extra2: '#8A939F',
+  extra3: '#8A939F',
+  extra4: '#8A939F',
 };
 
 /** Orange default — same derivation pipeline as other accents. */
@@ -61,12 +70,12 @@ export const ORANGE_MAIN_COLOR_PALETTE: MainColorPalette = buildPaletteFromMainC
   MAIN_COLOR_PRIMARY_HEX.orange
 );
 
-/** Settings grid: four columns, top-to-bottom within each column. */
+/** Settings grid: four columns, top-to-bottom within each column (16 swatches). */
 export const MAIN_COLOR_SETTINGS_SWATCH_COLUMNS: MainColorPaletteId[][] = [
-  ['yellow', 'orange', 'brown'],
-  ['turquoise', 'green', 'greenDark'],
-  ['blue', 'blueMedium', 'blueDark'],
-  ['magenta', 'mauve', 'violet'],
+  ['yellow', 'orange', 'brown', 'extra1'],
+  ['turquoise', 'green', 'greenDark', 'extra2'],
+  ['blue', 'blueMedium', 'blueDark', 'extra3'],
+  ['magenta', 'mauve', 'violet', 'extra4'],
 ];
 
 export const MAIN_COLOR_PALETTES: Record<MainColorPaletteId, MainColorPalette> = {
@@ -82,6 +91,10 @@ export const MAIN_COLOR_PALETTES: Record<MainColorPaletteId, MainColorPalette> =
   magenta: buildPaletteFromMainColor('magenta', MAIN_COLOR_PRIMARY_HEX.magenta),
   brown: buildPaletteFromMainColor('brown', MAIN_COLOR_PRIMARY_HEX.brown),
   yellow: buildPaletteFromMainColor('yellow', MAIN_COLOR_PRIMARY_HEX.yellow),
+  extra1: buildPaletteFromMainColor('extra1', MAIN_COLOR_PRIMARY_HEX.extra1),
+  extra2: buildPaletteFromMainColor('extra2', MAIN_COLOR_PRIMARY_HEX.extra2),
+  extra3: buildPaletteFromMainColor('extra3', MAIN_COLOR_PRIMARY_HEX.extra3),
+  extra4: buildPaletteFromMainColor('extra4', MAIN_COLOR_PRIMARY_HEX.extra4),
 };
 
 export const DEFAULT_MAIN_COLOR_PALETTE = ORANGE_MAIN_COLOR_PALETTE;
@@ -151,4 +164,8 @@ export const MAIN_COLOR_LABELS: Record<MainColorPaletteId, string> = {
   magenta: 'Magenta',
   brown: 'Brown',
   yellow: 'Yellow',
+  extra1: 'Color slot 1',
+  extra2: 'Color slot 2',
+  extra3: 'Color slot 3',
+  extra4: 'Color slot 4',
 };

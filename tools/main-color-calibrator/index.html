@@ -1,0 +1,1512 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Sparkae — Main color calibrator</title>
+  <style>
+    :root {
+      --ui-bg: #f4f5f7;
+      --ui-panel: #ffffff;
+      --ui-border: #d8dde5;
+      --ui-text: #1a1d22;
+      --ui-muted: #60646c;
+      --ui-accent: #3c87f7;
+      --phone-width: 390px;
+      --radius-card: 12px;
+      --radius-swatch: 14px;
+      --gap-3: 16px;
+      --gap-2: 8px;
+      --gap-1: 4px;
+      --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", system-ui, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      height: 100%;
+      overflow: hidden;
+      font-family: var(--font);
+      color: var(--ui-text);
+      background: var(--ui-bg);
+    }
+
+    .app {
+      display: grid;
+      grid-template-columns: minmax(440px, 520px) minmax(0, 1fr) minmax(252px, 292px);
+      grid-template-rows: auto 1fr;
+      height: 100vh;
+      height: 100dvh;
+    }
+
+    header.toolbar {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: 1fr;
+      align-items: center;
+      padding: 6px 14px;
+      background: var(--ui-panel);
+      border-bottom: 1px solid var(--ui-border);
+    }
+
+    header.toolbar h1 {
+      grid-column: 1;
+      grid-row: 1;
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+      justify-self: start;
+      z-index: 1;
+    }
+
+    .toolbar-actions {
+      grid-column: 1;
+      grid-row: 1;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      justify-content: center;
+      justify-self: center;
+      max-width: 100%;
+    }
+
+    .toolbar-actions label {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .toolbar-actions button,
+    .toolbar-actions select {
+      padding: 5px 9px;
+      font-size: 12px;
+    }
+
+    button, select {
+      font: inherit;
+      border-radius: 8px;
+      border: 1px solid var(--ui-border);
+      background: var(--ui-panel);
+      padding: 7px 12px;
+      cursor: pointer;
+    }
+
+    button.primary {
+      background: var(--ui-accent);
+      border-color: var(--ui-accent);
+      color: #fff;
+      font-weight: 600;
+    }
+
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    aside.palette-rail {
+      grid-row: 2;
+      overflow: auto;
+      padding: 16px;
+      border-right: 1px solid var(--ui-border);
+      background: var(--ui-panel);
+    }
+
+    main.preview-area {
+      grid-row: 2;
+      overflow: auto;
+      padding: 16px 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    aside.picker-rail {
+      grid-row: 2;
+      overflow: auto;
+      padding: 12px;
+      border-left: 1px solid var(--ui-border);
+      background: var(--ui-panel);
+    }
+
+    .picker-sticky {
+      position: sticky;
+      top: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .palette-list {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      column-gap: 14px;
+      row-gap: 10px;
+      align-items: stretch;
+    }
+
+    .palette-row {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      height: 100%;
+      min-height: 0;
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      cursor: pointer;
+    }
+
+    .palette-row:hover { background: #f1f3f6; }
+    .palette-row.active { border-color: var(--ui-accent); background: #eef4ff; }
+
+    .palette-swatch {
+      width: 100%;
+      aspect-ratio: 1;
+      flex-shrink: 0;
+      border-radius: 12px;
+      border: 1px solid #00000018;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      color: #fff;
+    }
+
+    .palette-name {
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .palette-hex {
+      display: block;
+      font-size: 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: var(--ui-muted);
+      line-height: 1.2;
+      letter-spacing: 0.02em;
+    }
+
+    .picker-panel {
+      padding: 12px;
+      border: 1px solid var(--ui-border);
+      border-radius: 12px;
+      background: #fafbfc;
+    }
+
+    .picker-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .picker-title-row h2 {
+      margin: 0;
+      font-size: 13px;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .compare-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .compare-toggle:has(input:disabled) {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .compare-switch {
+      position: relative;
+      display: block;
+      width: 36px;
+      height: 20px;
+      flex-shrink: 0;
+    }
+
+    .compare-switch input {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      margin: 0;
+      opacity: 0;
+      cursor: pointer;
+    }
+
+    .compare-switch-track {
+      display: block;
+      width: 100%;
+      height: 100%;
+      border-radius: 999px;
+      background: #c5cad3;
+      position: relative;
+      pointer-events: none;
+      transition: background 0.15s ease;
+    }
+
+    .compare-switch-track::after {
+      content: '';
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: 0 1px 2px #00000030;
+      transition: transform 0.15s ease;
+    }
+
+    .compare-switch input:checked + .compare-switch-track {
+      background: var(--ui-accent);
+    }
+
+    .compare-switch input:checked + .compare-switch-track::after {
+      transform: translateX(16px);
+    }
+
+    .compare-switch input:focus-visible + .compare-switch-track {
+      outline: 2px solid var(--ui-accent);
+      outline-offset: 2px;
+    }
+
+    .picker-panel.is-showing-repo .picker-editable {
+      opacity: 0.55;
+      pointer-events: none;
+    }
+
+    .picker-layout {
+      display: grid;
+      grid-template-columns: 1fr 28px;
+      gap: 12px;
+      align-items: stretch;
+    }
+
+    #sl-canvas {
+      width: 100%;
+      aspect-ratio: 1;
+      border-radius: 8px;
+      cursor: crosshair;
+      touch-action: none;
+      border: 1px solid var(--ui-border);
+    }
+
+    #hue-canvas {
+      width: 28px;
+      height: 100%;
+      align-self: stretch;
+      border-radius: 8px;
+      cursor: ns-resize;
+      touch-action: none;
+      border: 1px solid var(--ui-border);
+    }
+
+    .hex-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+      align-items: center;
+    }
+
+    .hex-row input[type="text"] {
+      flex: 1;
+      font: 600 13px ui-monospace, SFMono-Regular, Menlo, monospace;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--ui-border);
+      text-transform: uppercase;
+    }
+
+    input[type="color"] {
+      width: 44px;
+      height: 36px;
+      padding: 0;
+      border: 1px solid var(--ui-border);
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .derived-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 12px;
+    }
+
+    .derived-chip {
+      font-size: 10px;
+      padding: 4px 6px;
+      border-radius: 6px;
+      border: 1px solid var(--ui-border);
+      background: #fff;
+    }
+
+    .derived-chip span {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 2px;
+      vertical-align: -1px;
+      margin-right: 4px;
+      border: 1px solid #00000015;
+    }
+
+    .preview-tabs {
+      display: flex;
+      gap: 5px;
+      flex-wrap: nowrap;
+      justify-content: center;
+      max-width: 100%;
+    }
+
+    .preview-tabs button {
+      padding: 5px 8px;
+      font-size: 11px;
+      white-space: nowrap;
+    }
+
+    .preview-tabs button.active {
+      background: #1a1d22;
+      color: #fff;
+      border-color: #1a1d22;
+    }
+
+    .phone-shell {
+      width: var(--phone-width);
+      border-radius: 36px;
+      border: 8px solid #1a1d22;
+      background: #1a1d22;
+      box-shadow: 0 24px 60px #00000040;
+      overflow: hidden;
+    }
+
+    .phone-screen {
+      min-height: 680px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .phone-notch {
+      height: 28px;
+      background: inherit;
+    }
+
+    /* In-app mock styles (light/dark via data-theme on .phone-screen) */
+    .mock-header {
+      padding: 12px 16px 15px;
+      color: #fff;
+      border-bottom-width: 1px;
+      border-bottom-style: solid;
+    }
+
+    .mock-header-title {
+      text-align: center;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+    }
+
+    .mock-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 28px;
+      position: relative;
+    }
+
+    .mock-back {
+      position: absolute;
+      left: 0;
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .mock-body {
+      padding: 16px;
+    }
+
+    .mock-section {
+      border-radius: var(--radius-card);
+      border: 1px solid;
+      overflow: hidden;
+      margin-bottom: 16px;
+    }
+
+    .mock-section-bar {
+      padding: 4px 8px;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+    }
+
+    .mock-section-body { padding: 12px; }
+
+    .mock-choice-row {
+      display: flex;
+      gap: 12px;
+    }
+
+    .mock-choice-btn {
+      flex: 1;
+      min-height: 40px;
+      border-radius: var(--radius-card);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .mock-swatch-grid {
+      display: flex;
+      gap: 12px;
+    }
+
+    .mock-swatch-col {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .mock-swatch {
+      aspect-ratio: 1;
+      border-radius: var(--radius-swatch);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      color: #fff;
+    }
+
+    .mock-cta {
+      border-radius: var(--radius-card);
+      padding: 14px;
+      text-align: center;
+      font-weight: 600;
+      color: #fff;
+      margin-bottom: 8px;
+    }
+
+    .mock-cta.secondary {
+      background: #000 !important;
+    }
+
+    .mock-slogan {
+      font-size: 12px;
+      margin-bottom: 12px;
+    }
+
+    .mock-section-title {
+      font-size: 16px;
+      font-weight: 600;
+      margin: 8px 0 12px;
+    }
+
+    .mock-note-card {
+      border-radius: var(--radius-card);
+      border: 1px solid;
+      overflow: hidden;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+    }
+
+    .mock-artist-band {
+      padding: 4px 8px;
+      margin-bottom: 4px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: #fff;
+    }
+
+    .mock-info-row {
+      display: flex;
+      gap: 8px;
+      padding: 0 8px;
+      font-size: 12px;
+    }
+
+    .mock-label { width: 62px; }
+    .mock-value { flex: 1; font-weight: 700; }
+    .mock-caption {
+      font-size: 11px;
+      font-style: italic;
+      padding: 2px 8px 0;
+    }
+
+    .mock-search-input {
+      width: 100%;
+      border-radius: var(--radius-card);
+      border: 1px solid;
+      padding: 12px;
+      font-size: 14px;
+      margin: 8px 0 12px;
+    }
+
+    .mock-capture-block {
+      border-radius: var(--radius-card);
+      border: 1px solid;
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+
+    .mock-capture-band {
+      padding: 6px 10px;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .mock-capture-body {
+      padding: 10px;
+      font-size: 12px;
+    }
+
+    .mock-field {
+      border: 1px solid;
+      border-radius: 8px;
+      padding: 8px;
+      margin-top: 6px;
+      background: #fff;
+    }
+
+    .phone-screen[data-theme="dark"] .mock-field { background: #1c1e22; }
+
+    .tokens-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    .tokens-table th, .tokens-table td {
+      border: 1px solid var(--ui-border);
+      padding: 6px 8px;
+      text-align: left;
+    }
+
+    .tokens-table th { background: #f1f3f6; font-weight: 600; }
+
+    .export-panel {
+      padding: 14px;
+      border: 1px solid var(--ui-border);
+      border-radius: 12px;
+      background: #fafbfc;
+    }
+
+    .export-panel h2 {
+      margin: 0 0 6px;
+      font-size: 11px;
+      font-weight: 600;
+      line-height: 1.3;
+    }
+
+    .export-panel h2 code {
+      font-size: 10px;
+    }
+
+    .picker-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .picker-actions button {
+      flex: 1;
+      font-size: 11px;
+      padding: 6px 8px;
+    }
+
+    .export-pre {
+      margin: 0;
+      max-height: min(280px, 40vh);
+      overflow: auto;
+      font-size: 11px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      background: #f1f3f6;
+      padding: 10px;
+      border-radius: 8px;
+      white-space: pre;
+    }
+
+    .hidden { display: none !important; }
+
+    @media (max-width: 1100px) {
+      .app {
+        grid-template-columns: minmax(240px, 280px) minmax(0, 1fr);
+        grid-template-rows: auto 1fr auto;
+      }
+      aside.picker-rail {
+        grid-column: 1 / -1;
+        grid-row: 3;
+        border-left: none;
+        border-top: 1px solid var(--ui-border);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="toolbar">
+      <h1 title="Derived tokens follow main-color-derive.ts — open this file locally in Safari or Chrome">Sparkae — Main color calibrator</h1>
+      <div class="toolbar-actions">
+        <label>
+          App theme
+          <select id="theme-select">
+            <option value="light">Light</option>
+            <option value="dark">Dark</option>
+          </select>
+        </label>
+        <button type="button" id="reset-btn">Reset all to repo defaults</button>
+        <button type="button" class="primary" id="copy-export-btn">Copy hex map</button>
+      </div>
+    </header>
+
+    <aside class="palette-rail">
+      <p style="margin:0 0 12px;font-size:12px;color:var(--ui-muted)">4×4 grid matches Settings. Click a swatch to apply it to the preview and edit it (right panel).</p>
+      <div class="palette-list" id="palette-list"></div>
+    </aside>
+
+    <main class="preview-area">
+      <div class="preview-tabs" id="preview-tabs">
+        <button type="button" data-tab="settings" class="active">Settings</button>
+        <button type="button" data-tab="home">Home</button>
+        <button type="button" data-tab="search">Search</button>
+        <button type="button" data-tab="capture">Capture</button>
+        <button type="button" data-tab="tokens" title="Derived tokens">Tokens</button>
+      </div>
+      <div class="phone-shell">
+        <div class="phone-screen" id="phone-screen" data-theme="light">
+          <div class="phone-notch"></div>
+          <div id="mock-root"></div>
+        </div>
+      </div>
+    </main>
+
+    <aside class="picker-rail">
+      <div class="picker-sticky">
+        <div class="picker-panel" id="picker-panel">
+          <div class="picker-title-row">
+            <h2 id="picker-title">Edit color</h2>
+            <label class="compare-toggle" title="Show repository default instead of your edit">
+              <span>Compare</span>
+              <span class="compare-switch">
+                <input type="checkbox" id="compare-toggle" role="switch" aria-label="Compare with repository default" />
+                <span class="compare-switch-track"></span>
+              </span>
+            </label>
+          </div>
+          <div class="picker-editable">
+            <div class="picker-layout">
+              <canvas id="sl-canvas" width="240" height="240"></canvas>
+              <canvas id="hue-canvas" width="28" height="240"></canvas>
+            </div>
+            <div class="hex-row">
+              <input type="text" id="hex-input" maxlength="7" spellcheck="false" autocomplete="off" />
+              <input type="color" id="native-color" title="System color picker" />
+            </div>
+          </div>
+          <div class="derived-chips" id="derived-chips"></div>
+          <div class="picker-actions">
+            <button type="button" id="reset-one-btn">Reset this color to repo default</button>
+          </div>
+        </div>
+        <div class="export-panel">
+          <h2>Export for <code>MAIN_COLOR_PRIMARY_HEX</code></h2>
+          <pre class="export-pre" id="export-pre"></pre>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <script>
+    /**
+     * Mirrors src/constants/main-color-derive.ts — keep in sync when derivation changes.
+     */
+    const DERIVE = {
+      pressedDarken: 0.1,
+      borderDarken: 0.2,
+      subduedDarken: 0.3,
+      accentMidDarkenLightnessDelta: 0.1,
+      accentMidSaturationGamma: 1.38,
+      accentMidBorderDarken: 0.14,
+      surfaceWhiteMix: 0.86,
+      surfaceDarkWhiteMix: 0.74,
+      surfacePressedWhiteMix: 0.8,
+    };
+
+    const WHITE = { r: 255, g: 255, b: 255 };
+
+    /** Short labels for the grid; full names in `PALETTE_FULL_LABELS` (tooltips / a11y). */
+    const PALETTE_LABELS = {
+      orange: 'Orange',
+      blue: 'Light blue',
+      green: 'Medium green',
+      greenDark: 'Dark green',
+      turquoise: 'Turquoise',
+      blueMedium: 'Medium blue',
+      blueDark: 'Dark blue',
+      mauve: 'Mauve',
+      violet: 'Violet',
+      magenta: 'Magenta',
+      brown: 'Brown',
+      yellow: 'Yellow',
+      extra1: 'Slot 1',
+      extra2: 'Slot 2',
+      extra3: 'Slot 3',
+      extra4: 'Slot 4',
+    };
+
+    const PALETTE_FULL_LABELS = {
+      orange: 'Orange',
+      blue: 'Light blue',
+      green: 'Medium green',
+      greenDark: 'Dark green',
+      turquoise: 'Turquoise',
+      blueMedium: 'Medium blue',
+      blueDark: 'Dark blue',
+      mauve: 'Mauve',
+      violet: 'Violet',
+      magenta: 'Magenta',
+      brown: 'Brown',
+      yellow: 'Yellow',
+      extra1: 'Color slot 1',
+      extra2: 'Color slot 2',
+      extra3: 'Color slot 3',
+      extra4: 'Color slot 4',
+    };
+
+    /** Same column order as `MAIN_COLOR_SETTINGS_SWATCH_COLUMNS` in the app. */
+    const SWATCH_COLUMNS = [
+      ['yellow', 'orange', 'brown', 'extra1'],
+      ['turquoise', 'green', 'greenDark', 'extra2'],
+      ['blue', 'blueMedium', 'blueDark', 'extra3'],
+      ['magenta', 'mauve', 'violet', 'extra4'],
+    ];
+
+    const PALETTE_IDS = SWATCH_COLUMNS.flat();
+
+    const DEFAULT_HEX = {
+      orange: '#FF6633',
+      blue: '#3399CC',
+      green: '#009933',
+      greenDark: '#006633',
+      turquoise: '#01BB8B',
+      blueMedium: '#3366FF',
+      blueDark: '#2C2CDF',
+      mauve: '#9933CC',
+      violet: '#5611BD',
+      magenta: '#E257E2',
+      brown: '#993300',
+      yellow: '#F5BC03',
+      extra1: '#8A939F',
+      extra2: '#8A939F',
+      extra3: '#8A939F',
+      extra4: '#8A939F',
+    };
+
+    const THEME = {
+      light: {
+        text: '#000000',
+        background: '#FFFFFF',
+        backgroundElement: '#EBECF1',
+        backgroundSelected: '#DBDDE4',
+        textSecondary: '#60646C',
+      },
+      dark: {
+        text: '#ffffff',
+        background: '#1C1E22',
+        backgroundElement: '#000000',
+        backgroundSelected: '#2E3135',
+        textSecondary: '#B0B4BA',
+      },
+    };
+
+    const INACTIVE_SETTINGS_BUTTON_BG = '#5B616B';
+    const STORAGE_KEY = 'sparkae-main-color-calibrator-v2';
+
+    let hexById = { ...DEFAULT_HEX };
+    let editingId = 'yellow';
+    let previewId = 'yellow';
+    let isComparing = false;
+    let appTheme = 'light';
+    let activeTab = 'settings';
+    let pickerHue = 0;
+    let pickerSat = 1;
+    let pickerLight = 0.5;
+
+    function clamp(v, min, max) {
+      return Math.min(max, Math.max(min, v));
+    }
+
+    function normalizeHex(hex) {
+      const m = /^#?([0-9A-Fa-f]{6})$/.exec(hex.trim());
+      if (!m) return null;
+      return `#${m[1].toUpperCase()}`;
+    }
+
+    function hexToRgb(hex) {
+      const v = parseInt(hex.slice(1), 16);
+      return { r: (v >> 16) & 255, g: (v >> 8) & 255, b: v & 255 };
+    }
+
+    function rgbToHex(r, g, b) {
+      const ch = (c) => clamp(Math.round(c), 0, 255).toString(16).padStart(2, '0');
+      return `#${ch(r)}${ch(g)}${ch(b)}`.toUpperCase();
+    }
+
+    function mixRgb(base, target, weight) {
+      const w = clamp(weight, 0, 1);
+      return {
+        r: base.r * (1 - w) + target.r * w,
+        g: base.g * (1 - w) + target.g * w,
+        b: base.b * (1 - w) + target.b * w,
+      };
+    }
+
+    function darken(rgb, amount) {
+      return mixRgb(rgb, { r: 0, g: 0, b: 0 }, amount);
+    }
+
+    function rgbToHsl(r, g, b) {
+      const rn = r / 255, gn = g / 255, bn = b / 255;
+      const max = Math.max(rn, gn, bn), min = Math.min(rn, gn, bn);
+      let h = 0, s = 0;
+      const l = (max + min) / 2;
+      if (max !== min) {
+        const d = max - min;
+        s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+        switch (max) {
+          case rn: h = ((gn - bn) / d + (gn < bn ? 6 : 0)) / 6; break;
+          case gn: h = ((bn - rn) / d + 2) / 6; break;
+          default: h = ((rn - gn) / d + 4) / 6; break;
+        }
+      }
+      return { h, s, l };
+    }
+
+    function hslToRgb(h, s, l) {
+      if (s === 0) {
+        const v = l * 255;
+        return { r: v, g: v, b: v };
+      }
+      const hue2rgb = (p, q, t) => {
+        let tt = t;
+        if (tt < 0) tt += 1;
+        if (tt > 1) tt -= 1;
+        if (tt < 1 / 6) return p + (q - p) * 6 * tt;
+        if (tt < 1 / 2) return q;
+        if (tt < 2 / 3) return p + (q - p) * (2 / 3 - tt) * 6;
+        return p;
+      };
+      const q = l < 0.5 ? l * (1 + s) : l + s - l * s;
+      const p = 2 * l - q;
+      return {
+        r: hue2rgb(p, q, h + 1 / 3) * 255,
+        g: hue2rgb(p, q, h) * 255,
+        b: hue2rgb(p, q, h - 1 / 3) * 255,
+      };
+    }
+
+    function deriveAccentMidBand(base) {
+      const hsl = rgbToHsl(base.r, base.g, base.b);
+      const l2 = clamp(hsl.l - DERIVE.accentMidDarkenLightnessDelta, 0, 1);
+      const lOld = Math.max(hsl.l, 1e-4);
+      const lightnessRatio = clamp(l2 / lOld, 0, 1);
+      const satScale = Math.pow(lightnessRatio, DERIVE.accentMidSaturationGamma);
+      const s2 = clamp(hsl.s * satScale, 0, 1);
+      return hslToRgb(hsl.h, s2, l2);
+    }
+
+    function buildPalette(id, mainColorHex) {
+      const mainColor = normalizeHex(mainColorHex) || DEFAULT_HEX[id];
+      const base = hexToRgb(mainColor);
+      const pressed = darken(base, DERIVE.pressedDarken);
+      const border = darken(base, DERIVE.borderDarken);
+      const subdued = darken(base, DERIVE.subduedDarken);
+      const accentMid = deriveAccentMidBand(base);
+      const accentMidBorder = darken(accentMid, DERIVE.accentMidBorderDarken);
+      const surface = mixRgb(base, WHITE, DERIVE.surfaceWhiteMix);
+      const surfaceDark = mixRgb(base, WHITE, DERIVE.surfaceDarkWhiteMix);
+      const surfacePressed = mixRgb(base, WHITE, DERIVE.surfacePressedWhiteMix);
+      return {
+        id,
+        mainColor,
+        mainColorPressed: rgbToHex(pressed.r, pressed.g, pressed.b),
+        mainColorBorder: rgbToHex(border.r, border.g, border.b),
+        mainColorAccentMid: rgbToHex(accentMid.r, accentMid.g, accentMid.b),
+        mainColorAccentMidBorder: rgbToHex(accentMidBorder.r, accentMidBorder.g, accentMidBorder.b),
+        mainColorSurface: rgbToHex(surface.r, surface.g, surface.b),
+        mainColorSurfaceDark: rgbToHex(surfaceDark.r, surfaceDark.g, surfaceDark.b),
+        mainColorSurfacePressed: rgbToHex(surfacePressed.r, surfacePressed.g, surfacePressed.b),
+        mainColorSubdued: rgbToHex(subdued.r, subdued.g, subdued.b),
+      };
+    }
+
+    function matchingCardColors(palette) {
+      return {
+        band: palette.mainColor,
+        background: palette.mainColorSurface,
+        backgroundPressed: palette.mainColorSurfacePressed,
+        labelText: '#000000',
+        valueText: '#000000',
+        artistText: '#FFFFFF',
+        captionText: '#60646C',
+      };
+    }
+
+    function syncPickerFromHex(hex) {
+      const rgb = hexToRgb(hex);
+      const hsl = rgbToHsl(rgb.r, rgb.g, rgb.b);
+      pickerHue = hsl.h;
+      pickerSat = hsl.s;
+      pickerLight = hsl.l;
+      drawPickerCanvases();
+    }
+
+    function hexFromPicker() {
+      const rgb = hslToRgb(pickerHue, pickerSat, pickerLight);
+      return rgbToHex(rgb.r, rgb.g, rgb.b);
+    }
+
+    function setHexForId(id, hex) {
+      if (id === editingId && isComparing) {
+        return;
+      }
+      const normalized = normalizeHex(hex);
+      if (!normalized) return;
+      hexById[id] = normalized;
+      persist();
+      renderAll();
+    }
+
+    function getDisplayHex(id) {
+      if (id === editingId && isComparing && !isRepoDefaultHex(id)) {
+        return DEFAULT_HEX[id];
+      }
+      return hexById[id];
+    }
+
+    function syncEditingPickerUi() {
+      const hex = getDisplayHex(editingId);
+      document.getElementById('hex-input').value = hex;
+      document.getElementById('native-color').value = hex;
+      syncPickerFromHex(hex);
+      renderDerivedChips(buildPalette(editingId, hex));
+    }
+
+    function persist() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(hexById));
+      } catch (_) { /* ignore */ }
+    }
+
+    function loadPersisted() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        for (const id of PALETTE_IDS) {
+          if (parsed[id] && normalizeHex(parsed[id])) {
+            hexById[id] = normalizeHex(parsed[id]);
+          }
+        }
+      } catch (_) { /* ignore */ }
+    }
+
+    function activePalette() {
+      return buildPalette(previewId, getDisplayHex(previewId));
+    }
+
+    function drawPickerCanvases() {
+      const sl = document.getElementById('sl-canvas');
+      const hue = document.getElementById('hue-canvas');
+      const slCtx = sl.getContext('2d');
+      const hueCtx = hue.getContext('2d');
+
+      const w = sl.width, h = sl.height;
+      const hueRgb = hslToRgb(pickerHue, 1, 0.5);
+      const hueColor = `rgb(${hueRgb.r | 0},${hueRgb.g | 0},${hueRgb.b | 0})`;
+
+      const slGrad = slCtx.createLinearGradient(0, 0, w, 0);
+      slGrad.addColorStop(0, '#fff');
+      slGrad.addColorStop(1, hueColor);
+      slCtx.fillStyle = slGrad;
+      slCtx.fillRect(0, 0, w, h);
+
+      const blackGrad = slCtx.createLinearGradient(0, 0, 0, h);
+      blackGrad.addColorStop(0, 'rgba(0,0,0,0)');
+      blackGrad.addColorStop(1, '#000');
+      slCtx.fillStyle = blackGrad;
+      slCtx.fillRect(0, 0, w, h);
+
+      const slX = pickerSat * w;
+      const slY = (1 - pickerLight) * h;
+      slCtx.strokeStyle = pickerLight > 0.55 ? '#000' : '#fff';
+      slCtx.lineWidth = 2;
+      slCtx.beginPath();
+      slCtx.arc(slX, slY, 7, 0, Math.PI * 2);
+      slCtx.stroke();
+
+      const hw = hue.width, hh = hue.height;
+      for (let y = 0; y < hh; y++) {
+        const rgb = hslToRgb(y / hh, 1, 0.5);
+        hueCtx.fillStyle = `rgb(${rgb.r | 0},${rgb.g | 0},${rgb.b | 0})`;
+        hueCtx.fillRect(0, y, hw, 1);
+      }
+      hueCtx.strokeStyle = '#fff';
+      hueCtx.lineWidth = 2;
+      hueCtx.beginPath();
+      hueCtx.moveTo(0, pickerHue * hh);
+      hueCtx.lineTo(hw, pickerHue * hh);
+      hueCtx.stroke();
+    }
+
+    function renderPaletteRow(id) {
+      const hex = getDisplayHex(id);
+      const active = id === editingId ? 'active' : '';
+      return `
+        <div class="palette-row ${active}" data-id="${id}">
+          <div class="palette-swatch" style="background:${hex}"></div>
+          <strong class="palette-name" title="${PALETTE_FULL_LABELS[id]}">${PALETTE_LABELS[id]}</strong>
+          <code class="palette-hex">${hex}</code>
+        </div>`;
+    }
+
+    function selectPalette(id) {
+      openPickerFor(id);
+      renderAll();
+    }
+
+    function paletteIdsInGridOrder() {
+      const rows = SWATCH_COLUMNS[0].length;
+      const ids = [];
+      for (let row = 0; row < rows; row += 1) {
+        for (let col = 0; col < SWATCH_COLUMNS.length; col += 1) {
+          ids.push(SWATCH_COLUMNS[col][row]);
+        }
+      }
+      return ids;
+    }
+
+    function renderPaletteList() {
+      const list = document.getElementById('palette-list');
+      list.innerHTML = paletteIdsInGridOrder().map((id) => renderPaletteRow(id)).join('');
+
+      list.querySelectorAll('.palette-row').forEach((row) => {
+        row.addEventListener('click', () => {
+          selectPalette(row.getAttribute('data-id'));
+        });
+      });
+    }
+
+    function renderDerivedChips(palette) {
+      const chips = document.getElementById('derived-chips');
+      const entries = [
+        ['Pressed', palette.mainColorPressed],
+        ['Border', palette.mainColorBorder],
+        ['Subdued', palette.mainColorSubdued],
+        ['Surface', palette.mainColorSurface],
+        ['Surface dark', palette.mainColorSurfaceDark],
+        ['Accent mid', palette.mainColorAccentMid],
+      ];
+      chips.innerHTML = entries.map(([label, color]) =>
+        `<span class="derived-chip"><span style="background:${color}"></span>${label}</span>`
+      ).join('');
+    }
+
+    function isRepoDefaultHex(id) {
+      return hexById[id] === DEFAULT_HEX[id];
+    }
+
+    function updateCompareUi() {
+      const toggle = document.getElementById('compare-toggle');
+      const panel = document.getElementById('picker-panel');
+      const atDefault = isRepoDefaultHex(editingId);
+      const showingRepo = isComparing && !atDefault;
+
+      if (atDefault) {
+        isComparing = false;
+      }
+
+      toggle.disabled = atDefault;
+      toggle.checked = showingRepo;
+      panel.classList.toggle('is-showing-repo', showingRepo);
+    }
+
+    function updateResetOneButton() {
+      const btn = document.getElementById('reset-one-btn');
+      const atDefault = isRepoDefaultHex(editingId);
+      const name = PALETTE_FULL_LABELS[editingId];
+      const defaultHex = DEFAULT_HEX[editingId];
+      btn.disabled = atDefault;
+      btn.title = atDefault
+        ? `${name} already matches the repository default (${defaultHex}).`
+        : `Restore ${name} to ${defaultHex}`;
+    }
+
+    function resetColorToRepoDefault(id) {
+      isComparing = false;
+      hexById[id] = DEFAULT_HEX[id];
+      persist();
+      openPickerFor(id);
+      renderAll();
+    }
+
+    function openPickerFor(id) {
+      if (editingId !== id) {
+        isComparing = false;
+      }
+      editingId = id;
+      previewId = id;
+      document.getElementById('picker-title').textContent = `Edit — ${PALETTE_FULL_LABELS[id]}`;
+      syncEditingPickerUi();
+      updateResetOneButton();
+      updateCompareUi();
+      renderPaletteList();
+    }
+
+    function headerStyle(palette) {
+      const isDark = appTheme === 'dark';
+      return `background:${palette.mainColor};border-bottom-color:${palette.mainColorBorder};box-shadow:0 4px ${isDark ? 10 : 8}px ${palette.mainColor}${isDark ? '52' : '3b'}`;
+    }
+
+    function mockSettings(palette, t) {
+      const sectionBand = appTheme === 'dark' ? '#5B616B' : '#000000';
+      const blockBg = appTheme === 'dark' ? THEME.dark.backgroundElement : THEME.light.backgroundElement;
+      const selected = (id) => id === previewId;
+      const choiceBtn = (label, isSel) => {
+        const bg = isSel ? palette.mainColor : INACTIVE_SETTINGS_BUTTON_BG;
+        return `<div class="mock-choice-btn" style="background:${bg}">${label}</div>`;
+      };
+      const swatchGrid = SWATCH_COLUMNS.map((col) => `
+        <div class="mock-swatch-col">
+          ${col.map((id) => {
+            const hex = getDisplayHex(id);
+            const sel = selected(id);
+            return `<div class="mock-swatch" style="background:${hex}">${sel ? '✦' : ''}</div>`;
+          }).join('')}
+        </div>`).join('');
+
+      return `
+        <div class="mock-header" style="${headerStyle(palette)}">
+          <div class="mock-header-row">
+            <span class="mock-back">‹ Back</span>
+            <div class="mock-header-title">Settings</div>
+          </div>
+        </div>
+        <div class="mock-body" style="background:${t.background};color:${t.text}">
+          <div class="mock-section" style="border-color:${sectionBand};background:${blockBg}">
+            <div class="mock-section-bar" style="background:${sectionBand}">LANGUAGE</div>
+            <div class="mock-section-body">
+              <div class="mock-choice-row">${choiceBtn('English', true)}${choiceBtn('French', false)}</div>
+            </div>
+          </div>
+          <div class="mock-section" style="border-color:${sectionBand};background:${blockBg}">
+            <div class="mock-section-bar" style="background:${sectionBand}">THEME</div>
+            <div class="mock-section-body">
+              <div class="mock-choice-row">${choiceBtn('System', false)}${choiceBtn('Light', appTheme === 'light')}${choiceBtn('Dark', appTheme === 'dark')}</div>
+            </div>
+          </div>
+          <div class="mock-section" style="border-color:${sectionBand};background:${blockBg}">
+            <div class="mock-section-bar" style="background:${sectionBand}">MAIN COLOR</div>
+            <div class="mock-section-body"><div class="mock-swatch-grid">${swatchGrid}</div></div>
+          </div>
+        </div>`;
+    }
+
+    function mockNoteCard(card, sample) {
+      return `
+        <div class="mock-note-card" style="background:${card.background};border-color:${card.band}">
+          <div class="mock-artist-band" style="background:${card.band}">
+            <span><span class="mock-label">Artist</span> <strong>${sample.artist}</strong></span>
+            <span style="color:${card.band === getDisplayHex(previewId) ? activePalette().mainColorSubdued : '#505760'}">♥</span>
+          </div>
+          <div class="mock-info-row"><span class="mock-label" style="color:${card.labelText}">Album</span><span class="mock-value" style="color:${card.valueText}">${sample.album}</span></div>
+          <div class="mock-info-row"><span class="mock-label" style="color:${card.labelText}">Title</span><span class="mock-value" style="color:${card.valueText}">${sample.title}</span></div>
+          <div class="mock-caption" style="color:${card.captionText}">Captured 2 days ago</div>
+        </div>`;
+    }
+
+    function mockHome(palette, t) {
+      const card = matchingCardColors(palette);
+      const recentBand = appTheme === 'dark' ? '#5B616B' : '#000000';
+      const recentBg = appTheme === 'dark' ? THEME.dark.backgroundElement : THEME.light.backgroundElement;
+      const recent = {
+        band: recentBand,
+        background: recentBg,
+        labelText: t.text,
+        valueText: t.text,
+        artistText: '#FFFFFF',
+        captionText: t.textSecondary,
+      };
+      const sample = { artist: 'Aes Dana', album: 'Wetlands', title: 'Quiet pulse' };
+      return `
+        <div class="mock-header" style="${headerStyle(palette)}">
+          <div class="mock-header-title">Sparkae</div>
+        </div>
+        <div class="mock-body" style="background:${t.background};color:${t.text}">
+          <div class="mock-slogan" style="color:${t.textSecondary}">Fan your creative spark !</div>
+          <div class="mock-cta" style="background:${palette.mainColor}">Capture Note</div>
+          <div class="mock-cta secondary">Search Notes</div>
+          <div class="mock-section-title">Recent Notes</div>
+          ${mockNoteCard(recent, sample)}
+          ${mockNoteCard(card, { ...sample, artist: 'Solar Fields' })}
+        </div>`;
+    }
+
+    function mockSearch(palette, t) {
+      const card = matchingCardColors(palette);
+      const surface = appTheme === 'dark' ? palette.mainColorSurfaceDark : palette.mainColorSurface;
+      const sample = { artist: 'Carbon Based', album: 'Derelicts', title: 'Signal drift' };
+      return `
+        <div class="mock-header" style="${headerStyle(palette)}">
+          <div class="mock-header-title" style="font-size:14px;letter-spacing:0">✦ <span style="opacity:0.5">12 matches</span></div>
+        </div>
+        <div class="mock-body" style="background:${t.background};color:${t.text}">
+          <strong>Look For Inspiration...</strong>
+          <input class="mock-search-input" style="background:${surface};border-color:${palette.mainColor};color:#000" value="ambient +aes" readonly />
+          ${mockNoteCard(card, sample)}
+        </div>`;
+    }
+
+    function mockCapture(palette, t) {
+      const surface = appTheme === 'dark' ? palette.mainColorSurfaceDark : palette.mainColorSurface;
+      const fieldBorder = appTheme === 'dark' ? t.backgroundSelected : '#B8BDC6';
+      return `
+        <div class="mock-header" style="${headerStyle(palette)}">
+          <div class="mock-header-row">
+            <span class="mock-back">‹ Back</span>
+            <div class="mock-header-title">Capture</div>
+          </div>
+        </div>
+        <div class="mock-body" style="background:${t.background};color:${t.text}">
+          <div class="mock-capture-block" style="background:${surface};border-color:${palette.mainColor}">
+            <div class="mock-capture-band" style="background:${palette.mainColor}">IDENTIFICATION</div>
+            <div class="mock-capture-body">
+              <div>Artist</div>
+              <div class="mock-field" style="border-color:${fieldBorder}">Aes Dana</div>
+              <div style="margin-top:8px">Album</div>
+              <div class="mock-field" style="border-color:${fieldBorder}">Wetlands</div>
+            </div>
+          </div>
+          <div class="mock-capture-block" style="background:${surface};border-color:${palette.mainColor}">
+            <div class="mock-capture-band" style="background:${palette.mainColorAccentMid}">DETAILS</div>
+            <div class="mock-capture-body" style="color:${t.textSecondary}">Nested band uses accent mid</div>
+          </div>
+          <div class="mock-cta" style="background:${palette.mainColor};margin-top:8px">Save</div>
+        </div>`;
+    }
+
+    function mockTokens() {
+      const rows = PALETTE_IDS.map((id) => {
+        const p = buildPalette(id, hexById[id]);
+        return `<tr>
+          <td>${PALETTE_FULL_LABELS[id]}</td>
+          <td>${p.mainColor}</td>
+          <td>${p.mainColorPressed}</td>
+          <td>${p.mainColorSurface}</td>
+          <td>${p.mainColorSubdued}</td>
+        </tr>`;
+      }).join('');
+      return `<div class="mock-body" style="background:#fff;padding:12px;overflow:auto">
+        <table class="tokens-table">
+          <thead><tr><th>Palette</th><th>main</th><th>pressed</th><th>surface</th><th>subdued</th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>`;
+    }
+
+    function renderMock() {
+      const palette = activePalette();
+      const t = THEME[appTheme];
+      const phone = document.getElementById('phone-screen');
+      phone.setAttribute('data-theme', appTheme);
+      phone.style.background = t.background;
+
+      const root = document.getElementById('mock-root');
+      const renderers = {
+        settings: () => mockSettings(palette, t),
+        home: () => mockHome(palette, t),
+        search: () => mockSearch(palette, t),
+        capture: () => mockCapture(palette, t),
+        tokens: () => mockTokens(),
+      };
+      root.innerHTML = renderers[activeTab]();
+    }
+
+    function renderExport() {
+      const lines = PALETTE_IDS.map((id) => `  ${id}: '${hexById[id]}',`);
+      const block = `export const MAIN_COLOR_PRIMARY_HEX = {\n${lines.join('\n')}\n};`;
+      document.getElementById('export-pre').textContent = block;
+    }
+
+    function renderAll() {
+      renderPaletteList();
+      renderMock();
+      renderExport();
+      renderDerivedChips(buildPalette(editingId, getDisplayHex(editingId)));
+      updateResetOneButton();
+      updateCompareUi();
+    }
+
+    function setupPickerInteraction() {
+      const sl = document.getElementById('sl-canvas');
+      const hue = document.getElementById('hue-canvas');
+
+      function pickSl(clientX, clientY) {
+        const rect = sl.getBoundingClientRect();
+        const x = clamp((clientX - rect.left) / rect.width, 0, 1);
+        const y = clamp((clientY - rect.top) / rect.height, 0, 1);
+        pickerSat = x;
+        pickerLight = 1 - y;
+        applyPickerHex();
+      }
+
+      function pickHue(clientY) {
+        const rect = hue.getBoundingClientRect();
+        pickerHue = clamp((clientY - rect.top) / rect.height, 0, 1);
+        applyPickerHex();
+      }
+
+      function applyPickerHex() {
+        if (isComparing) {
+          return;
+        }
+        const hex = hexFromPicker();
+        hexById[editingId] = hex;
+        document.getElementById('hex-input').value = hex;
+        document.getElementById('native-color').value = hex;
+        drawPickerCanvases();
+        renderDerivedChips(buildPalette(editingId, hex));
+        persist();
+        renderPaletteList();
+        renderMock();
+        renderExport();
+        updateResetOneButton();
+        updateCompareUi();
+      }
+
+      sl.addEventListener('pointerdown', (e) => {
+        sl.setPointerCapture(e.pointerId);
+        pickSl(e.clientX, e.clientY);
+      });
+      sl.addEventListener('pointermove', (e) => {
+        if (sl.hasPointerCapture(e.pointerId)) pickSl(e.clientX, e.clientY);
+      });
+
+      hue.addEventListener('pointerdown', (e) => {
+        hue.setPointerCapture(e.pointerId);
+        pickHue(e.clientY);
+      });
+      hue.addEventListener('pointermove', (e) => {
+        if (hue.hasPointerCapture(e.pointerId)) pickHue(e.clientY);
+      });
+
+      document.getElementById('hex-input').addEventListener('change', (e) => {
+        const hex = normalizeHex(e.target.value);
+        if (hex) {
+          setHexForId(editingId, hex);
+          syncPickerFromHex(hex);
+          document.getElementById('native-color').value = hex;
+        }
+      });
+
+      document.getElementById('native-color').addEventListener('input', (e) => {
+        setHexForId(editingId, e.target.value);
+        syncPickerFromHex(hexById[editingId]);
+      });
+    }
+
+    document.getElementById('theme-select').addEventListener('change', (e) => {
+      appTheme = e.target.value;
+      renderMock();
+    });
+
+    document.getElementById('compare-toggle').addEventListener('change', (e) => {
+      if (isRepoDefaultHex(editingId)) {
+        e.target.checked = false;
+        isComparing = false;
+        return;
+      }
+      isComparing = e.target.checked;
+      syncEditingPickerUi();
+      updateCompareUi();
+      renderPaletteList();
+      renderMock();
+    });
+
+    document.getElementById('preview-tabs').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-tab]');
+      if (!btn) return;
+      activeTab = btn.getAttribute('data-tab');
+      document.querySelectorAll('#preview-tabs button').forEach((b) => b.classList.toggle('active', b === btn));
+      renderMock();
+    });
+
+    document.getElementById('reset-btn').addEventListener('click', () => {
+      if (!confirm('Reset all 16 colors to repository defaults?')) return;
+      isComparing = false;
+      hexById = { ...DEFAULT_HEX };
+      localStorage.removeItem(STORAGE_KEY);
+      openPickerFor(editingId);
+      renderAll();
+    });
+
+    document.getElementById('reset-one-btn').addEventListener('click', () => {
+      const id = editingId;
+      if (isRepoDefaultHex(id)) {
+        return;
+      }
+      const name = PALETTE_FULL_LABELS[id];
+      const defaultHex = DEFAULT_HEX[id];
+      if (!confirm(`Reset “${name}” to repository default (${defaultHex})?`)) {
+        return;
+      }
+      resetColorToRepoDefault(id);
+    });
+
+    async function copyExportHexMap(triggerButton) {
+      const text = document.getElementById('export-pre').textContent;
+      try {
+        await navigator.clipboard.writeText(text);
+        const prev = triggerButton.textContent;
+        triggerButton.textContent = 'Copied!';
+        setTimeout(() => { triggerButton.textContent = prev; }, 1500);
+      } catch {
+        alert('Copy failed — select the export block manually.');
+      }
+    }
+
+    document.getElementById('copy-export-btn').addEventListener('click', (e) => {
+      copyExportHexMap(e.currentTarget);
+    });
+
+    loadPersisted();
+    setupPickerInteraction();
+    openPickerFor(editingId);
+    renderAll();
+  </script>
+</body>
+</html>
