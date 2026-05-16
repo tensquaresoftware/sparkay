@@ -14,6 +14,7 @@ import { ResultsList } from '@/features/search/components/results-list';
 import { setListDisplayMode, useListDisplayMode } from '@/features/search/store/list-display-mode-store';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useMainColor } from '@/hooks/use-main-color';
+import { HeaderHelpButton } from '@/features/help/components/header-help-button';
 import { getHeaderBarShadowStyle } from '@/shared/styles/header-bar-shadow';
 
 export function HomeScreen() {
@@ -47,19 +48,6 @@ export function HomeScreen() {
           getHeaderBarShadowStyle(isDark, mainColor),
         ]}>
         <View style={styles.headerContent}>
-          <View
-            style={styles.brandLockup}
-            accessible
-            accessibilityRole="header"
-            accessibilityLabel="Sparkae, home">
-            <View style={styles.brandSparklesLift}>
-              <Ionicons name="sparkles" size={16} color={UIColors.neutral.white} />
-            </View>
-            <ThemedText style={styles.headerTitle}>Sparkae</ThemedText>
-            <View style={styles.brandSparklesLift}>
-              <Ionicons name="sparkles" size={16} color={UIColors.neutral.white} />
-            </View>
-          </View>
           <View style={styles.modeToggleGroup}>
             <Pressable
               onPress={() => setListDisplayMode('infinite')}
@@ -81,6 +69,16 @@ export function HomeScreen() {
                 color={listDisplayMode === 'pagination' ? UIColors.neutral.white : mainColor.mainColorSubdued}
               />
             </Pressable>
+          </View>
+          <ThemedText
+            style={styles.headerTitle}
+            accessible
+            accessibilityRole="header"
+            accessibilityLabel="Sparkae, home">
+            Sparkae
+          </ThemedText>
+          <View style={styles.headerHelpSlot}>
+            <HeaderHelpButton section="about" accessibilityLabel="Open About Sparkae help" />
           </View>
         </View>
       </View>
@@ -171,15 +169,6 @@ const styles = StyleSheet.create({
     paddingBottom: Spacing.one + 7,
     paddingHorizontal: Spacing.three,
   },
-  brandLockup: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 6,
-  },
-  brandSparklesLift: {
-    marginTop: -2,
-  },
   headerTitle: {
     color: UIColors.neutral.white,
     textAlign: 'center',
@@ -195,9 +184,15 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     position: 'relative',
   },
-  modeToggleGroup: {
+  headerHelpSlot: {
     position: 'absolute',
     right: 0,
+    height: 24,
+    justifyContent: 'center',
+  },
+  modeToggleGroup: {
+    position: 'absolute',
+    left: 0,
     height: 24,
     flexDirection: 'row',
     alignItems: 'center',

@@ -72,7 +72,7 @@ export function DebugScreen({ nestedInSystemHub = false }: DebugScreenProps) {
               onPress={() => router.back()}
               hitSlop={12}
               accessibilityRole="button"
-              accessibilityLabel="Back to System"
+              accessibilityLabel="Back"
               style={({ pressed }) => [styles.headerBack, pressed ? styles.headerBackPressed : null]}>
               <SystemChevronDisc
                 direction="back"
@@ -80,7 +80,7 @@ export function DebugScreen({ nestedInSystemHub = false }: DebugScreenProps) {
                 appearance="subPage"
                 symbolColor={UIColors.feedback.error}
               />
-              <ThemedText style={styles.headerBackLabel}>System</ThemedText>
+              <ThemedText style={styles.headerBackLabel}>Back</ThemedText>
             </Pressable>
             <ThemedText style={[styles.headerTitle, styles.headerTitleOverlay]} pointerEvents="none">
               Debug

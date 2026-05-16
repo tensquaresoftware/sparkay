@@ -9,6 +9,7 @@ import { DismissKeyboardPressable } from '@/components/ui/dismiss-keyboard-press
 import { Spacing, UIColors } from '@/constants/theme';
 import { getNoteById, updateNoteById } from '@/data/db/notes-db';
 import { CaptureForm } from '@/features/capture/components/capture-form';
+import { setCaptureLastFocusedField } from '@/features/capture/constants/capture-focus-restore';
 import { useCaptureForm } from '@/features/capture/hooks/use-capture-form';
 import { INITIAL_CAPTURE_VALUES } from '@/features/capture/validation/capture-schema';
 import { addRecentNote, refreshRecentNotes } from '@/features/home/store/recent-notes-store';
@@ -17,6 +18,7 @@ import { APP_ROUTES } from '@/shared/constants/app-routes';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useMainColor } from '@/hooks/use-main-color';
+import { HeaderHelpButton } from '@/features/help/components/header-help-button';
 import { getHeaderBarShadowStyle } from '@/shared/styles/header-bar-shadow';
 
 export function CaptureScreen() {
@@ -185,6 +187,7 @@ export function CaptureScreen() {
   }
 
   function handleFieldFocusTarget(fieldId: string, target: number) {
+    setCaptureLastFocusedField(fieldId);
     // Smaller offset = less upward scroll. Artist sits under the sticky header; a large
     // shared offset (e.g. 235) hid the "Artist" label behind "Capture New Note".
     let additionalOffset = 52;
@@ -216,7 +219,14 @@ export function CaptureScreen() {
             { paddingTop: insets.top + Spacing.half, backgroundColor: mainColor.mainColor },
             getHeaderBarShadowStyle(isDark, mainColor),
           ]}>
-          <ThemedText style={styles.headerTitle}>{isEditMode ? 'Edit Note' : 'Capture New Note'}</ThemedText>
+          <View style={styles.headerContent}>
+            <ThemedText style={styles.headerTitle} pointerEvents="none">
+              {isEditMode ? 'Edit Note' : 'Capture New Note'}
+            </ThemedText>
+            <View style={styles.headerHelpSlot}>
+              <HeaderHelpButton section="capture" accessibilityLabel="Open Capture help" />
+            </View>
+          </View>
         </View>
         <ThemedView style={styles.container}>
           <DismissKeyboardPressable style={styles.content}>
@@ -260,7 +270,22 @@ const styles = StyleSheet.create({
     paddingBottom: Spacing.one + 7,
     paddingHorizontal: Spacing.three,
   },
+  headerContent: {
+    minHeight: 28,
+    justifyContent: 'center',
+    alignItems: 'center',
+    position: 'relative',
+  },
+  headerHelpSlot: {
+    position: 'absolute',
+    right: 0,
+    height: 28,
+    justifyContent: 'center',
+  },
   headerTitle: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
     color: UIColors.neutral.white,
     textAlign: 'center',
     fontSize: 18,

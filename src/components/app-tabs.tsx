@@ -103,7 +103,10 @@ export default function AppTabs() {
         listeners={{
           tabPress: (event) => {
             event.preventDefault();
-            router.replace(`/${APP_ROUTES.help}`);
+            router.replace({
+              pathname: `/${APP_ROUTES.help}`,
+              params: {},
+            });
           },
         }}
       />

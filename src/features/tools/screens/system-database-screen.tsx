@@ -32,6 +32,7 @@ import {
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useMainColor, useMainColorFeedback, useMatchingNoteCardColors } from '@/hooks/use-main-color';
 import { useTheme } from '@/hooks/use-theme';
+import { HeaderHelpButton } from '@/features/help/components/header-help-button';
 import { DatabaseBusyGear } from '@/features/tools/components/database-busy-gear';
 import { SystemChevronDisc } from '@/features/tools/components/system-chevron-disc';
 import { setDatabaseBusyState } from '@/features/tools/store/database-busy-store';
@@ -424,18 +425,21 @@ export function SystemDatabaseScreen() {
             onPress={() => router.back()}
             hitSlop={10}
             accessibilityRole="button"
-            accessibilityLabel="Back to System"
+            accessibilityLabel="Back"
             style={({ pressed }) => [
               styles.headerBack,
               isDatabaseBusy ? styles.headerBackDisabled : null,
               pressed && !isDatabaseBusy ? styles.headerBackPressed : null,
             ]}>
             <SystemChevronDisc direction="back" mainColor={mainColor.mainColor} appearance="subPage" />
-            <ThemedText style={styles.headerBackLabel}>System</ThemedText>
+            <ThemedText style={styles.headerBackLabel}>Back</ThemedText>
           </Pressable>
           <ThemedText style={styles.headerTitle} pointerEvents="none">
             Database
           </ThemedText>
+          <View style={styles.headerHelpSlot}>
+            <HeaderHelpButton section="backup" accessibilityLabel="Open Backup and transfer help" />
+          </View>
         </View>
       </View>
       <ThemedView style={[styles.container, { backgroundColor: pageBackground }]}>
@@ -944,6 +948,13 @@ const styles = StyleSheet.create({
     textTransform: 'uppercase',
     fontWeight: 700,
     marginTop: -1,
+  },
+  headerHelpSlot: {
+    position: 'absolute',
+    right: 0,
+    zIndex: 1,
+    height: 26,
+    justifyContent: 'center',
   },
   content: {
     width: '100%',

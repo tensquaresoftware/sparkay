@@ -159,7 +159,7 @@ export function SearchScreen() {
                   backgroundColor: mainColor.mainColorSurface,
                   color: UIColors.neutral.black,
                   borderColor: mainColor.mainColor,
-                  paddingRight: showClearQuery ? 38 : showSearchHelpCapsule ? 60 : Spacing.two,
+                  paddingRight: showClearQuery || showSearchHelpCapsule ? 38 : Spacing.two,
                 },
               ]}
             />
@@ -181,21 +181,25 @@ export function SearchScreen() {
                 onPress={() =>
                   router.push({
                     pathname: '/help',
-                    params: { section: 'search' },
+                    params: { section: 'search', showBack: '1', returnTo: APP_ROUTES.search },
                   })
                 }
                 hitSlop={10}
                 accessibilityRole="button"
                 accessibilityLabel="Open help"
                 style={({ pressed }) => [
-                  styles.saveCurrentButton,
                   styles.searchHelpCapsule,
-                  { backgroundColor: mainColor.mainColor },
-                  pressed ? styles.clearRecentQueriesPressed : null,
+                  {
+                    backgroundColor: pressed ? mainColor.mainColorPressed : mainColor.mainColor,
+                  },
                 ]}>
-                <ThemedText type="small" style={styles.historyButtonText}>
-                  Help
-                </ThemedText>
+                <Ionicons
+                  name="help"
+                  size={16}
+                  color={UIColors.neutral.white}
+                  accessibilityElementsHidden
+                  importantForAccessibility="no-hide-descendants"
+                />
               </Pressable>
             ) : null}
           </View>
@@ -472,7 +476,11 @@ const styles = StyleSheet.create({
   searchHelpCapsule: {
     position: 'absolute',
     right: Spacing.two,
-    top: 7,
+    width: 22,
+    height: 22,
+    borderRadius: 11,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   recentQueriesSection: {
     gap: Spacing.one,

@@ -1,9 +1,18 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from 'react';
+import {
+  createRef,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type RefObject,
+} from 'react';
 import type { ViewStyle } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useFocusEffect } from '@react-navigation/native';
 import {
   Alert,
+  findNodeHandle,
   InteractionManager,
   KeyboardTypeOptions,
   Pressable,
@@ -25,6 +34,7 @@ import {
 } from '@/data/db/notes-db';
 import { useTheme } from '@/hooks/use-theme';
 
+import { consumeCaptureFocusRestore } from '@/features/capture/constants/capture-focus-restore';
 import type { useCaptureForm } from '@/features/capture/hooks/use-capture-form';
 
 function Field({
@@ -281,7 +291,74 @@ export function CaptureForm({
   );
   const [autocompleteValues, setAutocompleteValues] =
     useState<CaptureAutocompleteValues>(EMPTY_AUTOCOMPLETE_VALUES);
-  const artistInputRef = useRef<TextInput>(null);
+  const fieldInputRefs = useRef<Partial<Record<string, RefObject<TextInput | null>>>>({});
+
+  const getFieldInputRef = useCallback((fieldId: string): RefObject<TextInput | null> => {
+    if (!fieldInputRefs.current[fieldId]) {
+      fieldInputRefs.current[fieldId] = createRef<TextInput>();
+    }
+    return fieldInputRefs.current[fieldId]!;
+  }, []);
+
+  const focusFieldAfterInteractions = useCallback(
+    (fieldId: string | null, scrollAfterFocus: boolean, isActive: () => boolean) => {
+      const scrollRetryTimeoutIds: ReturnType<typeof setTimeout>[] = [];
+
+      const scrollFieldIntoView = (targetFieldId: string, input: TextInput) => {
+        if (!onFieldFocusTarget) {
+          return;
+        }
+        const target = findNodeHandle(input);
+        if (typeof target === 'number') {
+          onFieldFocusTarget(targetFieldId, target);
+        }
+      };
+
+      const runFocusAndMaybeScroll = () => {
+        if (!isActive()) {
+          return;
+        }
+        const targetFieldId = fieldId ?? 'artist';
+        const input = getFieldInputRef(targetFieldId).current;
+        if (!input) {
+          return;
+        }
+
+        input.focus();
+
+        if (!scrollAfterFocus) {
+          return;
+        }
+
+        const scroll = () => {
+          if (!isActive()) {
+            return;
+          }
+          scrollFieldIntoView(targetFieldId, input);
+        };
+
+        requestAnimationFrame(scroll);
+        for (const delayMs of [50, 150, 350]) {
+          scrollRetryTimeoutIds.push(setTimeout(scroll, delayMs));
+        }
+      };
+
+      const interaction = InteractionManager.runAfterInteractions(() => {
+        if (!isActive()) {
+          return;
+        }
+        requestAnimationFrame(runFocusAndMaybeScroll);
+      });
+
+      return () => {
+        interaction.cancel();
+        for (const timeoutId of scrollRetryTimeoutIds) {
+          clearTimeout(timeoutId);
+        }
+      };
+    },
+    [getFieldInputRef, onFieldFocusTarget]
+  );
 
   useEffect(() => {
     let isActive = true;
@@ -308,22 +385,16 @@ export function CaptureForm({
 
       let cancelFocusTask: (() => void) | undefined;
       if (focusArtistOnScreenFocus) {
-        const interaction = InteractionManager.runAfterInteractions(() => {
-          if (!isActive) {
-            return;
-          }
-          requestAnimationFrame(() => {
-            artistInputRef.current?.focus();
-          });
-        });
-        cancelFocusTask = () => interaction.cancel();
+        const restoreFieldId = consumeCaptureFocusRestore();
+        const scrollAfterFocus = restoreFieldId !== null;
+        cancelFocusTask = focusFieldAfterInteractions(restoreFieldId, scrollAfterFocus, () => isActive);
       }
 
       return () => {
         isActive = false;
         cancelFocusTask?.();
       };
-    }, [focusArtistOnScreenFocus])
+    }, [focusArtistOnScreenFocus, focusFieldAfterInteractions])
   );
 
   const displayedErrors: Partial<Record<keyof typeof values, string>> = {};
@@ -376,7 +447,7 @@ export function CaptureForm({
           labelColor={accentLabelColor}
           onFieldFocusTarget={onFieldFocusTarget}
           onFieldBlur={handleFieldBlur}
-          inputRef={artistInputRef}
+          inputRef={getFieldInputRef('artist')}
           suggestions={autocompleteValues.artists}
         />
 
@@ -390,6 +461,7 @@ export function CaptureForm({
           labelColor={accentLabelColor}
           onFieldFocusTarget={onFieldFocusTarget}
           onFieldBlur={handleFieldBlur}
+          inputRef={getFieldInputRef('album')}
           suggestions={autocompleteValues.albums}
         />
 
@@ -403,6 +475,7 @@ export function CaptureForm({
           labelColor={accentLabelColor}
           onFieldFocusTarget={onFieldFocusTarget}
           onFieldBlur={handleFieldBlur}
+          inputRef={getFieldInputRef('title')}
           suggestions={autocompleteValues.titles}
         />
 
@@ -416,6 +489,7 @@ export function CaptureForm({
           labelColor={accentLabelColor}
           onFieldFocusTarget={onFieldFocusTarget}
           onFieldBlur={handleFieldBlur}
+          inputRef={getFieldInputRef('genre')}
           suggestions={autocompleteValues.genres}
         />
       </ThemedView>
@@ -440,6 +514,7 @@ export function CaptureForm({
           labelColor={accentLabelColor}
           onFieldFocusTarget={onFieldFocusTarget}
           onFieldBlur={handleFieldBlur}
+          inputRef={getFieldInputRef('description')}
         />
 
         <View style={styles.timeRow}>
@@ -455,6 +530,7 @@ export function CaptureForm({
               labelColor={accentLabelColor}
               onFieldFocusTarget={onFieldFocusTarget}
               onFieldBlur={handleFieldBlur}
+              inputRef={getFieldInputRef('startTime')}
             />
           </View>
           <View style={styles.timeColumn}>
@@ -469,6 +545,7 @@ export function CaptureForm({
               labelColor={accentLabelColor}
               onFieldFocusTarget={onFieldFocusTarget}
               onFieldBlur={handleFieldBlur}
+              inputRef={getFieldInputRef('endTime')}
             />
           </View>
         </View>
@@ -490,6 +567,7 @@ export function CaptureForm({
             labelColor={accentLabelColor}
             onFieldFocusTarget={onFieldFocusTarget}
             onFieldBlur={handleFieldBlur}
+            inputRef={getFieldInputRef('trackNumber')}
             error={displayedErrors.trackNumber}
           />
           <Field
@@ -503,6 +581,7 @@ export function CaptureForm({
             labelColor={accentLabelColor}
             onFieldFocusTarget={onFieldFocusTarget}
             onFieldBlur={handleFieldBlur}
+            inputRef={getFieldInputRef('duration')}
             suggestions={autocompleteValues.labels}
           />
           <Field
@@ -515,6 +594,7 @@ export function CaptureForm({
             labelColor={accentLabelColor}
             onFieldFocusTarget={onFieldFocusTarget}
             onFieldBlur={handleFieldBlur}
+            inputRef={getFieldInputRef('tempo')}
             error={displayedErrors.tempo}
           />
           <Field
@@ -526,6 +606,7 @@ export function CaptureForm({
             labelColor={accentLabelColor}
             onFieldFocusTarget={onFieldFocusTarget}
             onFieldBlur={handleFieldBlur}
+            inputRef={getFieldInputRef('label')}
           />
           <Field
             fieldId="year"
@@ -537,6 +618,7 @@ export function CaptureForm({
             labelColor={accentLabelColor}
             onFieldFocusTarget={onFieldFocusTarget}
             onFieldBlur={handleFieldBlur}
+            inputRef={getFieldInputRef('year')}
             error={displayedErrors.year}
           />
 
@@ -602,6 +684,7 @@ export function CaptureForm({
             labelColor={accentLabelColor}
             onFieldFocusTarget={onFieldFocusTarget}
             onFieldBlur={handleFieldBlur}
+            inputRef={getFieldInputRef('comments')}
           />
         </View>
       </Collapsible>

@@ -121,11 +121,11 @@ export function SystemSettingsScreen() {
           <Pressable
             onPress={() => router.back()}
             accessibilityRole="button"
-            accessibilityLabel="Back to System"
+            accessibilityLabel="Back"
             hitSlop={12}
             style={({ pressed }) => [styles.headerBack, pressed ? styles.headerBackPressed : null]}>
             <SystemChevronDisc direction="back" mainColor={mainColor.mainColor} appearance="subPage" />
-            <ThemedText style={styles.headerBackLabel}>System</ThemedText>
+            <ThemedText style={styles.headerBackLabel}>Back</ThemedText>
           </Pressable>
           <ThemedText style={styles.headerTitle} pointerEvents="none">
             Settings
