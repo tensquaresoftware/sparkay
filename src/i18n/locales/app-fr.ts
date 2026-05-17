@@ -32,7 +32,7 @@ export const appFr = {
   },
   capture: {
     title: 'Capture',
-    editTitle: 'Éditer la note',
+    editTitle: 'Édition',
     openHelp: "Ouvrir l'aide Capture",
     saved: 'Note enregistrée avec succès.',
     updated: 'Note mise à jour avec succès.',
@@ -46,7 +46,10 @@ export const appFr = {
     alerts: {
       loadEditFailedMessage: 'Cette note n’a pas pu être chargée pour modification.',
       discardTitle: 'Abandonner les modifications ?',
-      discardMessage: 'Des modifications non enregistrées sont présentes dans le formulaire de capture.',
+      discardMessageEdit:
+        'Les modifications du formulaire seront ignorées. La note enregistrée ne sera pas modifiée.',
+      discardMessageNew:
+        'Les modifications du formulaire seront ignorées. Aucune note ne sera enregistrée.',
       stay: 'Rester',
       discard: 'Abandonner',
       noteUnavailableTitle: 'Note indisponible',

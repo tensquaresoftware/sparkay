@@ -12,6 +12,10 @@ import { getNoteById, updateNoteById } from '@/data/db/notes-db';
 import { CaptureForm } from '@/features/capture/components/capture-form';
 import { setCaptureLastFocusedField } from '@/features/capture/constants/capture-focus-restore';
 import { useCaptureForm } from '@/features/capture/hooks/use-capture-form';
+import {
+  clearCaptureFormGuard,
+  setCaptureFormGuard,
+} from '@/features/capture/store/capture-form-guard-store';
 import { INITIAL_CAPTURE_VALUES } from '@/features/capture/validation/capture-schema';
 import { addRecentNote, refreshRecentNotes } from '@/features/home/store/recent-notes-store';
 import { refreshSearchNotesSafely } from '@/features/search/store/search-notes-store';
@@ -113,14 +117,30 @@ export function CaptureScreen() {
     }, [editNoteId, t])
   );
 
+  useFocusEffect(
+    useCallback(() => {
+      return () => clearCaptureFormGuard();
+    }, [])
+  );
+
+  useEffect(() => {
+    setCaptureFormGuard({
+      isDirty: form.isDirty,
+      isEditingExistingNote: isEditMode,
+      abandonEdits: form.abandonEdits,
+    });
+  }, [form.isDirty, form.abandonEdits, isEditMode]);
+
   usePreventRemove(form.isDirty, ({ data }) => {
-    Alert.alert(t('capture.alerts.discardTitle'), t('capture.alerts.discardMessage'), [
+    const discardMessage = isEditMode
+      ? t('capture.alerts.discardMessageEdit')
+      : t('capture.alerts.discardMessageNew');
+    Alert.alert(t('capture.alerts.discardTitle'), discardMessage, [
       { text: t('capture.alerts.stay'), style: 'cancel' },
       {
         text: t('capture.alerts.discard'),
-        style: 'destructive',
         onPress: () => {
-          form.reset();
+          form.abandonEdits();
           navigation.dispatch(data.action);
         },
       },

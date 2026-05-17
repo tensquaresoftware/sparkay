@@ -15,6 +15,7 @@ import {
   findNodeHandle,
   InteractionManager,
   KeyboardTypeOptions,
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -106,7 +107,9 @@ function Field({
   return (
     <View style={styles.field}>
       {!hideLabel ? (
-        <ThemedText type="smallBold" style={labelColor ? { color: labelColor } : undefined}>
+        <ThemedText
+          type="smallBold"
+          style={[styles.fieldLabel, labelColor ? { color: labelColor } : null]}>
           {label}
         </ThemedText>
       ) : null}
@@ -131,10 +134,11 @@ function Field({
           multiline={multiline}
           keyboardType={keyboardType}
           autoFocus={autoFocus}
+          includeFontPadding={!multiline && Platform.OS === 'android' ? false : undefined}
           {...textInputCaretProps}
           style={[
             styles.input,
-            multiline && styles.inputMultiline,
+            multiline ? styles.inputMultiline : styles.inputSingleLine,
             value.length > 0 && styles.inputWithClear,
             {
               color: theme.text,
@@ -616,55 +620,51 @@ export function CaptureForm({
           />
 
           <View style={styles.field}>
-            <ThemedText type="smallBold" style={styles.darkLabel}>
-              {t('capture.grouping')}
-            </ThemedText>
-            <View style={styles.checkboxRow}>
-              <Pressable
-                onPress={() => setFieldValue('isCompilation', !values.isCompilation)}
-                style={({ pressed }) => [
-                  styles.checkboxItem,
-                  { borderColor: fieldBorderColor, opacity: pressed ? 0.75 : 1 },
-                ]}>
-                <View
-                  style={[
-                    styles.checkboxBox,
-                    {
-                      borderColor: fieldBorderColor,
-                      backgroundColor: theme.background,
-                    },
-                  ]}>
-                  {values.isCompilation ? (
-                    <MaterialCommunityIcons name="check-bold" size={15} color={mainColor.mainColor} />
-                  ) : null}
-                </View>
-                <ThemedText type="small" style={styles.darkLabel}>
-                  {t('capture.fields.compilation')}
-                </ThemedText>
-              </Pressable>
+            <View style={styles.groupingBlock}>
+              <ThemedText type="smallBold" style={styles.darkLabel}>
+                {t('capture.grouping')}
+              </ThemedText>
+              <View style={styles.checkboxRow}>
+                <Pressable
+                  onPress={() => setFieldValue('isCompilation', !values.isCompilation)}
+                  style={({ pressed }) => [styles.checkboxItem, { opacity: pressed ? 0.75 : 1 }]}>
+                  <View
+                    style={[
+                      styles.checkboxBox,
+                      {
+                        borderColor: fieldBorderColor,
+                        backgroundColor: theme.background,
+                      },
+                    ]}>
+                    {values.isCompilation ? (
+                      <MaterialCommunityIcons name="check-bold" size={15} color={mainColor.mainColor} />
+                    ) : null}
+                  </View>
+                  <ThemedText type="small" style={styles.darkLabel}>
+                    {t('capture.fields.compilation')}
+                  </ThemedText>
+                </Pressable>
 
-              <Pressable
-                onPress={() => setFieldValue('isMix', !values.isMix)}
-                style={({ pressed }) => [
-                  styles.checkboxItem,
-                  { borderColor: fieldBorderColor, opacity: pressed ? 0.75 : 1 },
-                ]}>
-                <View
-                  style={[
-                    styles.checkboxBox,
-                    {
-                      borderColor: fieldBorderColor,
-                      backgroundColor: theme.background,
-                    },
-                  ]}>
-                  {values.isMix ? (
-                    <MaterialCommunityIcons name="check-bold" size={15} color={mainColor.mainColor} />
-                  ) : null}
-                </View>
-                <ThemedText type="small" style={styles.darkLabel}>
-                  {t('capture.fields.mix')}
-                </ThemedText>
-              </Pressable>
+                <Pressable
+                  onPress={() => setFieldValue('isMix', !values.isMix)}
+                  style={({ pressed }) => [styles.checkboxItem, { opacity: pressed ? 0.75 : 1 }]}>
+                  <View
+                    style={[
+                      styles.checkboxBox,
+                      {
+                        borderColor: fieldBorderColor,
+                        backgroundColor: theme.background,
+                      },
+                    ]}>
+                    {values.isMix ? (
+                      <MaterialCommunityIcons name="check-bold" size={15} color={mainColor.mainColor} />
+                    ) : null}
+                  </View>
+                  <ThemedText type="small" style={styles.darkLabel}>
+                    {t('capture.fields.mix')}
+                  </ThemedText>
+                </Pressable>
+              </View>
             </View>
           </View>
 
@@ -750,6 +750,9 @@ const styles = StyleSheet.create({
   field: {
     gap: Spacing.one,
   },
+  fieldLabel: {
+    paddingLeft: Spacing.two,
+  },
   fieldInputWrapper: {
     position: 'relative',
     justifyContent: 'center',
@@ -758,16 +761,21 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderRadius: 12,
     minHeight: 36,
-    paddingHorizontal: Spacing.three,
-    paddingVertical: 4,
+    paddingLeft: Spacing.two,
+    paddingRight: Spacing.two,
+    paddingVertical: 6,
     fontSize: 15,
-    lineHeight: 20,
+  },
+  inputSingleLine: {
+    textAlignVertical: 'center',
   },
   inputWithClear: {
     paddingRight: 38,
   },
   inputMultiline: {
     minHeight: 56,
+    paddingTop: Spacing.two,
+    paddingBottom: Spacing.two,
     textAlignVertical: 'top',
   },
   fieldClearButton: {
@@ -783,7 +791,7 @@ const styles = StyleSheet.create({
     top: 7,
   },
   fieldClearButtonMultiline: {
-    top: 10,
+    top: Spacing.two,
   },
   fieldClearButtonText: {
     color: UIColors.neutral.white,
@@ -845,6 +853,10 @@ const styles = StyleSheet.create({
   optionalContent: {
     gap: Spacing.two,
   },
+  groupingBlock: {
+    gap: Spacing.one,
+    paddingLeft: Spacing.two,
+  },
   checkboxRow: {
     flexDirection: 'row',
     gap: Spacing.two,
@@ -853,9 +865,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.one,
-    borderWidth: 1,
-    borderRadius: 10,
-    paddingHorizontal: Spacing.two,
     paddingVertical: Spacing.one,
   },
   checkboxBox: {

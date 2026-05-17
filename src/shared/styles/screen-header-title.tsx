@@ -23,8 +23,8 @@ import {
 import {
   TEMP_CYCLE_MAIN_COLOR_ON_HEADER_TITLE_DOUBLE_PRESS,
   TEMP_HEADER_TITLE_DOUBLE_PRESS_DELAY_MS,
-  TEMP_TOGGLE_LOCALE_ON_HEADER_TITLE_PRESS,
-  TEMP_TOGGLE_THEME_ON_HEADER_TITLE_LONG_PRESS,
+  TEMP_TOGGLE_LOCALE_ON_HEADER_TITLE_LONG_PRESS,
+  TEMP_TOGGLE_THEME_ON_HEADER_TITLE_PRESS,
 } from '@/shared/dev/temp-locale-toggle';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 
@@ -32,7 +32,7 @@ import { screenHeaderBarStyles } from '@/shared/styles/screen-header-bar';
 
 type ScreenHeaderTitleProps = ComponentProps<typeof ThemedText>;
 
-/** Single-line title; long labels (e.g. Edit Note) shrink instead of growing the bar. */
+/** Single-line title; long labels shrink instead of growing the bar. */
 export function ScreenHeaderTitle({
   style,
   pointerEvents: pointerEventsProp,
@@ -45,10 +45,10 @@ export function ScreenHeaderTitle({
   const lastTapAtRef = useRef(0);
   const singleTapTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const titleStyle = [screenHeaderBarStyles.title, style];
-  const hasLocaleToggle = TEMP_TOGGLE_LOCALE_ON_HEADER_TITLE_PRESS;
+  const hasThemeToggle = TEMP_TOGGLE_THEME_ON_HEADER_TITLE_PRESS;
+  const hasLocaleToggle = TEMP_TOGGLE_LOCALE_ON_HEADER_TITLE_LONG_PRESS;
   const hasColorCycle = TEMP_CYCLE_MAIN_COLOR_ON_HEADER_TITLE_DOUBLE_PRESS;
-  const hasThemeToggle = TEMP_TOGGLE_THEME_ON_HEADER_TITLE_LONG_PRESS;
-  const hasQaShortcuts = hasLocaleToggle || hasColorCycle || hasThemeToggle;
+  const hasQaShortcuts = hasThemeToggle || hasLocaleToggle || hasColorCycle;
 
   function rememberScrollOffset() {
     if (scrollOffsetRef) {
@@ -65,32 +65,34 @@ export function ScreenHeaderTitle({
     setMainColorPaletteId(nextId);
   }
 
+  function clearSingleTapTimer() {
+    if (singleTapTimerRef.current) {
+      clearTimeout(singleTapTimerRef.current);
+      singleTapTimerRef.current = null;
+    }
+  }
+
   function handleTitlePress() {
     const now = Date.now();
     const sinceLastTap = now - lastTapAtRef.current;
     lastTapAtRef.current = now;
 
     if (hasColorCycle && sinceLastTap < TEMP_HEADER_TITLE_DOUBLE_PRESS_DELAY_MS) {
-      if (singleTapTimerRef.current) {
-        clearTimeout(singleTapTimerRef.current);
-        singleTapTimerRef.current = null;
-      }
+      clearSingleTapTimer();
       rememberScrollOffset();
       cycleMainColorPalette();
       return;
     }
 
-    if (!hasLocaleToggle) {
+    if (!hasThemeToggle) {
       return;
     }
 
-    if (singleTapTimerRef.current) {
-      clearTimeout(singleTapTimerRef.current);
-    }
+    clearSingleTapTimer();
     singleTapTimerRef.current = setTimeout(() => {
       singleTapTimerRef.current = null;
       rememberScrollOffset();
-      setLanguagePreferenceMode(locale === 'fr' ? 'en' : 'fr');
+      setThemePreferenceMode(colorScheme === 'dark' ? 'light' : 'dark');
     }, TEMP_HEADER_TITLE_DOUBLE_PRESS_DELAY_MS);
   }
 
@@ -109,23 +111,20 @@ export function ScreenHeaderTitle({
 
   return (
     <Pressable
-      onPress={hasLocaleToggle || hasColorCycle ? handleTitlePress : undefined}
+      onPress={hasThemeToggle || hasColorCycle ? handleTitlePress : undefined}
       onLongPress={
-        hasThemeToggle
+        hasLocaleToggle
           ? () => {
-              if (singleTapTimerRef.current) {
-                clearTimeout(singleTapTimerRef.current);
-                singleTapTimerRef.current = null;
-              }
+              clearSingleTapTimer();
               rememberScrollOffset();
-              setThemePreferenceMode(colorScheme === 'dark' ? 'light' : 'dark');
+              setLanguagePreferenceMode(locale === 'fr' ? 'en' : 'fr');
             }
           : undefined
       }
       delayLongPress={400}
       hitSlop={8}
       accessibilityRole="button"
-      accessibilityLabel={`QA header: tap language (${locale}), double-tap main color (${paletteId}), long-press theme (${colorScheme})`}
+      accessibilityLabel={`QA header: tap theme (${colorScheme}), double-tap main color (${paletteId}), long-press language (${locale})`}
       style={[styles.tempLocaleTogglePressable, style]}>
       <ThemedText
         numberOfLines={1}

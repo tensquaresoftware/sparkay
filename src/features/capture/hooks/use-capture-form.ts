@@ -58,6 +58,15 @@ export function useCaptureForm() {
   }
 
   function reset() {
+    setValues(INITIAL_CAPTURE_VALUES);
+    setErrors({});
+    setIsSubmitted(false);
+    setIsSaved(false);
+    setIsDirty(JSON.stringify(initialValues) !== JSON.stringify(INITIAL_CAPTURE_VALUES));
+    setTouched({});
+  }
+
+  function abandonEdits() {
     setValues(initialValues);
     setErrors({});
     setIsSubmitted(false);
@@ -77,8 +86,8 @@ export function useCaptureForm() {
   }
 
   const canReset = useMemo(
-    () => JSON.stringify(values) !== JSON.stringify(initialValues),
-    [initialValues, values]
+    () => JSON.stringify(values) !== JSON.stringify(INITIAL_CAPTURE_VALUES),
+    [values]
   );
   const canSave = useMemo(() => Object.keys(validationErrors).length === 0, [validationErrors]);
   const isValid = useMemo(() => Object.keys(errors).length === 0, [errors]);
@@ -98,6 +107,7 @@ export function useCaptureForm() {
     setFieldTouched,
     submit,
     reset,
+    abandonEdits,
     setInitialFormValues,
   };
 }

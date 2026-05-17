@@ -10,9 +10,14 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppTabBar } from '@/components/app-tab-bar';
 import { Colors, Spacing, UIColors } from '@/constants/theme';
+import {
+  handleCaptureTabPressIfLeavingDirty,
+  type CaptureTabPressAlertCopy,
+} from '@/features/capture/utils/capture-tab-press-guard';
 import { useMainColor } from '@/hooks/use-main-color';
 import { useTranslation } from '@/i18n/use-translation';
 import { APP_ROUTES } from '@/shared/constants/app-routes';
+import type { EventArg, NavigationProp, ParamListBase } from '@react-navigation/native';
 
 /** Pop System stack to hub when leaving the tab from Settings — avoids a one-frame Settings flash on return. */
 const SETTINGS_ROUTE = 'settings';
@@ -55,8 +60,28 @@ function AppTabBarLabel({ color, children }: TabBarLabelProps) {
   return <Text {...labelProps}>{children}</Text>;
 }
 
+function captureTabPressAlertCopy(t: ReturnType<typeof useTranslation>['t']): CaptureTabPressAlertCopy {
+  return {
+    discardTitle: t('capture.alerts.discardTitle'),
+    discardMessageEdit: t('capture.alerts.discardMessageEdit'),
+    discardMessageNew: t('capture.alerts.discardMessageNew'),
+    stay: t('capture.alerts.stay'),
+    discard: t('capture.alerts.discard'),
+  };
+}
+
+function guardCaptureTabPress(
+  e: EventArg<'tabPress', true>,
+  navigation: NavigationProp<ParamListBase>,
+  copy: CaptureTabPressAlertCopy,
+  navigateToTarget: (targetRouteName: string) => void
+) {
+  handleCaptureTabPressIfLeavingDirty(e, navigation, copy, navigateToTarget);
+}
+
 export default function AppTabs() {
   const { t } = useTranslation();
+  const captureTabPressCopy = captureTabPressAlertCopy(t);
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const mainColor = useMainColor();
@@ -121,36 +146,77 @@ export default function AppTabs() {
         tabBarAllowFontScaling: false,
         tabBarLabel: (props) => <AppTabBarLabel {...props} />,
       })}>
-      <Tabs.Screen name={APP_ROUTES.home} options={{ title: t('tabs.home') }} />
+      <Tabs.Screen
+        name={APP_ROUTES.home}
+        options={{ title: t('tabs.home') }}
+        listeners={({ navigation }) => ({
+          tabPress: (e) => {
+            guardCaptureTabPress(e, navigation, captureTabPressCopy, (targetRouteName) => {
+              navigation.navigate(targetRouteName);
+            });
+          },
+        })}
+      />
       <Tabs.Screen
         name={APP_ROUTES.capture}
         options={{ title: t('tabs.capture') }}
-        listeners={{
+        listeners={({ navigation }) => ({
           tabPress: (event) => {
+            guardCaptureTabPress(event, navigation, captureTabPressCopy, (targetRouteName) => {
+              navigation.navigate(targetRouteName);
+            });
+            if (event.defaultPrevented) {
+              return;
+            }
             event.preventDefault();
             router.replace(`/${APP_ROUTES.capture}`);
           },
-        }}
+        })}
       />
-      <Tabs.Screen name={APP_ROUTES.search} options={{ title: t('tabs.search') }} />
+      <Tabs.Screen
+        name={APP_ROUTES.search}
+        options={{ title: t('tabs.search') }}
+        listeners={({ navigation }) => ({
+          tabPress: (e) => {
+            guardCaptureTabPress(e, navigation, captureTabPressCopy, (targetRouteName) => {
+              navigation.navigate(targetRouteName);
+            });
+          },
+        })}
+      />
       <Tabs.Screen
         name={APP_ROUTES.help}
         options={{ title: t('tabs.help') }}
-        listeners={{
+        listeners={({ navigation }) => ({
           tabPress: (event) => {
+            guardCaptureTabPress(event, navigation, captureTabPressCopy, () => {
+              router.replace({
+                pathname: `/${APP_ROUTES.help}`,
+                params: {},
+              });
+            });
+            if (event.defaultPrevented) {
+              return;
+            }
             event.preventDefault();
             router.replace({
               pathname: `/${APP_ROUTES.help}`,
               params: {},
             });
           },
-        }}
+        })}
       />
       <Tabs.Screen
         name={APP_ROUTES.tools}
         options={{ title: t('tabs.system') }}
         listeners={({ navigation }) => ({
           tabPress: (event) => {
+            guardCaptureTabPress(event, navigation, captureTabPressCopy, () => {
+              router.replace(`/${APP_ROUTES.tools}`);
+            });
+            if (event.defaultPrevented) {
+              return;
+            }
             event.preventDefault();
             router.replace(`/${APP_ROUTES.tools}`);
           },

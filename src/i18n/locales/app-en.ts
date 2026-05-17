@@ -32,7 +32,7 @@ export const appEn = {
   },
   capture: {
     title: 'Capture',
-    editTitle: 'Edit Note',
+    editTitle: 'Edit',
     openHelp: 'Open Capture help',
     saved: 'Note saved successfully.',
     updated: 'Note updated successfully.',
@@ -46,7 +46,9 @@ export const appEn = {
     alerts: {
       loadEditFailedMessage: 'This note could not be loaded for editing.',
       discardTitle: 'Discard changes?',
-      discardMessage: 'You have unsaved changes in the capture form.',
+      discardMessageEdit:
+        'Your form changes will be discarded. The saved note in your library will not be updated.',
+      discardMessageNew: 'Your form changes will be discarded. No note will be saved.',
       stay: 'Stay',
       discard: 'Discard',
       noteUnavailableTitle: 'Note unavailable',

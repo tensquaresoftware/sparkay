@@ -24,8 +24,8 @@ import {
 } from '@/shared/dev/temp-locale-scroll-offset';
 import {
   TEMP_CYCLE_MAIN_COLOR_ON_HEADER_TITLE_DOUBLE_PRESS,
-  TEMP_TOGGLE_LOCALE_ON_HEADER_TITLE_PRESS,
-  TEMP_TOGGLE_THEME_ON_HEADER_TITLE_LONG_PRESS,
+  TEMP_TOGGLE_LOCALE_ON_HEADER_TITLE_LONG_PRESS,
+  TEMP_TOGGLE_THEME_ON_HEADER_TITLE_PRESS,
 } from '@/shared/dev/temp-locale-toggle';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useMainColorPaletteId } from '@/features/settings/store/main-color-preference-store';
@@ -59,9 +59,9 @@ export const ScreenScrollLayout = forwardRef<ScrollView, ScreenScrollLayoutProps
     const colorScheme = useColorScheme();
     const paletteId = useMainColorPaletteId();
     const preserveScrollOnHeaderQaChange =
-      TEMP_TOGGLE_LOCALE_ON_HEADER_TITLE_PRESS ||
-      TEMP_CYCLE_MAIN_COLOR_ON_HEADER_TITLE_DOUBLE_PRESS ||
-      TEMP_TOGGLE_THEME_ON_HEADER_TITLE_LONG_PRESS;
+      TEMP_TOGGLE_THEME_ON_HEADER_TITLE_PRESS ||
+      TEMP_TOGGLE_LOCALE_ON_HEADER_TITLE_LONG_PRESS ||
+      TEMP_CYCLE_MAIN_COLOR_ON_HEADER_TITLE_DOUBLE_PRESS;
     const scrollOffsetYRef = useRef(0);
     const scrollRestorePendingRef = useRef(false);
     const internalScrollRef = useRef<ScrollView>(null);
