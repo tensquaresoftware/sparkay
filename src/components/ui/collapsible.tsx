@@ -14,6 +14,8 @@ type CollapsibleProps = PropsWithChildren & {
   indicator?: 'chevron' | 'radio';
   contentVariant?: 'default' | 'accent';
   contentDensity?: 'normal' | 'compact';
+  /** `inset` indents content under the heading; `full` matches sibling section card width (e.g. Capture). */
+  contentWidth?: 'inset' | 'full';
 };
 
 export function Collapsible({
@@ -22,6 +24,7 @@ export function Collapsible({
   indicator = 'chevron',
   contentVariant = 'default',
   contentDensity = 'normal',
+  contentWidth = 'inset',
 }: CollapsibleProps) {
   const [isOpen, setIsOpen] = useState(false);
   const theme = useTheme();
@@ -62,6 +65,7 @@ export function Collapsible({
                 ? [styles.contentAccent, { backgroundColor: accentBackground, borderColor: mainColor.mainColor }]
                 : null,
               contentDensity === 'compact' ? styles.contentCompact : null,
+              contentWidth === 'full' ? styles.contentFullWidth : null,
             ]}>
             {children}
           </ThemedView>
@@ -112,5 +116,9 @@ const styles = StyleSheet.create({
   contentCompact: {
     padding: Spacing.two,
     marginLeft: Spacing.two,
+  },
+  contentFullWidth: {
+    marginLeft: 0,
+    borderRadius: 14,
   },
 });

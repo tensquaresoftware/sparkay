@@ -1,9 +1,10 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { type ReactNode } from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { ScreenScrollLayout } from '@/components/screen-scroll-layout';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { SystemChevronDisc } from '@/features/tools/components/system-chevron-disc';
@@ -27,6 +28,8 @@ import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useMainColor } from '@/hooks/use-main-color';
 import { useTheme } from '@/hooks/use-theme';
 import { getHeaderBarShadowStyle } from '@/shared/styles/header-bar-shadow';
+import { screenHeaderBarStyles } from '@/shared/styles/screen-header-bar';
+import { ScreenHeaderTitle } from '@/shared/styles/screen-header-title';
 import {
   setLanguagePreferenceMode,
   useLanguagePreferenceMode,
@@ -122,34 +125,35 @@ export function SystemSettingsScreen() {
   const scrollBottomPadding = BottomTabInset + insets.bottom + Spacing.three;
 
   return (
-    <ScrollView
-      style={[styles.scroll, { backgroundColor: pageBackground }]}
+    <ScreenScrollLayout
+      style={{ backgroundColor: pageBackground }}
       contentContainerStyle={[
         styles.scrollContent,
         { backgroundColor: pageBackground, paddingBottom: scrollBottomPadding },
       ]}
-      stickyHeaderIndices={[0]}>
-      <View
-        style={[
-          styles.headerBar,
-          { paddingTop: insets.top + Spacing.half, backgroundColor: mainColor.mainColor },
-          getHeaderBarShadowStyle(isDark, mainColor),
-        ]}>
-        <View style={styles.headerRow}>
-          <Pressable
-            onPress={() => router.back()}
-            accessibilityRole="button"
-            accessibilityLabel={t('common.back')}
-            hitSlop={12}
-            style={({ pressed }) => [styles.headerBack, pressed ? styles.headerBackPressed : null]}>
-            <SystemChevronDisc direction="back" mainColor={mainColor.mainColor} appearance="subPage" />
-            <ThemedText style={styles.headerBackLabel}>{t('common.back')}</ThemedText>
-          </Pressable>
-          <ThemedText style={styles.headerTitle} pointerEvents="none">
-            {t('system.settings.title')}
-          </ThemedText>
+      header={
+        <View
+          style={[
+            screenHeaderBarStyles.bar,
+            { paddingTop: insets.top + Spacing.half, backgroundColor: mainColor.mainColor },
+            getHeaderBarShadowStyle(isDark, mainColor),
+          ]}>
+          <View style={screenHeaderBarStyles.row}>
+            <Pressable
+              onPress={() => router.back()}
+              accessibilityRole="button"
+              accessibilityLabel={t('common.back')}
+              hitSlop={12}
+              style={({ pressed }) => [styles.headerBack, pressed ? styles.headerBackPressed : null]}>
+              <SystemChevronDisc direction="back" mainColor={mainColor.mainColor} appearance="subPage" />
+              <ThemedText style={styles.headerBackLabel}>{t('common.back')}</ThemedText>
+            </Pressable>
+            <ScreenHeaderTitle style={screenHeaderBarStyles.titleOverlay} pointerEvents="none">
+              {t('system.settings.title')}
+            </ScreenHeaderTitle>
+          </View>
         </View>
-      </View>
+      }>
       <ThemedView style={[styles.container, { backgroundColor: pageBackground }]}>
         <View style={styles.content}>
           <SettingsSectionBlock
@@ -253,29 +257,16 @@ export function SystemSettingsScreen() {
           </SettingsSectionBlock>
         </View>
       </ThemedView>
-    </ScrollView>
+    </ScreenScrollLayout>
   );
 }
 
 const styles = StyleSheet.create({
-  scroll: {
-    flex: 1,
-  },
   scrollContent: {
     flexGrow: 1,
   },
   container: {
     alignItems: 'stretch',
-  },
-  headerBar: {
-    paddingBottom: Spacing.one + 7,
-    paddingHorizontal: Spacing.three,
-  },
-  headerRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    minHeight: 28,
   },
   headerBack: {
     position: 'absolute',
@@ -293,18 +284,6 @@ const styles = StyleSheet.create({
     color: UIColors.neutral.white,
     fontSize: 16,
     fontWeight: '600',
-  },
-  headerTitle: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    color: UIColors.neutral.white,
-    textAlign: 'center',
-    fontSize: 18,
-    letterSpacing: 1.2,
-    textTransform: 'uppercase',
-    fontWeight: '700',
-    marginTop: -1,
   },
   content: {
     width: '100%',

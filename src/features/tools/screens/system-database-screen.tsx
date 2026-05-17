@@ -4,15 +4,16 @@ import * as Sharing from 'expo-sharing';
 import { useCallback, useEffect, useState } from 'react';
 import { useFocusEffect } from '@react-navigation/native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Alert, AccessibilityInfo, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Alert, AccessibilityInfo, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { LabeledRowLabelWidth, LabeledRows } from '@/components/ui/labeled-rows';
+import { ScreenScrollLayout } from '@/components/screen-scroll-layout';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { BottomTabInset, Colors, Spacing, UIColors } from '@/constants/theme';
 import {
   cleanNotesDatabase,
-  clearAllNotes,
   getNotesDatabaseStats,
   importNotesStrictFromRows,
   listFavoriteNoteIds,
@@ -37,6 +38,8 @@ import { DatabaseBusyGear } from '@/features/tools/components/database-busy-gear
 import { SystemChevronDisc } from '@/features/tools/components/system-chevron-disc';
 import { setDatabaseBusyState } from '@/features/tools/store/database-busy-store';
 import { getHeaderBarShadowStyle } from '@/shared/styles/header-bar-shadow';
+import { screenHeaderBarStyles } from '@/shared/styles/screen-header-bar';
+import { ScreenHeaderTitle } from '@/shared/styles/screen-header-title';
 import type { TranslateFn } from '@/i18n/translate';
 import { useTranslation } from '@/i18n/use-translation';
 
@@ -79,13 +82,13 @@ function formatNoteCountStatus(
   return t(`system.database.status.${statusKey}`, { count, noun });
 }
 
-function formatExportTimestampForDisplay(timestamp: string) {
+function formatExportTimestampForDisplay(timestamp: string, t: TranslateFn) {
   const parts = timestamp.split('-');
   if (parts.length !== 6) {
     return timestamp;
   }
   const [year, month, day, hours, minutes, seconds] = parts;
-  return `${year}-${month}-${day} @ ${hours}:${minutes}:${seconds}`;
+  return `${year}-${month}-${day}${t('date.atSeparator')}${hours}:${minutes}:${seconds}`;
 }
 
 /** Danger Zone alerts: Cancel (left) + Continue (destructive, right) on iOS/Android. */
@@ -115,7 +118,6 @@ export function SystemDatabaseScreen() {
   const [isExporting, setIsExporting] = useState(false);
   const [isClearingFavorites, setIsClearingFavorites] = useState(false);
   const [isResettingDatabase, setIsResettingDatabase] = useState(false);
-  const [isClearingNotes, setIsClearingNotes] = useState(false);
   const [isCleaningDatabase, setIsCleaningDatabase] = useState(false);
   const [reduceMotionEnabled, setReduceMotionEnabled] = useState(false);
   const isDatabaseBusy =
@@ -123,7 +125,6 @@ export function SystemDatabaseScreen() {
     isExporting ||
     isClearingFavorites ||
     isResettingDatabase ||
-    isClearingNotes ||
     isCleaningDatabase;
   const [status, setStatus] = useState<ImportStatus>({ type: 'idle' });
   const [statsReport, setStatsReport] = useState<StatsReport | null>(null);
@@ -268,46 +269,6 @@ export function SystemDatabaseScreen() {
     }
   }
 
-  function handleClearNotes() {
-    confirmDangerAction(
-      t('system.database.alerts.clearAllTitle'),
-      t('system.database.alerts.clearAllMessage'),
-      () => {
-        confirmDangerAction(
-          t('system.database.alerts.finalConfirmTitle'),
-          t('system.database.alerts.finalConfirmDeleteNotes'),
-          () => {
-            void (async () => {
-              setIsClearingNotes(true);
-              try {
-                await clearAllNotes();
-                await refreshRecentNotes();
-                void refreshSearchNotesSafely();
-                await loadDatabaseStats();
-                setStatus({
-                  type: 'success',
-                  headline: t('system.database.status.notesCleared'),
-                  detail: t('system.database.status.notesClearedDetail'),
-                });
-              } catch (error) {
-                setStatus({
-                  type: 'error',
-                  headline: t('system.database.status.clearNotesFailed'),
-                  detail: t('system.database.status.operationFailed'),
-                  details: [error instanceof Error ? error.message : String(error)],
-                });
-              } finally {
-                setIsClearingNotes(false);
-              }
-            })();
-          },
-          t
-        );
-      },
-      t
-    );
-  }
-
   function handleCleanDatabase() {
     confirmDangerAction(
       t('system.database.alerts.cleanTitle'),
@@ -395,10 +356,10 @@ export function SystemDatabaseScreen() {
     );
   }
 
-  function handleClearFavorites() {
+  function handleResetFavorites() {
     confirmDangerAction(
-      t('system.database.alerts.clearFavoritesTitle'),
-      t('system.database.alerts.clearFavoritesMessage'),
+      t('system.database.alerts.resetFavoritesTitle'),
+      t('system.database.alerts.resetFavoritesMessage'),
       () => {
         void (async () => {
           setIsClearingFavorites(true);
@@ -427,45 +388,46 @@ export function SystemDatabaseScreen() {
   }
 
   return (
-    <ScrollView
-      style={[styles.scroll, { backgroundColor: pageBackground }]}
+    <ScreenScrollLayout
+      style={{ backgroundColor: pageBackground }}
       contentContainerStyle={[
         styles.scrollContent,
         { backgroundColor: pageBackground, paddingBottom: scrollBottomPadding },
       ]}
-      stickyHeaderIndices={[0]}>
-      <View
-        style={[
-          styles.headerBar,
-          { paddingTop: insets.top + Spacing.half, backgroundColor: mainColor.mainColor },
-          getHeaderBarShadowStyle(isDark, mainColor),
-        ]}>
-        <View style={styles.headerRow}>
-          <Pressable
-            disabled={isDatabaseBusy}
-            onPress={() => router.back()}
-            hitSlop={10}
-            accessibilityRole="button"
-            accessibilityLabel={t('common.back')}
-            style={({ pressed }) => [
-              styles.headerBack,
-              isDatabaseBusy ? styles.headerBackDisabled : null,
-              pressed && !isDatabaseBusy ? styles.headerBackPressed : null,
-            ]}>
-            <SystemChevronDisc direction="back" mainColor={mainColor.mainColor} appearance="subPage" />
-            <ThemedText style={styles.headerBackLabel}>{t('common.back')}</ThemedText>
-          </Pressable>
-          <ThemedText style={styles.headerTitle} pointerEvents="none">
-            {t('system.database.title')}
-          </ThemedText>
-          <View style={styles.headerHelpSlot}>
-            <HeaderHelpButton
-              section="backup"
-              accessibilityLabel={t('system.database.openBackupHelp')}
-            />
+      header={
+        <View
+          style={[
+            screenHeaderBarStyles.bar,
+            { paddingTop: insets.top + Spacing.half, backgroundColor: mainColor.mainColor },
+            getHeaderBarShadowStyle(isDark, mainColor),
+          ]}>
+          <View style={[screenHeaderBarStyles.row, styles.headerRow]}>
+            <Pressable
+              disabled={isDatabaseBusy}
+              onPress={() => router.back()}
+              hitSlop={10}
+              accessibilityRole="button"
+              accessibilityLabel={t('common.back')}
+              style={({ pressed }) => [
+                styles.headerBack,
+                isDatabaseBusy ? styles.headerBackDisabled : null,
+                pressed && !isDatabaseBusy ? styles.headerBackPressed : null,
+              ]}>
+              <SystemChevronDisc direction="back" mainColor={mainColor.mainColor} appearance="subPage" />
+              <ThemedText style={styles.headerBackLabel}>{t('common.back')}</ThemedText>
+            </Pressable>
+            <ScreenHeaderTitle style={screenHeaderBarStyles.titleOverlay} pointerEvents="none">
+              {t('system.database.title')}
+            </ScreenHeaderTitle>
+            <View style={[screenHeaderBarStyles.helpSlot, styles.headerHelpSlot]}>
+              <HeaderHelpButton
+                section="backup"
+                accessibilityLabel={t('system.database.openBackupHelp')}
+              />
+            </View>
           </View>
         </View>
-      </View>
+      }>
       <ThemedView style={[styles.container, { backgroundColor: pageBackground }]}>
 
         <View style={styles.content}>
@@ -485,54 +447,38 @@ export function SystemDatabaseScreen() {
                 </ThemedText>
               </View>
               <View style={styles.databaseStateBody}>
-                <View style={styles.databaseStateRow}>
-                  <ThemedText type="small" style={styles.databaseStateLabel}>
-                    {t('system.database.statsTotalNotes')}
-                  </ThemedText>
-                  <ThemedText type="small" style={styles.databaseStateValue}>
-                    {statsReport.stats.totalNotes}
-                  </ThemedText>
-                </View>
-                <View style={styles.databaseStateRow}>
-                  <ThemedText type="small" style={styles.databaseStateLabel}>
-                    {t('system.database.statsArtists')}
-                  </ThemedText>
-                  <ThemedText type="small" style={styles.databaseStateValue}>
-                    {statsReport.stats.distinctArtists}
-                  </ThemedText>
-                </View>
-                <View style={styles.databaseStateRow}>
-                  <ThemedText type="small" style={styles.databaseStateLabel}>
-                    {t('system.database.statsAlbums')}
-                  </ThemedText>
-                  <ThemedText type="small" style={styles.databaseStateValue}>
-                    {statsReport.stats.distinctAlbums}
-                  </ThemedText>
-                </View>
-                <View style={styles.databaseStateRow}>
-                  <ThemedText type="small" style={styles.databaseStateLabel}>
-                    {t('system.database.statsTracks')}
-                  </ThemedText>
-                  <ThemedText type="small" style={styles.databaseStateValue}>
-                    {statsReport.stats.distinctTitles}
-                  </ThemedText>
-                </View>
-                <View style={styles.databaseStateRow}>
-                  <ThemedText type="small" style={styles.databaseStateLabel}>
-                    {t('system.database.statsGenres')}
-                  </ThemedText>
-                  <ThemedText type="small" style={styles.databaseStateValue}>
-                    {statsReport.stats.distinctGenres}
-                  </ThemedText>
-                </View>
-                <View style={styles.databaseStateRow}>
-                  <ThemedText type="small" style={styles.databaseStateLabel}>
-                    {t('system.database.statsFavorites')}
-                  </ThemedText>
-                  <ThemedText type="small" style={styles.databaseStateValue}>
-                    {statsReport.stats.totalFavorites}
-                  </ThemedText>
-                </View>
+                <LabeledRows
+                  bodyStyle={styles.databaseStateLabeledRows}
+                  labelWidth={LabeledRowLabelWidth.wide}
+                  labelStyle={styles.databaseStateLabel}
+                  valueStyle={styles.databaseStateValue}
+                  rows={[
+                    {
+                      label: t('system.database.statsTotalNotes'),
+                      value: statsReport.stats.totalNotes,
+                    },
+                    {
+                      label: t('system.database.statsArtists'),
+                      value: statsReport.stats.distinctArtists,
+                    },
+                    {
+                      label: t('system.database.statsAlbums'),
+                      value: statsReport.stats.distinctAlbums,
+                    },
+                    {
+                      label: t('system.database.statsTracks'),
+                      value: statsReport.stats.distinctTitles,
+                    },
+                    {
+                      label: t('system.database.statsGenres'),
+                      value: statsReport.stats.distinctGenres,
+                    },
+                    {
+                      label: t('system.database.statsFavorites'),
+                      value: statsReport.stats.totalFavorites,
+                    },
+                  ]}
+                />
               </View>
             </ThemedView>
           ) : null}
@@ -575,44 +521,25 @@ export function SystemDatabaseScreen() {
                 ) : null}
               </View>
               {status.exportReport ? (
-                <View style={styles.successReportBody}>
-                  <View style={styles.successReportRow}>
-                    <ThemedText
-                      type="small"
-                      style={[styles.successReportLabel, { color: mainColorFeedback.successMutedText }]}>
-                      {t('system.database.reportFile')}
-                    </ThemedText>
-                    <ThemedText
-                      type="small"
-                      style={[styles.successReportValue, { color: mainColorFeedback.successMutedText }]}>
-                      {status.exportReport.fileName}
-                    </ThemedText>
-                  </View>
-                  <View style={styles.successReportRow}>
-                    <ThemedText
-                      type="small"
-                      style={[styles.successReportLabel, { color: mainColorFeedback.successMutedText }]}>
-                      {t('system.database.reportNotes')}
-                    </ThemedText>
-                    <ThemedText
-                      type="small"
-                      style={[styles.successReportValue, { color: mainColorFeedback.successMutedText }]}>
-                      {status.exportReport.rows}
-                    </ThemedText>
-                  </View>
-                  <View style={styles.successReportRow}>
-                    <ThemedText
-                      type="small"
-                      style={[styles.successReportLabel, { color: mainColorFeedback.successMutedText }]}>
-                      {t('system.database.reportDate')}
-                    </ThemedText>
-                    <ThemedText
-                      type="small"
-                      style={[styles.successReportValue, { color: mainColorFeedback.successMutedText }]}>
-                      {formatExportTimestampForDisplay(status.exportReport.exportedAt)}
-                    </ThemedText>
-                  </View>
-                </View>
+                <LabeledRows
+                  labelWidth={LabeledRowLabelWidth.compact}
+                  labelStyle={{ color: mainColorFeedback.successMutedText }}
+                  valueStyle={{ color: mainColorFeedback.successMutedText }}
+                  rows={[
+                    {
+                      label: t('system.database.reportFile'),
+                      value: status.exportReport.fileName,
+                    },
+                    {
+                      label: t('system.database.reportNotes'),
+                      value: status.exportReport.rows,
+                    },
+                    {
+                      label: t('system.database.reportDate'),
+                      value: formatExportTimestampForDisplay(status.exportReport.exportedAt, t),
+                    },
+                  ]}
+                />
               ) : null}
             </View>
           ) : null}
@@ -752,12 +679,12 @@ export function SystemDatabaseScreen() {
               <ThemedText type="small" themeColor="textSecondary">
                 {t('system.database.dangerHint')}
               </ThemedText>
-              <View style={styles.secondaryActionsRow}>
+              <View style={styles.dangerActionsColumn}>
                 <Pressable
                   disabled={isDatabaseBusy}
-                  onPress={handleClearFavorites}
+                  onPress={handleResetFavorites}
                   style={({ pressed }) => [
-                    styles.secondaryAction,
+                    styles.dangerAction,
                     getDatabaseActionStyle({
                       isActive: isClearingFavorites,
                       isBusy: isDatabaseBusy,
@@ -767,35 +694,17 @@ export function SystemDatabaseScreen() {
                       inactiveBackground: theme.backgroundSelected,
                     }),
                   ]}>
-                  <ThemedText style={styles.secondaryActionText} numberOfLines={1}>
-                    {isClearingFavorites ? t('system.database.clearing') : t('system.database.clearFavs')}
+                  <ThemedText style={styles.dangerActionText} numberOfLines={1}>
+                    {isClearingFavorites
+                      ? t('system.database.resetting')
+                      : t('system.database.resetFavorites')}
                   </ThemedText>
                 </Pressable>
-                <Pressable
-                  disabled={isDatabaseBusy}
-                  onPress={handleClearNotes}
-                  style={({ pressed }) => [
-                    styles.secondaryAction,
-                    getDatabaseActionStyle({
-                      isActive: isClearingNotes,
-                      isBusy: isDatabaseBusy,
-                      pressed: pressed && !isDatabaseBusy,
-                      activeBackground: UIColors.feedback.errorPressed,
-                      idleBackground: UIColors.feedback.error,
-                      inactiveBackground: theme.backgroundSelected,
-                    }),
-                  ]}>
-                  <ThemedText style={styles.secondaryActionText} numberOfLines={1}>
-                    {isClearingNotes ? t('system.database.clearing') : t('system.database.clearNotes')}
-                  </ThemedText>
-                </Pressable>
-              </View>
-              <View style={styles.secondaryActionsRow}>
                 <Pressable
                   disabled={isDatabaseBusy}
                   onPress={handleCleanDatabase}
                   style={({ pressed }) => [
-                    styles.secondaryAction,
+                    styles.dangerAction,
                     getDatabaseActionStyle({
                       isActive: isCleaningDatabase,
                       isBusy: isDatabaseBusy,
@@ -805,15 +714,17 @@ export function SystemDatabaseScreen() {
                       inactiveBackground: theme.backgroundSelected,
                     }),
                   ]}>
-                  <ThemedText style={styles.secondaryActionText} numberOfLines={1}>
-                    {isCleaningDatabase ? t('system.database.cleaning') : t('system.database.cleanDb')}
+                  <ThemedText style={styles.dangerActionText} numberOfLines={1}>
+                    {isCleaningDatabase
+                      ? t('system.database.cleaning')
+                      : t('system.database.cleanDatabase')}
                   </ThemedText>
                 </Pressable>
                 <Pressable
                   disabled={isDatabaseBusy}
                   onPress={handleResetDatabase}
                   style={({ pressed }) => [
-                    styles.secondaryAction,
+                    styles.dangerAction,
                     getDatabaseActionStyle({
                       isActive: isResettingDatabase,
                       isBusy: isDatabaseBusy,
@@ -823,8 +734,10 @@ export function SystemDatabaseScreen() {
                       inactiveBackground: theme.backgroundSelected,
                     }),
                   ]}>
-                  <ThemedText style={styles.secondaryActionText} numberOfLines={1}>
-                    {isResettingDatabase ? t('system.database.resetting') : t('system.database.resetDb')}
+                  <ThemedText style={styles.dangerActionText} numberOfLines={1}>
+                    {isResettingDatabase
+                      ? t('system.database.resetting')
+                      : t('system.database.resetDatabase')}
                   </ThemedText>
                 </Pressable>
               </View>
@@ -833,7 +746,7 @@ export function SystemDatabaseScreen() {
           </View>
         </View>
       </ThemedView>
-    </ScrollView>
+    </ScreenScrollLayout>
   );
 }
 
@@ -921,9 +834,6 @@ async function runCsvPreflight(rawCsv: string): Promise<CsvPreflightResult> {
 }
 
 const styles = StyleSheet.create({
-  scroll: {
-    flex: 1,
-  },
   scrollContent: {
     flexGrow: 1,
   },
@@ -932,17 +842,12 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-start',
     alignItems: 'stretch',
   },
-  headerBar: {
-    paddingBottom: Spacing.one + 7,
-    paddingHorizontal: Spacing.three,
-  },
   headerRow: {
     position: 'relative',
-    flexDirection: 'row',
-    alignItems: 'center',
-    minHeight: 26,
   },
   headerBack: {
+    position: 'absolute',
+    left: 0,
     zIndex: 1,
     flexDirection: 'row',
     alignItems: 'center',
@@ -961,24 +866,8 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: 600,
   },
-  headerTitle: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    color: UIColors.neutral.white,
-    textAlign: 'center',
-    fontSize: 18,
-    letterSpacing: 1.2,
-    textTransform: 'uppercase',
-    fontWeight: 700,
-    marginTop: -1,
-  },
   headerHelpSlot: {
-    position: 'absolute',
-    right: 0,
     zIndex: 1,
-    height: 26,
-    justifyContent: 'center',
   },
   content: {
     width: '100%',
@@ -1047,8 +936,11 @@ const styles = StyleSheet.create({
     fontWeight: 700,
     textAlign: 'center',
   },
-  secondaryAction: {
-    flex: 1,
+  dangerActionsColumn: {
+    gap: Spacing.two,
+  },
+  dangerAction: {
+    width: '100%',
     height: 40,
     borderRadius: 12,
     alignItems: 'center',
@@ -1056,11 +948,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.two,
     paddingVertical: Spacing.two,
   },
-  secondaryActionsRow: {
-    flexDirection: 'row',
-    gap: Spacing.two,
-  },
-  secondaryActionText: {
+  dangerActionText: {
     color: UIColors.neutral.white,
     fontWeight: 700,
     textAlign: 'center',
@@ -1077,22 +965,6 @@ const styles = StyleSheet.create({
     marginLeft: Spacing.one + 1,
     marginTop: -2,
   },
-  successReportBody: {
-    marginTop: Spacing.one,
-    gap: Spacing.one,
-  },
-  successReportRow: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: Spacing.one,
-  },
-  successReportLabel: {
-    width: 44,
-  },
-  successReportValue: {
-    fontWeight: 700,
-    flex: 1,
-  },
   databaseStateCard: {
     borderRadius: 12,
     borderWidth: 1,
@@ -1108,23 +980,17 @@ const styles = StyleSheet.create({
     color: UIColors.neutral.white,
   },
   databaseStateBody: {
-    gap: Spacing.one,
     paddingHorizontal: Spacing.two,
     paddingBottom: Spacing.one,
   },
-  databaseStateRow: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: Spacing.one,
+  databaseStateLabeledRows: {
+    marginTop: 0,
   },
   databaseStateLabel: {
     color: UIColors.neutral.black,
-    width: 92,
   },
   databaseStateValue: {
     color: UIColors.neutral.black,
-    fontWeight: 700,
-    flex: 1,
   },
   successBanner: {
     borderRadius: 12,

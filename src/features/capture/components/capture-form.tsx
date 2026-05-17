@@ -210,8 +210,6 @@ type CaptureFormProps = {
   form: CaptureFormController;
   onSave: () => void;
   onFieldFocusTarget?: (fieldId: string, target: number) => void;
-  /** When true, focuses Artist after navigation (stack keeps screen mounted; autoFocus alone is not enough). */
-  focusArtistOnScreenFocus?: boolean;
 };
 
 const EMPTY_AUTOCOMPLETE_VALUES: CaptureAutocompleteValues = {
@@ -256,7 +254,6 @@ export function CaptureForm({
   form,
   onSave,
   onFieldFocusTarget,
-  focusArtistOnScreenFocus = false,
 }: CaptureFormProps) {
   const { t } = useTranslation();
   const theme = useTheme();
@@ -306,7 +303,7 @@ export function CaptureForm({
   }, []);
 
   const focusFieldAfterInteractions = useCallback(
-    (fieldId: string | null, scrollAfterFocus: boolean, isActive: () => boolean) => {
+    (fieldId: string, isActive: () => boolean) => {
       const scrollRetryTimeoutIds: ReturnType<typeof setTimeout>[] = [];
 
       const scrollFieldIntoView = (targetFieldId: string, input: TextInput) => {
@@ -323,23 +320,18 @@ export function CaptureForm({
         if (!isActive()) {
           return;
         }
-        const targetFieldId = fieldId ?? 'artist';
-        const input = getFieldInputRef(targetFieldId).current;
+        const input = getFieldInputRef(fieldId).current;
         if (!input) {
           return;
         }
 
         input.focus();
 
-        if (!scrollAfterFocus) {
-          return;
-        }
-
         const scroll = () => {
           if (!isActive()) {
             return;
           }
-          scrollFieldIntoView(targetFieldId, input);
+          scrollFieldIntoView(fieldId, input);
         };
 
         requestAnimationFrame(scroll);
@@ -388,18 +380,17 @@ export function CaptureForm({
         setAutocompleteValues(next);
       });
 
-      let cancelFocusTask: (() => void) | undefined;
-      if (focusArtistOnScreenFocus) {
-        const restoreFieldId = consumeCaptureFocusRestore();
-        const scrollAfterFocus = restoreFieldId !== null;
-        cancelFocusTask = focusFieldAfterInteractions(restoreFieldId, scrollAfterFocus, () => isActive);
-      }
+      const restoreFieldId = consumeCaptureFocusRestore();
+      const cancelFocusTask =
+        restoreFieldId !== null
+          ? focusFieldAfterInteractions(restoreFieldId, () => isActive)
+          : undefined;
 
       return () => {
         isActive = false;
         cancelFocusTask?.();
       };
-    }, [focusArtistOnScreenFocus, focusFieldAfterInteractions])
+    }, [focusFieldAfterInteractions])
   );
 
   const displayedErrors: Partial<Record<keyof typeof values, string>> = {};
@@ -429,6 +420,63 @@ export function CaptureForm({
 
   return (
     <View style={styles.form}>
+      <ThemedView
+        type="backgroundElement"
+        style={[styles.musicalEventBlock, accentBlockStyle]}>
+        <View style={[styles.sectionHeaderBand, sectionHeaderBandStyle]}>
+          <ThemedText type="smallBold" style={styles.sectionHeaderText}>
+            {t('capture.musicalEvent')}
+          </ThemedText>
+        </View>
+
+        <Field
+          fieldId="description"
+          label={t('capture.fields.description')}
+          value={values.description}
+          onChangeText={(next) => setFieldValue('description', next)}
+          placeholder={t('capture.fields.descriptionPlaceholder')}
+          multiline
+          error={displayedErrors.description}
+          labelColor={accentLabelColor}
+          onFieldFocusTarget={onFieldFocusTarget}
+          onFieldBlur={handleFieldBlur}
+          inputRef={getFieldInputRef('description')}
+        />
+
+        <View style={styles.timeRow}>
+          <View style={styles.timeColumn}>
+            <Field
+              fieldId="startTime"
+              label={t('capture.fields.startTime')}
+              value={values.startTime}
+              onChangeText={(next) => setFieldValue('startTime', normalizeTimeInput(next))}
+              placeholder={t('capture.fields.timePlaceholder')}
+              error={displayedErrors.startTime}
+              keyboardType="numbers-and-punctuation"
+              labelColor={accentLabelColor}
+              onFieldFocusTarget={onFieldFocusTarget}
+              onFieldBlur={handleFieldBlur}
+              inputRef={getFieldInputRef('startTime')}
+            />
+          </View>
+          <View style={styles.timeColumn}>
+            <Field
+              fieldId="endTime"
+              label={t('capture.fields.endTime')}
+              value={values.endTime}
+              onChangeText={(next) => setFieldValue('endTime', normalizeTimeInput(next))}
+              placeholder={t('capture.fields.timePlaceholder')}
+              error={displayedErrors.endTime}
+              keyboardType="numbers-and-punctuation"
+              labelColor={accentLabelColor}
+              onFieldFocusTarget={onFieldFocusTarget}
+              onFieldBlur={handleFieldBlur}
+              inputRef={getFieldInputRef('endTime')}
+            />
+          </View>
+        </View>
+      </ThemedView>
+
       <ThemedView
         type="backgroundElement"
         style={[styles.trackInfoBlock, accentBlockStyle]}>
@@ -495,68 +543,12 @@ export function CaptureForm({
         />
       </ThemedView>
 
-      <ThemedView
-        type="backgroundElement"
-        style={[styles.musicalEventBlock, accentBlockStyle]}>
-        <View style={[styles.sectionHeaderBand, sectionHeaderBandStyle]}>
-          <ThemedText type="smallBold" style={styles.sectionHeaderText}>
-            {t('capture.musicalEvent')}
-          </ThemedText>
-        </View>
-
-        <Field
-          fieldId="description"
-          label={t('capture.fields.description')}
-          value={values.description}
-          onChangeText={(next) => setFieldValue('description', next)}
-          placeholder={t('capture.fields.descriptionPlaceholder')}
-          multiline
-          error={displayedErrors.description}
-          labelColor={accentLabelColor}
-          onFieldFocusTarget={onFieldFocusTarget}
-          onFieldBlur={handleFieldBlur}
-          inputRef={getFieldInputRef('description')}
-        />
-
-        <View style={styles.timeRow}>
-          <View style={styles.timeColumn}>
-            <Field
-              fieldId="startTime"
-              label={t('capture.fields.startTime')}
-              value={values.startTime}
-              onChangeText={(next) => setFieldValue('startTime', normalizeTimeInput(next))}
-              placeholder={t('capture.fields.timePlaceholder')}
-              error={displayedErrors.startTime}
-              keyboardType="numbers-and-punctuation"
-              labelColor={accentLabelColor}
-              onFieldFocusTarget={onFieldFocusTarget}
-              onFieldBlur={handleFieldBlur}
-              inputRef={getFieldInputRef('startTime')}
-            />
-          </View>
-          <View style={styles.timeColumn}>
-            <Field
-              fieldId="endTime"
-              label={t('capture.fields.endTime')}
-              value={values.endTime}
-              onChangeText={(next) => setFieldValue('endTime', normalizeTimeInput(next))}
-              placeholder={t('capture.fields.timePlaceholder')}
-              error={displayedErrors.endTime}
-              keyboardType="numbers-and-punctuation"
-              labelColor={accentLabelColor}
-              onFieldFocusTarget={onFieldFocusTarget}
-              onFieldBlur={handleFieldBlur}
-              inputRef={getFieldInputRef('endTime')}
-            />
-          </View>
-        </View>
-      </ThemedView>
-
       <Collapsible
         title={t('capture.optionalDetails')}
         indicator="radio"
         contentVariant="accent"
-        contentDensity="compact">
+        contentDensity="compact"
+        contentWidth="full">
         <View style={styles.optionalContent}>
           <Field
             fieldId="trackNumber"
@@ -692,6 +684,26 @@ export function CaptureForm({
 
       <View style={styles.actions}>
         <Pressable
+          onPress={handleResetPress}
+          disabled={!canReset}
+          style={({ pressed }) => [
+            styles.primaryButton,
+            {
+              backgroundColor: !canReset
+                ? disabledBackground
+                : pressed
+                  ? UIColors.feedback.errorPressed
+                  : UIColors.feedback.error,
+              opacity: !canReset ? 0.55 : 1,
+            },
+          ]}>
+          <ThemedText
+            style={[styles.primaryButtonText, { color: !canReset ? disabledText : UIColors.neutral.white }]}>
+            {t('common.reset')}
+          </ThemedText>
+        </Pressable>
+
+        <Pressable
           onPress={onSave}
           disabled={!canSave}
           style={({ pressed }) => [
@@ -708,28 +720,6 @@ export function CaptureForm({
           <ThemedText
             style={[styles.primaryButtonText, { color: !canSave ? disabledText : UIColors.neutral.white }]}>
             {t('common.save')}
-          </ThemedText>
-        </Pressable>
-
-        <Pressable
-          onPress={handleResetPress}
-          disabled={!canReset}
-          style={({ pressed }) => [
-            styles.secondaryButton,
-            {
-              backgroundColor: !canReset
-                ? disabledBackground
-                : pressed
-                  ? UIColors.button.darkPressed
-                  : UIColors.button.dark,
-              borderColor: !canReset ? disabledBackground : UIColors.button.dark,
-              opacity: !canReset ? 0.55 : 1,
-            },
-          ]}>
-          <ThemedText
-            type="default"
-            style={[styles.primaryButtonText, { color: !canReset ? disabledText : UIColors.neutral.white }]}>
-            {t('common.reset')}
           </ThemedText>
         </Pressable>
       </View>
@@ -891,16 +881,6 @@ const styles = StyleSheet.create({
   },
   primaryButtonText: {
     fontWeight: 700,
-  },
-  secondaryButton: {
-    flex: 1,
-    height: 40,
-    borderRadius: 12,
-    borderWidth: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: Spacing.two,
-    paddingVertical: Spacing.two,
   },
   errorText: {
     color: UIColors.feedback.error,

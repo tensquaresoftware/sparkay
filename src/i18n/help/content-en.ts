@@ -84,9 +84,9 @@ export const helpEn: HelpContent = {
   },
   accessibility: {
     aboutSparkae: 'About Sparkae',
-    captureNotesHelp: 'Capture notes help',
+    captureNotesHelp: 'Capture/edit notes help',
     searchNotesHelp: 'Search for notes help',
-    backupTransferHelp: 'Backup and transfer help',
+    backupTransferHelp: 'Import/export notes help',
     requiredFields: 'Required fields',
     optionalDetails: 'Optional details',
     editNote: 'Edit a note',
@@ -123,7 +123,7 @@ export const helpEn: HelpContent = {
       ],
     },
     captureNotes: {
-      title: 'CAPTURE NOTES',
+      title: 'CAPTURE/EDIT NOTES',
       intro: [
         [
           { b: 'Capture' },
@@ -304,7 +304,7 @@ export const helpEn: HelpContent = {
       },
     },
     backupTransfer: {
-      title: 'BACKUP & TRANSFER',
+      title: 'IMPORT/EXPORT NOTES',
       paragraphs: [
         [
           { t: 'Your notes are stored ' },

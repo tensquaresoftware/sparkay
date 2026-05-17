@@ -2,9 +2,10 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useFocusEffect } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 import { useCallback, useState } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Alert, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { ScreenScrollLayout } from '@/components/screen-scroll-layout';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Colors, Spacing, UIColors } from '@/constants/theme';
@@ -19,6 +20,8 @@ import { APP_ROUTES } from '@/shared/constants/app-routes';
 import { useTranslation } from '@/i18n/use-translation';
 import { formatLocalNoteDateTime } from '@/shared/utils/format-note-date';
 import { getHeaderBarShadowStyle } from '@/shared/styles/header-bar-shadow';
+import { screenHeaderBarStyles } from '@/shared/styles/screen-header-bar';
+import { ScreenHeaderTitle } from '@/shared/styles/screen-header-title';
 
 const FIRST_BUTTON_X_OFFSET = -4;
 const LAST_BUTTON_X_OFFSET = 4;
@@ -280,14 +283,16 @@ export function NoteDetailScreen() {
   }
 
   return (
-    <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollContent} stickyHeaderIndices={[0]}>
-      <View
-        style={[
-          styles.headerBar,
-          { paddingTop: insets.top + Spacing.half, backgroundColor: mainColor.mainColor },
-          getHeaderBarShadowStyle(isDark, mainColor),
-        ]}>
-        <View style={styles.headerContent}>
+    <ScreenScrollLayout
+      contentContainerStyle={styles.scrollContent}
+      header={
+        <View
+          style={[
+            screenHeaderBarStyles.bar,
+            { paddingTop: insets.top + Spacing.half, backgroundColor: mainColor.mainColor },
+            getHeaderBarShadowStyle(isDark, mainColor),
+          ]}>
+        <View style={screenHeaderBarStyles.content}>
           <View style={styles.leftActions}>
             <Pressable
               onPress={handleFirst}
@@ -316,7 +321,7 @@ export function NoteDetailScreen() {
               <Ionicons name="reorder-four" size={15} color={UIColors.neutral.white} />
             </Pressable>
           </View>
-          <ThemedText style={styles.headerTitle}>{t('noteDetail.title')}</ThemedText>
+          <ScreenHeaderTitle>{t('noteDetail.title')}</ScreenHeaderTitle>
           <View style={styles.rightActions}>
             {note ? (
               <Pressable onPress={() => toggleFavoriteNote(note.id)} hitSlop={8} style={styles.favoriteHeaderButton}>
@@ -353,7 +358,8 @@ export function NoteDetailScreen() {
             </Pressable>
           </View>
         </View>
-      </View>
+        </View>
+      }>
       <ThemedView style={styles.container}>
         <View style={styles.content}>
           {isLoading ? (
@@ -489,7 +495,7 @@ export function NoteDetailScreen() {
           )}
         </View>
       </ThemedView>
-    </ScrollView>
+    </ScreenScrollLayout>
   );
 }
 
@@ -527,9 +533,6 @@ function LabeledValue({
 }
 
 const styles = StyleSheet.create({
-  scroll: {
-    flex: 1,
-  },
   scrollContent: {
     flexGrow: 1,
     paddingBottom: Spacing.three,
@@ -538,25 +541,6 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'flex-start',
     alignItems: 'stretch',
-  },
-  headerBar: {
-    paddingBottom: Spacing.one + 7,
-    paddingHorizontal: Spacing.three,
-  },
-  headerTitle: {
-    color: UIColors.neutral.white,
-    textAlign: 'center',
-    fontSize: 18,
-    letterSpacing: 1.2,
-    textTransform: 'uppercase',
-    fontWeight: 700,
-    marginTop: -1,
-  },
-  headerContent: {
-    minHeight: 24,
-    justifyContent: 'center',
-    alignItems: 'center',
-    position: 'relative',
   },
   backButton: {
     width: 18,

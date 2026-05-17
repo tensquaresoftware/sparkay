@@ -1,8 +1,9 @@
 import Constants from 'expo-constants';
 import { useRouter } from 'expo-router';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { ScreenScrollLayout } from '@/components/screen-scroll-layout';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { BottomTabInset, Colors, Spacing, UIColors } from '@/constants/theme';
@@ -10,6 +11,8 @@ import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useMainColor } from '@/hooks/use-main-color';
 import { useTheme } from '@/hooks/use-theme';
 import { getHeaderBarShadowStyle } from '@/shared/styles/header-bar-shadow';
+import { screenHeaderBarStyles } from '@/shared/styles/screen-header-bar';
+import { ScreenHeaderTitle } from '@/shared/styles/screen-header-title';
 import { SystemChevronDisc } from '@/features/tools/components/system-chevron-disc';
 import { useTranslation } from '@/i18n/use-translation';
 
@@ -57,21 +60,24 @@ export function SystemHubScreen() {
   const scrollBottomPadding = BottomTabInset + insets.bottom + Spacing.three;
 
   return (
-    <ScrollView
-      style={[styles.scroll, { backgroundColor: pageBackground }]}
+    <ScreenScrollLayout
+      style={{ backgroundColor: pageBackground }}
       contentContainerStyle={[
         styles.scrollContent,
         { backgroundColor: pageBackground, paddingBottom: scrollBottomPadding },
       ]}
-      stickyHeaderIndices={[0]}>
-      <View
-        style={[
-          styles.headerBar,
-          { paddingTop: insets.top + Spacing.half, backgroundColor: mainColor.mainColor },
-          getHeaderBarShadowStyle(isDark, mainColor),
-        ]}>
-        <ThemedText style={styles.headerTitle}>{t('system.title')}</ThemedText>
-      </View>
+      header={
+        <View
+          style={[
+            screenHeaderBarStyles.bar,
+            { paddingTop: insets.top + Spacing.half, backgroundColor: mainColor.mainColor },
+            getHeaderBarShadowStyle(isDark, mainColor),
+          ]}>
+          <View style={screenHeaderBarStyles.content}>
+            <ScreenHeaderTitle>{t('system.title')}</ScreenHeaderTitle>
+          </View>
+        </View>
+      }>
       <ThemedView style={[styles.container, { backgroundColor: pageBackground }]}>
         <View style={styles.content}>
           <View style={styles.pageIntro}>
@@ -114,14 +120,11 @@ export function SystemHubScreen() {
           </ThemedView>
         </View>
       </ThemedView>
-    </ScrollView>
+    </ScreenScrollLayout>
   );
 }
 
 const styles = StyleSheet.create({
-  scroll: {
-    flex: 1,
-  },
   scrollContent: {
     flexGrow: 1,
   },
@@ -129,19 +132,6 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'flex-start',
     alignItems: 'stretch',
-  },
-  headerBar: {
-    paddingBottom: Spacing.one + 7,
-    paddingHorizontal: Spacing.three,
-  },
-  headerTitle: {
-    color: UIColors.neutral.white,
-    textAlign: 'center',
-    fontSize: 18,
-    letterSpacing: 1.2,
-    textTransform: 'uppercase',
-    fontWeight: 700,
-    marginTop: -1,
   },
   content: {
     width: '100%',

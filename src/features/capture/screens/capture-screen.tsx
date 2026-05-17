@@ -3,6 +3,7 @@ import { useFocusEffect, useNavigation, usePreventRemove } from '@react-navigati
 import { Alert, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
+import { ScreenScrollLayout } from '@/components/screen-scroll-layout';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { DismissKeyboardPressable } from '@/components/ui/dismiss-keyboard-pressable';
@@ -21,6 +22,8 @@ import { useMainColor } from '@/hooks/use-main-color';
 import { HeaderHelpButton } from '@/features/help/components/header-help-button';
 import { useTranslation } from '@/i18n/use-translation';
 import { getHeaderBarShadowStyle } from '@/shared/styles/header-bar-shadow';
+import { screenHeaderBarStyles } from '@/shared/styles/screen-header-bar';
+import { ScreenHeaderTitle } from '@/shared/styles/screen-header-title';
 
 export function CaptureScreen() {
   const { t } = useTranslation();
@@ -193,8 +196,7 @@ export function CaptureScreen() {
 
   function handleFieldFocusTarget(fieldId: string, target: number) {
     setCaptureLastFocusedField(fieldId);
-    // Smaller offset = less upward scroll. Artist sits under the sticky header; a large
-    // shared offset (e.g. 235) hid the "Artist" label behind the header title.
+    // Smaller offset = less upward scroll. Description is the first block under the sticky header.
     let additionalOffset = 52;
     if (fieldId === 'artist') {
       additionalOffset = 78;
@@ -212,27 +214,29 @@ export function CaptureScreen() {
       style={styles.keyboardAvoid}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       keyboardVerticalOffset={0}>
-      <ScrollView
+      <ScreenScrollLayout
         ref={scrollRef}
-        style={styles.scroll}
         contentContainerStyle={styles.scrollContent}
-        stickyHeaderIndices={[0]}
-        keyboardShouldPersistTaps="handled">
-        <View
-          style={[
-            styles.headerBar,
-            { paddingTop: insets.top + Spacing.half, backgroundColor: mainColor.mainColor },
-            getHeaderBarShadowStyle(isDark, mainColor),
-          ]}>
-          <View style={styles.headerContent}>
-            <ThemedText style={styles.headerTitle} pointerEvents="none">
-              {isEditMode ? t('capture.editTitle') : t('capture.title')}
-            </ThemedText>
-            <View style={styles.headerHelpSlot}>
-              <HeaderHelpButton section="capture" accessibilityLabel={t('capture.openHelp')} />
+        keyboardShouldPersistTaps="handled"
+        header={
+          <View
+            style={[
+              screenHeaderBarStyles.bar,
+              { paddingTop: insets.top + Spacing.half, backgroundColor: mainColor.mainColor },
+              getHeaderBarShadowStyle(isDark, mainColor),
+            ]}>
+            <View style={screenHeaderBarStyles.content}>
+              <ScreenHeaderTitle
+                style={screenHeaderBarStyles.titleOverlay}
+                pointerEvents="none">
+                {isEditMode ? t('capture.editTitle') : t('capture.title')}
+              </ScreenHeaderTitle>
+              <View style={screenHeaderBarStyles.helpSlot}>
+                <HeaderHelpButton section="capture" accessibilityLabel={t('capture.openHelp')} />
+              </View>
             </View>
           </View>
-        </View>
+        }>
         <ThemedView style={styles.container}>
           <DismissKeyboardPressable style={styles.content}>
             {showSavedBanner ? (
@@ -246,20 +250,16 @@ export function CaptureScreen() {
               form={form}
               onSave={handleSave}
               onFieldFocusTarget={handleFieldFocusTarget}
-              focusArtistOnScreenFocus={!editNoteId}
             />
           </DismissKeyboardPressable>
         </ThemedView>
-      </ScrollView>
+      </ScreenScrollLayout>
     </KeyboardAvoidingView>
   );
 }
 
 const styles = StyleSheet.create({
   keyboardAvoid: {
-    flex: 1,
-  },
-  scroll: {
     flex: 1,
   },
   scrollContent: {
@@ -270,34 +270,6 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'flex-start',
     alignItems: 'stretch',
-  },
-  headerBar: {
-    paddingBottom: Spacing.one + 7,
-    paddingHorizontal: Spacing.three,
-  },
-  headerContent: {
-    minHeight: 28,
-    justifyContent: 'center',
-    alignItems: 'center',
-    position: 'relative',
-  },
-  headerHelpSlot: {
-    position: 'absolute',
-    right: 0,
-    height: 28,
-    justifyContent: 'center',
-  },
-  headerTitle: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    color: UIColors.neutral.white,
-    textAlign: 'center',
-    fontSize: 18,
-    letterSpacing: 1.2,
-    textTransform: 'uppercase',
-    fontWeight: 700,
-    marginTop: -1,
   },
   content: {
     width: '100%',

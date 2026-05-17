@@ -84,12 +84,12 @@ export const helpFr: HelpContent = {
   },
   accessibility: {
     aboutSparkae: 'À propos de Sparkae',
-    captureNotesHelp: 'Aide sur la capture de notes',
+    captureNotesHelp: 'Aide sur la capture et la modification de notes',
     searchNotesHelp: 'Aide sur la recherche de notes',
     backupTransferHelp: 'Aide sur la sauvegarde et le transfert',
     requiredFields: 'Champs obligatoires',
     optionalDetails: 'Détails optionnels',
-    editNote: 'Modifier une note',
+    editNote: 'Éditer une note',
     tips: 'Conseils',
     operatorsAndQuotes: 'Opérateurs et guillemets',
     filters: 'Filtres',
@@ -123,7 +123,7 @@ export const helpFr: HelpContent = {
       ],
     },
     captureNotes: {
-      title: 'CAPTURER DES NOTES',
+      title: 'CAPTURER/ÉDITER DES NOTES',
       intro: [
         [
           { b: 'Capture' },
@@ -182,7 +182,7 @@ export const helpFr: HelpContent = {
           ],
         },
         editNote: {
-          title: 'Modifier une note',
+          title: 'Éditer une note',
           paragraphs: [
             [
               { t: 'Vous n’avez pas besoin de terminer une note en une seule fois. Quand le temps manque, enregistrez avec les ' },
@@ -193,9 +193,9 @@ export const helpFr: HelpContent = {
             ],
             [
               { t: 'Plus tard, ouvrez la même note depuis l’accueil, la recherche ou le détail de la note, appuyez sur le ' },
-              { b: 'bouton Modifier' },
+              { b: 'bouton Éditer' },
               { t: ' en bas de l’écran, et sur l’écran ' },
-              { b: 'Modifier la note' },
+              { b: 'Éditer la note' },
               { t: ' ajoutez des ' },
               { b: 'détails optionnels' },
               { t: ' ou affinez ce que vous avez écrit.' },
@@ -304,7 +304,7 @@ export const helpFr: HelpContent = {
       },
     },
     backupTransfer: {
-      title: 'SAUVEGARDE ET TRANSFERT',
+      title: 'IMPORTER/EXPORTER DES NOTES',
       paragraphs: [
         [
           { t: 'Vos notes sont stockées ' },

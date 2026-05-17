@@ -1,9 +1,10 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { ScreenScrollLayout } from '@/components/screen-scroll-layout';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Spacing, UIColors } from '@/constants/theme';
@@ -16,6 +17,8 @@ import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useMainColor } from '@/hooks/use-main-color';
 import { HeaderHelpButton } from '@/features/help/components/header-help-button';
 import { getHeaderBarShadowStyle } from '@/shared/styles/header-bar-shadow';
+import { screenHeaderBarStyles } from '@/shared/styles/screen-header-bar';
+import { ScreenHeaderTitle } from '@/shared/styles/screen-header-title';
 import { useTranslation } from '@/i18n/use-translation';
 
 export function HomeScreen() {
@@ -39,51 +42,50 @@ export function HomeScreen() {
   }, [focusTick, focusedFromParams]);
 
   return (
-    <ScrollView
-      style={styles.scroll}
+    <ScreenScrollLayout
       contentContainerStyle={styles.scrollContent}
-      stickyHeaderIndices={[0]}>
-      <View
-        style={[
-          styles.headerBar,
-          { paddingTop: insets.top + Spacing.half, backgroundColor: mainColor.mainColor },
-          getHeaderBarShadowStyle(isDark, mainColor),
-        ]}>
-        <View style={styles.headerContent}>
-          <View style={styles.modeToggleGroup}>
-            <Pressable
-              onPress={() => setListDisplayMode('infinite')}
-              hitSlop={8}
-              style={({ pressed }) => [styles.modeIconButton, pressed ? styles.modeTogglePressed : null]}>
-              <Ionicons
-                name="swap-vertical-outline"
-                size={17}
-                color={listDisplayMode === 'infinite' ? UIColors.neutral.white : mainColor.mainColorSubdued}
-              />
-            </Pressable>
-            <Pressable
-              onPress={() => setListDisplayMode('pagination')}
-              hitSlop={8}
-              style={({ pressed }) => [styles.modeIconButton, pressed ? styles.modeTogglePressed : null]}>
-              <Ionicons
-                name="grid"
-                size={15}
-                color={listDisplayMode === 'pagination' ? UIColors.neutral.white : mainColor.mainColorSubdued}
-              />
-            </Pressable>
-          </View>
-          <ThemedText
-            style={styles.headerTitle}
-            accessible
-            accessibilityRole="header"
-            accessibilityLabel={t('home.brandAccessibility')}>
-            Sparkae
-          </ThemedText>
-          <View style={styles.headerHelpSlot}>
-            <HeaderHelpButton section="about" accessibilityLabel={t('home.openAboutHelp')} />
+      header={
+        <View
+          style={[
+            screenHeaderBarStyles.bar,
+            { paddingTop: insets.top + Spacing.half, backgroundColor: mainColor.mainColor },
+            getHeaderBarShadowStyle(isDark, mainColor),
+          ]}>
+          <View style={screenHeaderBarStyles.content}>
+            <View style={styles.modeToggleGroup}>
+              <Pressable
+                onPress={() => setListDisplayMode('infinite')}
+                hitSlop={8}
+                style={({ pressed }) => [styles.modeIconButton, pressed ? styles.modeTogglePressed : null]}>
+                <Ionicons
+                  name="swap-vertical-outline"
+                  size={17}
+                  color={listDisplayMode === 'infinite' ? UIColors.neutral.white : mainColor.mainColorSubdued}
+                />
+              </Pressable>
+              <Pressable
+                onPress={() => setListDisplayMode('pagination')}
+                hitSlop={8}
+                style={({ pressed }) => [styles.modeIconButton, pressed ? styles.modeTogglePressed : null]}>
+                <Ionicons
+                  name="grid"
+                  size={15}
+                  color={listDisplayMode === 'pagination' ? UIColors.neutral.white : mainColor.mainColorSubdued}
+                />
+              </Pressable>
+            </View>
+            <ScreenHeaderTitle
+              accessible
+              accessibilityRole="header"
+              accessibilityLabel={t('home.brandAccessibility')}>
+              Sparkae
+            </ScreenHeaderTitle>
+            <View style={screenHeaderBarStyles.helpSlot}>
+              <HeaderHelpButton section="about" accessibilityLabel={t('home.openAboutHelp')} />
+            </View>
           </View>
         </View>
-      </View>
+      }>
       <ThemedView style={styles.container}>
         <Pressable style={styles.content} onPress={() => setFocusedNoteId(null)}>
           <View style={styles.header}>
@@ -149,14 +151,11 @@ export function HomeScreen() {
           </View>
         </Pressable>
       </ThemedView>
-    </ScrollView>
+    </ScreenScrollLayout>
   );
 }
 
 const styles = StyleSheet.create({
-  scroll: {
-    flex: 1,
-  },
   scrollContent: {
     flexGrow: 1,
     paddingBottom: Spacing.three,
@@ -165,31 +164,6 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'flex-start',
     alignItems: 'stretch',
-  },
-  headerBar: {
-    paddingBottom: Spacing.one + 7,
-    paddingHorizontal: Spacing.three,
-  },
-  headerTitle: {
-    color: UIColors.neutral.white,
-    textAlign: 'center',
-    fontSize: 18,
-    letterSpacing: 1.2,
-    textTransform: 'uppercase',
-    fontWeight: 700,
-    marginTop: -1,
-  },
-  headerContent: {
-    minHeight: 24,
-    justifyContent: 'center',
-    alignItems: 'center',
-    position: 'relative',
-  },
-  headerHelpSlot: {
-    position: 'absolute',
-    right: 0,
-    height: 24,
-    justifyContent: 'center',
   },
   modeToggleGroup: {
     position: 'absolute',
