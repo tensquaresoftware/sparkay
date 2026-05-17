@@ -69,6 +69,10 @@ export const MAIN_COLOR_SETTINGS_SWATCH_COLUMNS: MainColorPaletteId[][] = [
   ['magenta', 'mauve', 'violet'],
 ];
 
+/** Settings grid order, flattened — used for circular QA cycling on header title double-tap. */
+export const MAIN_COLOR_PALETTE_CYCLE_ORDER: MainColorPaletteId[] =
+  MAIN_COLOR_SETTINGS_SWATCH_COLUMNS.flat();
+
 export const MAIN_COLOR_PALETTES: Record<MainColorPaletteId, MainColorPalette> = {
   orange: ORANGE_MAIN_COLOR_PALETTE,
   blue: buildPaletteFromMainColor('blue', MAIN_COLOR_PRIMARY_HEX.blue),

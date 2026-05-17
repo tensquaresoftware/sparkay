@@ -38,7 +38,7 @@ export const appEn = {
     updated: 'Note updated successfully.',
     trackInfo: 'TRACK INFO',
     musicalEvent: 'MUSICAL EVENT',
-    optionalDetails: 'OPTIONAL DETAILS',
+    optionalDetails: 'OPTIONAL INFO',
     grouping: 'Grouping',
     resetTitle: 'Reset note?',
     resetMessage: 'All unsaved changes will be lost.',

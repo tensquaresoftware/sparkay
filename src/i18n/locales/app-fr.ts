@@ -62,7 +62,7 @@ export const appFr = {
       genre: 'Genre *',
       description: 'Description *',
       descriptionPlaceholder:
-        'Décrivez l’évènement musical d’intérêt en langage naturel, en utilisant suffisamment de mots clés et de détails pour vous remémorer votre intention…',
+        'Décrivez l’évènement musical d’intérêt en langage naturel, en utilisant suffisamment de mots-clés et de détails pour vous remémorer votre intention…',
       startTime: 'Début *',
       endTime: 'Fin *',
       timePlaceholder: 'hh:mm:ss',
