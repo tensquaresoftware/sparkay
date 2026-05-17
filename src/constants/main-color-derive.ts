@@ -27,7 +27,8 @@ const DERIVE = {
   accentMidBorderDarken: 0.14,
   surfaceWhiteMix: 0.86,
   surfaceDarkWhiteMix: 0.74,
-  surfacePressedWhiteMix: 0.8,
+  /** Below `surfaceWhiteMix`; used for matching-card press and nested accent stripes (e.g. musical event timings). */
+  surfacePressedWhiteMix: 0.75,
 } as const;
 
 function clamp(value: number, min: number, max: number) {
