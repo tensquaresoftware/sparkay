@@ -684,7 +684,7 @@
     </header>
 
     <aside class="palette-rail">
-      <p style="margin:0 0 12px;font-size:12px;color:var(--ui-muted)">4×4 grid matches Settings. Click a swatch to apply it to the preview and edit it (right panel).</p>
+      <p style="margin:0 0 12px;font-size:12px;color:var(--ui-muted)">Top 12 match app Settings; bottom row = reserved slots. Click a swatch to preview and edit (right panel).</p>
       <div class="palette-list" id="palette-list"></div>
     </aside>
 
@@ -814,11 +814,11 @@
       greenDark: '#006633',
       turquoise: '#01BB8B',
       blueMedium: '#3366FF',
-      blueDark: '#2C2CDF',
+      blueDark: '#2626BE',
       mauve: '#9933CC',
-      violet: '#5611BD',
+      violet: '#6113D7',
       magenta: '#E257E2',
-      brown: '#993300',
+      brown: '#803E1D',
       yellow: '#F5BC03',
       extra1: '#8A939F',
       extra2: '#8A939F',
@@ -1466,7 +1466,7 @@
     });
 
     document.getElementById('reset-btn').addEventListener('click', () => {
-      if (!confirm('Reset all 16 colors to repository defaults?')) return;
+      if (!confirm('Reset all palette entries to repository defaults?')) return;
       isComparing = false;
       hexById = { ...DEFAULT_HEX };
       localStorage.removeItem(STORAGE_KEY);
