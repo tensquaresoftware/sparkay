@@ -364,12 +364,19 @@ export function SystemDatabaseScreen() {
         void (async () => {
           setIsClearingFavorites(true);
           try {
+            const favoritesBeforeReset = await listFavoriteNoteIds();
+            const resetCount = favoritesBeforeReset.length;
             await clearFavoriteNotes();
             await loadDatabaseStats();
             setStatus({
               type: 'success',
               headline: t('system.database.status.favoritesCleared'),
-              detail: t('system.database.status.favoritesClearedDetail'),
+              detail:
+                resetCount === 0
+                  ? t('system.database.status.favoritesClearedDetailZero')
+                  : resetCount === 1
+                    ? t('system.database.status.favoritesClearedDetailOne')
+                    : t('system.database.status.favoritesClearedDetailMany', { count: resetCount }),
             });
           } catch (error) {
             setStatus({

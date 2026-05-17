@@ -65,6 +65,21 @@ export function SearchScreen() {
   const matchingCount = filteredNotes.length;
   const showSearchHelpCapsule = query.length === 0;
   const showClearQuery = query.trim().length > 0;
+  const hasTrailingSearchAction = showClearQuery || showSearchHelpCapsule;
+  const searchTrailingIconGap = 12;
+  const searchInputPaddingRight =
+    historyHydrated && hasTrailingSearchAction
+      ? Spacing.two + 22 + searchTrailingIconGap + 22 + Spacing.two
+      : historyHydrated
+        ? Spacing.two + 22 + Spacing.two
+        : hasTrailingSearchAction
+          ? 38
+          : Spacing.two;
+  const saveQueryButtonRight = Spacing.two;
+  const trailingSearchActionRight =
+    historyHydrated && hasTrailingSearchAction
+      ? Spacing.two + 22 + searchTrailingIconGap
+      : Spacing.two;
   const shouldShowInspirationSpark = hasQuery && matchingCount > 0;
   const headerMatchDisplayCount = shouldShowInspirationSpark ? matchingCount : 0;
   const headerBadgeUsesCapsule =
@@ -151,74 +166,24 @@ export function SearchScreen() {
           }}>
           <ThemedText type="smallBold">{t('search.lookForInspiration')}</ThemedText>
           <View style={styles.searchInputWrapper}>
-            <TextInput
-              value={query}
-              onChangeText={setQuery}
-              autoCapitalize="none"
-              placeholder={t('search.placeholder')}
-              placeholderTextColor={Colors.light.textSecondary}
-              {...textInputCaretProps}
-              style={[
-                styles.searchInput,
-                {
-                  backgroundColor: mainColor.mainColorSurface,
-                  color: UIColors.neutral.black,
-                  borderColor: mainColor.mainColor,
-                  paddingRight: showClearQuery || showSearchHelpCapsule ? 38 : Spacing.two,
-                },
-              ]}
-            />
-            {showClearQuery ? (
-              <Pressable
-                onPress={() => setQuery('')}
-                hitSlop={8}
-                accessibilityRole="button"
-                accessibilityLabel={t('search.clearSearch')}
-                style={({ pressed }) => [
-                  styles.clearSearchButton,
-                  { backgroundColor: pressed ? mainColor.mainColorPressed : mainColor.mainColor },
-                ]}>
-                <ThemedText style={styles.clearSearchButtonText}>×</ThemedText>
-              </Pressable>
-            ) : null}
-            {showSearchHelpCapsule ? (
-              <Pressable
-                onPress={() =>
-                  router.push({
-                    pathname: '/help',
-                    params: { section: 'search', showBack: '1', returnTo: APP_ROUTES.search },
-                  })
-                }
-                hitSlop={10}
-                accessibilityRole="button"
-                accessibilityLabel={t('search.openHelp')}
-                style={({ pressed }) => [
-                  styles.searchHelpCapsule,
+              <TextInput
+                value={query}
+                onChangeText={setQuery}
+                autoCapitalize="none"
+                placeholder={t('search.placeholder')}
+                placeholderTextColor={Colors.light.textSecondary}
+                {...textInputCaretProps}
+                style={[
+                  styles.searchInput,
                   {
-                    backgroundColor: pressed ? mainColor.mainColorPressed : mainColor.mainColor,
+                    backgroundColor: mainColor.mainColorSurface,
+                    color: UIColors.neutral.black,
+                    borderColor: mainColor.mainColor,
+                    paddingRight: searchInputPaddingRight,
                   },
-                ]}>
-                <Ionicons
-                  name="help"
-                  size={16}
-                  color={UIColors.neutral.white}
-                  accessibilityElementsHidden
-                  importantForAccessibility="no-hide-descendants"
-                />
-              </Pressable>
-            ) : null}
-          </View>
-          {warnings.length > 0 ? (
-            <View style={styles.searchWarning}>
-              <ThemedText type="small" style={styles.searchWarningText}>
-                {warnings[0]}
-              </ThemedText>
-            </View>
-          ) : null}
-          {historyHydrated && (recentQueries.length > 0 || canSaveCurrentQuery) ? (
-            <View style={[styles.recentQueriesSection, warnings.length > 0 ? styles.recentQueriesAfterWarning : null]}>
-              <View style={styles.recentQueriesHeader}>
-                <ThemedText type="smallBold">{t('search.recentQueries')}</ThemedText>
+                ]}
+              />
+              {historyHydrated ? (
                 <Pressable
                   onPress={() => saveSearchQueryToHistory(normalizedQuery)}
                   hitSlop={8}
@@ -226,26 +191,85 @@ export function SearchScreen() {
                   accessibilityLabel={t('search.saveCurrentQuery')}
                   disabled={!canSaveCurrentQuery}
                   style={({ pressed }) => [
-                    styles.saveCurrentButton,
+                    styles.saveQueryCapsule,
                     {
-                      backgroundColor: !canSaveCurrentQuery
-                        ? inactiveFilledButtonBg
-                        : pressed
+                      right: saveQueryButtonRight,
+                      backgroundColor:
+                        pressed && canSaveCurrentQuery
                           ? mainColor.mainColorPressed
                           : mainColor.mainColor,
-                      opacity: !canSaveCurrentQuery ? 0.55 : 1,
                     },
-                    pressed && canSaveCurrentQuery ? styles.clearRecentQueriesPressed : null,
                   ]}>
-                  <ThemedText
-                    type="small"
-                    style={[
-                      styles.historyButtonText,
-                      { color: !canSaveCurrentQuery ? inactiveFilledButtonLabelColor : UIColors.neutral.white },
-                    ]}>
-                    {t('search.saveCurrent')}
-                  </ThemedText>
+                  {({ pressed }) => (
+                    <Ionicons
+                      name="bookmark"
+                      size={14}
+                      color={
+                        !canSaveCurrentQuery
+                          ? mainColor.mainColorSubdued
+                          : UIColors.neutral.white
+                      }
+                      accessibilityElementsHidden
+                      importantForAccessibility="no-hide-descendants"
+                    />
+                  )}
                 </Pressable>
+              ) : null}
+              {showClearQuery ? (
+                <Pressable
+                  onPress={() => setQuery('')}
+                  hitSlop={8}
+                  accessibilityRole="button"
+                  accessibilityLabel={t('search.clearSearch')}
+                  style={({ pressed }) => [
+                    styles.clearSearchButton,
+                    {
+                      right: trailingSearchActionRight,
+                      backgroundColor: pressed ? mainColor.mainColorPressed : mainColor.mainColor,
+                    },
+                  ]}>
+                  <ThemedText style={styles.clearSearchButtonText}>×</ThemedText>
+                </Pressable>
+              ) : null}
+              {showSearchHelpCapsule ? (
+                <Pressable
+                  onPress={() =>
+                    router.push({
+                      pathname: '/help',
+                      params: { section: 'search', showBack: '1', returnTo: APP_ROUTES.search },
+                    })
+                  }
+                  hitSlop={10}
+                  accessibilityRole="button"
+                  accessibilityLabel={t('search.openHelp')}
+                  style={({ pressed }) => [
+                    styles.searchHelpCapsule,
+                    {
+                      right: trailingSearchActionRight,
+                      backgroundColor: pressed ? mainColor.mainColorPressed : mainColor.mainColor,
+                    },
+                  ]}>
+                  <Ionicons
+                    name="help"
+                    size={16}
+                    color={UIColors.neutral.white}
+                    accessibilityElementsHidden
+                    importantForAccessibility="no-hide-descendants"
+                  />
+                </Pressable>
+              ) : null}
+            </View>
+          {warnings.length > 0 ? (
+            <View style={styles.searchWarning}>
+              <ThemedText type="small" style={styles.searchWarningText}>
+                {warnings[0]}
+              </ThemedText>
+            </View>
+          ) : null}
+          {historyHydrated && recentQueries.length > 0 ? (
+            <View style={[styles.recentQueriesSection, warnings.length > 0 ? styles.recentQueriesAfterWarning : null]}>
+              <View style={styles.recentQueriesHeader}>
+                <ThemedText type="smallBold">{t('search.recentQueries')}</ThemedText>
                 <Pressable
                   onPress={clearSearchQueryHistory}
                   hitSlop={8}
@@ -440,9 +464,16 @@ const styles = StyleSheet.create({
   searchWarningText: {
     color: UIColors.neutral.white,
   },
+  saveQueryCapsule: {
+    position: 'absolute',
+    width: 22,
+    height: 22,
+    borderRadius: 11,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   clearSearchButton: {
     position: 'absolute',
-    right: Spacing.two,
     width: 22,
     height: 22,
     borderRadius: 11,
@@ -458,7 +489,6 @@ const styles = StyleSheet.create({
   },
   searchHelpCapsule: {
     position: 'absolute',
-    right: Spacing.two,
     width: 22,
     height: 22,
     borderRadius: 11,
@@ -466,7 +496,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   recentQueriesSection: {
-    gap: Spacing.one,
+    gap: Spacing.two,
   },
   recentQueriesAfterWarning: {
     marginTop: Spacing.two,
@@ -474,7 +504,7 @@ const styles = StyleSheet.create({
   recentQueriesHeader: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'flex-start',
+    justifyContent: 'space-between',
     gap: Spacing.one,
   },
   recentQueriesList: {
@@ -515,13 +545,6 @@ const styles = StyleSheet.create({
     lineHeight: 14,
     fontWeight: 700,
     textAlign: 'center',
-  },
-  saveCurrentButton: {
-    borderRadius: 999,
-    paddingVertical: 3,
-    paddingHorizontal: Spacing.one + 4,
-    alignItems: 'center',
-    justifyContent: 'center',
   },
   clearAllHistoryButton: {
     borderRadius: 999,
