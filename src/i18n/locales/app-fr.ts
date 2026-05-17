@@ -104,10 +104,15 @@ export const appFr = {
     },
     empty: {
       title: 'Aucun résultat',
-      tryThese: 'Essayez par exemple :',
+      tryThese: 'Conseils pour élargir votre recherche :',
       tipRemoveRequired: '• Retirez un mot obligatoire `+mot`',
       tipRemoveExcluded: '• Retirez un mot exclu `-mot`',
-      tipBroader: '• Essayez un mot plus large',
+      tipBroader: '• Essayez un mot-clé plus général',
+      tipRelaxFilter: '• Retirez ou assouplissez un filtre',
+      tipRemoveRequiredFilter: '• Retirez un filtre obligatoire',
+      tipSingleKeyword: '• Réduisez à un seul mot-clé',
+      tipKeywordFragment: '• Utilisez un fragment du mot-clé',
+      tipSearchHelp: '• Consultez l’aide Recherche',
     },
     list: {
       artist: 'Artiste',

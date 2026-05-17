@@ -1,3 +1,4 @@
+import { useRouter } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useEffect, useMemo, useState } from 'react';
 import { Ionicons } from '@expo/vector-icons';
@@ -13,6 +14,7 @@ import { useColorScheme } from '@/hooks/use-color-scheme';
 import type { ListDisplayMode } from '@/features/search/store/list-display-mode-store';
 import { formatListDateCaption } from '@/i18n/utils/format-list-date-caption';
 import { useTranslation } from '@/i18n/use-translation';
+import { APP_ROUTES } from '@/shared/constants/app-routes';
 
 type ResultsListProps = {
   notes: RecentNote[];
@@ -257,6 +259,9 @@ function ResultsListEmptyState({
   variant: ResultsListProps['variant'];
   t: ReturnType<typeof useTranslation>['t'];
 }) {
+  const router = useRouter();
+  const mainColor = useMainColor();
+
   if (variant === 'recent') {
     return (
       <ThemedView type="backgroundElement" style={styles.emptyCard}>
@@ -273,6 +278,39 @@ function ResultsListEmptyState({
       <ThemedText type="small">{t('search.empty.tipRemoveRequired')}</ThemedText>
       <ThemedText type="small">{t('search.empty.tipRemoveExcluded')}</ThemedText>
       <ThemedText type="small">{t('search.empty.tipBroader')}</ThemedText>
+      <ThemedText type="small">{t('search.empty.tipRelaxFilter')}</ThemedText>
+      <ThemedText type="small">{t('search.empty.tipRemoveRequiredFilter')}</ThemedText>
+      <ThemedText type="small">{t('search.empty.tipSingleKeyword')}</ThemedText>
+      <ThemedText type="small">{t('search.empty.tipKeywordFragment')}</ThemedText>
+      <View style={styles.emptyTipHelpRow}>
+        <ThemedText type="small" style={styles.emptyTipHelpText}>
+          {t('search.empty.tipSearchHelp')}
+        </ThemedText>
+        <Pressable
+          onPress={() =>
+            router.push({
+              pathname: '/help',
+              params: { section: 'search', showBack: '1', returnTo: APP_ROUTES.search },
+            })
+          }
+          hitSlop={10}
+          accessibilityRole="button"
+          accessibilityLabel={t('search.openHelp')}
+          style={({ pressed }) => [
+            styles.emptyTipHelpButton,
+            {
+              backgroundColor: pressed ? mainColor.mainColorPressed : mainColor.mainColor,
+            },
+          ]}>
+          <Ionicons
+            name="help"
+            size={16}
+            color={UIColors.neutral.white}
+            accessibilityElementsHidden
+            importantForAccessibility="no-hide-descendants"
+          />
+        </Pressable>
+      </View>
     </ThemedView>
   );
 }
@@ -361,6 +399,22 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     padding: Spacing.two,
     gap: 4,
+  },
+  emptyTipHelpRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.one,
+  },
+  emptyTipHelpText: {
+    flex: 1,
+    flexShrink: 1,
+  },
+  emptyTipHelpButton: {
+    width: 22,
+    height: 22,
+    borderRadius: 11,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   truncatedInfoCard: {
     borderRadius: 12,

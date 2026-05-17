@@ -104,10 +104,15 @@ export const appEn = {
     },
     empty: {
       title: 'No result found',
-      tryThese: 'Try one of these:',
+      tryThese: 'Tips for broadening your search:',
       tipRemoveRequired: '• Remove one required `+word`',
       tipRemoveExcluded: '• Remove one excluded `-word`',
-      tipBroader: '• Try a broader word',
+      tipBroader: '• Try a more general keyword',
+      tipRelaxFilter: '• Remove or relax a filter',
+      tipRemoveRequiredFilter: '• Remove a required filter',
+      tipSingleKeyword: '• Use a single keyword',
+      tipKeywordFragment: '• Try part of the keyword',
+      tipSearchHelp: '• See the Search help section',
     },
     list: {
       artist: 'Artist',
