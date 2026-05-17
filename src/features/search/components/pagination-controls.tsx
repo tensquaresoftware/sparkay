@@ -5,6 +5,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { ThemedText } from '@/components/themed-text';
 import { Spacing, UIColors } from '@/constants/theme';
 import { useMainColor } from '@/hooks/use-main-color';
+import { useTranslation } from '@/i18n/use-translation';
 
 /** Horizontal spacing between adjacent pager controls (uniform in all scenarios). */
 const PAGER_CLUSTER_GAP = 4;
@@ -18,6 +19,7 @@ type PaginationControlsProps = {
 };
 
 export function PaginationControls({ currentPage, totalPages, onChangePage }: PaginationControlsProps) {
+  const { t } = useTranslation();
   const mainColor = useMainColor();
   const accentStyles = useMemo(
     () => ({
@@ -71,7 +73,7 @@ export function PaginationControls({ currentPage, totalPages, onChangePage }: Pa
           hitSlop={PAGER_HIT_SLOP}
           accessibilityRole="button"
           accessibilityState={{ disabled: !canGoPrevious }}
-          accessibilityLabel="Go to first page"
+          accessibilityLabel={t('search.pagination.first')}
           style={navPressableStyle(canGoPrevious)}>
           <Ionicons
             name="play-skip-back"
@@ -86,7 +88,7 @@ export function PaginationControls({ currentPage, totalPages, onChangePage }: Pa
           hitSlop={PAGER_HIT_SLOP}
           accessibilityRole="button"
           accessibilityState={{ disabled: !canGoPrevious }}
-          accessibilityLabel="Go to previous page"
+          accessibilityLabel={t('search.pagination.previous')}
           style={navPressableStyle(canGoPrevious)}>
           <Ionicons
             name="caret-back"
@@ -120,7 +122,7 @@ export function PaginationControls({ currentPage, totalPages, onChangePage }: Pa
               onPress={() => onChangePage(page)}
               hitSlop={PAGER_HIT_SLOP}
               accessibilityRole="button"
-              accessibilityLabel={`Go to page ${page}`}
+              accessibilityLabel={t('search.pagination.goToPage', { page })}
               style={({ pressed }) => [
                 styles.pageButton,
                 useWidePageButton ? styles.pageButtonRect : styles.pageButtonSquare,
@@ -156,7 +158,7 @@ export function PaginationControls({ currentPage, totalPages, onChangePage }: Pa
           hitSlop={PAGER_HIT_SLOP}
           accessibilityRole="button"
           accessibilityState={{ disabled: !canGoNext }}
-          accessibilityLabel="Go to next page"
+          accessibilityLabel={t('search.pagination.next')}
           style={navPressableStyle(canGoNext)}>
           <Ionicons
             name="caret-forward"
@@ -172,7 +174,7 @@ export function PaginationControls({ currentPage, totalPages, onChangePage }: Pa
           hitSlop={PAGER_HIT_SLOP}
           accessibilityRole="button"
           accessibilityState={{ disabled: !canGoNext }}
-          accessibilityLabel="Go to last page"
+          accessibilityLabel={t('search.pagination.last')}
           style={navPressableStyle(canGoNext)}>
           <Ionicons
             name="play-skip-forward"

@@ -1,9 +1,21 @@
+export type SearchParseWarningCode =
+  | 'unknownFilter'
+  | 'invalidBooleanShort'
+  | 'invalidBooleanLong'
+  | 'invalidFilter'
+  | 'unclosedQuote';
+
+export type SearchParseWarning = {
+  code: SearchParseWarningCode;
+  rawAlias?: string;
+};
+
 export type ParsedQuery = {
   requiredTerms: string[];
   excludedTerms: string[];
   optionalTerms: string[];
   tagFilters: SearchTagFilter[];
-  warnings: string[];
+  warnings: SearchParseWarning[];
 };
 
 export type SearchTagField =
@@ -148,14 +160,14 @@ export function parseQuery(rawQuery: string): ParsedQuery {
   const excludedTerms: string[] = [];
   const optionalTerms: string[] = [];
   const tagFilters: SearchTagFilter[] = [];
-  const warnings: string[] = [];
+  const warnings: SearchParseWarning[] = [];
 
   for (const token of tokens) {
     const tagToken = splitTagToken(token);
     if (tagToken) {
       const field = TAG_ALIASES[tagToken.alias];
       if (!field) {
-        warnings.push(`Unknown filter: ${tagToken.rawAlias}`);
+        warnings.push({ code: 'unknownFilter', rawAlias: tagToken.rawAlias });
         continue;
       }
 
@@ -173,18 +185,18 @@ export function parseQuery(rawQuery: string): ParsedQuery {
           if (value === 'y' || value === 'n') {
             boolToken = value;
           } else {
-            warnings.push(`Invalid filter: ${tagToken.rawAlias} accepts y or n`);
+            warnings.push({ code: 'invalidBooleanShort', rawAlias: tagToken.rawAlias });
             continue;
           }
         } else if (longAlias) {
           if (value === 'yes' || value === 'no') {
             boolToken = value === 'yes' ? 'y' : 'n';
           } else {
-            warnings.push(`Invalid filter: ${tagToken.rawAlias} accepts yes or no`);
+            warnings.push({ code: 'invalidBooleanLong', rawAlias: tagToken.rawAlias });
             continue;
           }
         } else {
-          warnings.push(`Invalid filter: ${tagToken.rawAlias}`);
+          warnings.push({ code: 'invalidFilter', rawAlias: tagToken.rawAlias });
           continue;
         }
         tagFilters.push({ field, value: boolToken, isExcluded: tagToken.isExcluded });
@@ -208,7 +220,7 @@ export function parseQuery(rawQuery: string): ParsedQuery {
   }
 
   if (shouldWarnUnclosedQuote(rawQuery, unclosedQuote)) {
-    warnings.unshift("Don't forget the closing quote.");
+    warnings.unshift({ code: 'unclosedQuote' });
   }
 
   return { requiredTerms, excludedTerms, optionalTerms, tagFilters, warnings };

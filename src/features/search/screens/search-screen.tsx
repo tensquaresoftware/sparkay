@@ -26,8 +26,10 @@ import { useMainColor } from '@/hooks/use-main-color';
 import { useMainColorTextInputCaretProps } from '@/hooks/use-main-color-text-input-caret';
 import { useTheme } from '@/hooks/use-theme';
 import { getHeaderBarShadowStyle } from '@/shared/styles/header-bar-shadow';
+import { useTranslation } from '@/i18n/use-translation';
 
 export function SearchScreen() {
+  const { t } = useTranslation();
   const router = useRouter();
   const params = useLocalSearchParams<{ focusedNoteId?: string | string[]; focusTick?: string | string[]; q?: string | string[] }>();
   const focusedFromParams = Array.isArray(params.focusedNoteId) ? params.focusedNoteId[0] : params.focusedNoteId;
@@ -113,7 +115,7 @@ export function SearchScreen() {
               </ThemedText>
             </View>
           </View>
-          <ThemedText style={styles.headerTitle}>Search</ThemedText>
+          <ThemedText style={styles.headerTitle}>{t('search.title')}</ThemedText>
           <View style={styles.modeToggleGroup}>
             <Pressable
               onPress={() => setListDisplayMode('infinite')}
@@ -144,13 +146,13 @@ export function SearchScreen() {
           onPress={() => {
             setFocusedNoteId(null);
           }}>
-          <ThemedText type="smallBold">Look For Inspiration...</ThemedText>
+          <ThemedText type="smallBold">{t('search.lookForInspiration')}</ThemedText>
           <View style={styles.searchInputWrapper}>
             <TextInput
               value={query}
               onChangeText={setQuery}
               autoCapitalize="none"
-              placeholder="Use keywords & filters"
+              placeholder={t('search.placeholder')}
               placeholderTextColor={Colors.light.textSecondary}
               {...textInputCaretProps}
               style={[
@@ -168,7 +170,7 @@ export function SearchScreen() {
                 onPress={() => setQuery('')}
                 hitSlop={8}
                 accessibilityRole="button"
-                accessibilityLabel="Clear search"
+                accessibilityLabel={t('search.clearSearch')}
                 style={({ pressed }) => [
                   styles.clearSearchButton,
                   { backgroundColor: pressed ? mainColor.mainColorPressed : mainColor.mainColor },
@@ -186,7 +188,7 @@ export function SearchScreen() {
                 }
                 hitSlop={10}
                 accessibilityRole="button"
-                accessibilityLabel="Open help"
+                accessibilityLabel={t('search.openHelp')}
                 style={({ pressed }) => [
                   styles.searchHelpCapsule,
                   {
@@ -213,12 +215,12 @@ export function SearchScreen() {
           {historyHydrated && (recentQueries.length > 0 || canSaveCurrentQuery) ? (
             <View style={[styles.recentQueriesSection, warnings.length > 0 ? styles.recentQueriesAfterWarning : null]}>
               <View style={styles.recentQueriesHeader}>
-                <ThemedText type="smallBold">Recent Queries</ThemedText>
+                <ThemedText type="smallBold">{t('search.recentQueries')}</ThemedText>
                 <Pressable
                   onPress={() => saveSearchQueryToHistory(normalizedQuery)}
                   hitSlop={8}
                   accessibilityRole="button"
-                  accessibilityLabel="Save current query"
+                  accessibilityLabel={t('search.saveCurrentQuery')}
                   disabled={!canSaveCurrentQuery}
                   style={({ pressed }) => [
                     styles.saveCurrentButton,
@@ -238,14 +240,14 @@ export function SearchScreen() {
                       styles.historyButtonText,
                       { color: !canSaveCurrentQuery ? inactiveFilledButtonLabelColor : UIColors.neutral.white },
                     ]}>
-                    Save Current
+                    {t('search.saveCurrent')}
                   </ThemedText>
                 </Pressable>
                 <Pressable
                   onPress={clearSearchQueryHistory}
                   hitSlop={8}
                   accessibilityRole="button"
-                  accessibilityLabel="Clear query history"
+                  accessibilityLabel={t('search.clearQueryHistory')}
                   disabled={!canClearHistory}
                   style={({ pressed }) => [
                     styles.clearAllHistoryButton,
@@ -265,7 +267,7 @@ export function SearchScreen() {
                       styles.historyButtonText,
                       { color: !canClearHistory ? inactiveFilledButtonLabelColor : UIColors.neutral.white },
                     ]}>
-                    Clear All
+                    {t('search.clearAll')}
                   </ThemedText>
                 </Pressable>
               </View>
@@ -293,7 +295,7 @@ export function SearchScreen() {
                         }}
                         hitSlop={8}
                         accessibilityRole="button"
-                        accessibilityLabel={`Remove saved query ${entry}`}
+                        accessibilityLabel={t('search.removeSavedQuery', { query: entry })}
                         style={({ pressed }) => [
                           styles.removeRecentQueryButton,
                           { backgroundColor: mainColor.mainColor },
@@ -309,7 +311,7 @@ export function SearchScreen() {
           ) : null}
 
           <ThemedText type="smallBold" style={styles.resultsListHeading}>
-            {hasQuery ? 'Matching Notes' : 'Recent Notes'}
+            {hasQuery ? t('search.matchingNotes') : t('home.recentNotes')}
           </ThemedText>
           <ResultsList
             notes={filteredNotes}

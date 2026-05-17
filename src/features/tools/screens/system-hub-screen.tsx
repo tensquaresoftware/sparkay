@@ -11,38 +11,40 @@ import { useMainColor } from '@/hooks/use-main-color';
 import { useTheme } from '@/hooks/use-theme';
 import { getHeaderBarShadowStyle } from '@/shared/styles/header-bar-shadow';
 import { SystemChevronDisc } from '@/features/tools/components/system-chevron-disc';
+import { useTranslation } from '@/i18n/use-translation';
 
 const appDisplayVersion = Constants.expoConfig?.version ?? '—';
 
 type HubRow = {
-  id: string;
-  title: string;
-  subtitle: string;
+  id: 'settings' | 'database' | 'debug';
+  titleKey: string;
+  subtitleKey: string;
   href: '/tools/settings' | '/tools/database' | '/tools/debug';
 };
 
 const HUB_ROWS: HubRow[] = [
   {
     id: 'settings',
-    title: 'Settings',
-    subtitle: 'Language, theme, main color',
+    titleKey: 'system.hub.settingsTitle',
+    subtitleKey: 'system.hub.settingsSubtitle',
     href: '/tools/settings',
   },
   {
     id: 'database',
-    title: 'Database',
-    subtitle: 'Import, export, maintenance, stats',
+    titleKey: 'system.hub.databaseTitle',
+    subtitleKey: 'system.hub.databaseSubtitle',
     href: '/tools/database',
   },
   {
     id: 'debug',
-    title: 'Debug',
-    subtitle: 'Internal test actions',
+    titleKey: 'system.hub.debugTitle',
+    subtitleKey: 'system.hub.debugSubtitle',
     href: '/tools/debug',
   },
 ];
 
 export function SystemHubScreen() {
+  const { t } = useTranslation();
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const theme = useTheme();
@@ -68,23 +70,25 @@ export function SystemHubScreen() {
           { paddingTop: insets.top + Spacing.half, backgroundColor: mainColor.mainColor },
           getHeaderBarShadowStyle(isDark, mainColor),
         ]}>
-        <ThemedText style={styles.headerTitle}>System</ThemedText>
+        <ThemedText style={styles.headerTitle}>{t('system.title')}</ThemedText>
       </View>
       <ThemedView style={[styles.container, { backgroundColor: pageBackground }]}>
         <View style={styles.content}>
           <View style={styles.pageIntro}>
             <ThemedText type="small" themeColor="textSecondary" style={styles.versionCaption}>
-              Version {appDisplayVersion}
+              {t('common.version', { version: appDisplayVersion })}
             </ThemedText>
           </View>
 
           <ThemedView type="backgroundElement" style={styles.hubCard}>
-            {HUB_ROWS.map((row, index) => (
+            {HUB_ROWS.map((row, index) => {
+              const title = t(row.titleKey);
+              return (
               <Pressable
                 key={row.id}
                 onPress={() => router.push(row.href)}
                 accessibilityRole="button"
-                accessibilityLabel={`Open ${row.title}`}
+                accessibilityLabel={t('common.openSection', { title })}
                 style={({ pressed }) => [
                   styles.hubRow,
                   index < HUB_ROWS.length - 1 ? styles.hubRowBorder : null,
@@ -92,10 +96,10 @@ export function SystemHubScreen() {
                 ]}>
                 <View style={styles.hubRowText}>
                   <ThemedText type="smallBold" style={styles.hubRowTitle}>
-                    {row.title}
+                    {title}
                   </ThemedText>
                   <ThemedText type="small" themeColor="textSecondary">
-                    {row.subtitle}
+                    {t(row.subtitleKey)}
                   </ThemedText>
                 </View>
                 <SystemChevronDisc
@@ -105,7 +109,8 @@ export function SystemHubScreen() {
                   discColor={row.id === 'debug' ? UIColors.feedback.error : undefined}
                 />
               </Pressable>
-            ))}
+            );
+            })}
           </ThemedView>
         </View>
       </ThemedView>

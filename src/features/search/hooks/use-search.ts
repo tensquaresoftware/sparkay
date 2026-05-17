@@ -1,5 +1,8 @@
 import { useMemo, useState } from 'react';
 
+import { translateSearchWarnings } from '@/i18n/utils/translate-search-warnings';
+import { useTranslation } from '@/i18n/use-translation';
+
 import type { RecentNote } from '@/features/home/store/recent-notes-store';
 import { normalizeSearchableText, parseQuery, type SearchTagFilter } from '@/features/search/services/query-parser';
 
@@ -94,6 +97,7 @@ function noteMatchesTagFilter(note: RecentNote, filter: SearchTagFilter) {
 }
 
 export function useSearch(notes: RecentNote[]) {
+  const { t } = useTranslation();
   const [query, setQuery] = useState('');
   const parsed = useMemo(() => parseQuery(query), [query]);
 
@@ -136,6 +140,10 @@ export function useSearch(notes: RecentNote[]) {
 
   const hasQuery = query.trim().length > 0;
   const hasResults = filteredNotes.length > 0;
+  const warnings = useMemo(
+    () => translateSearchWarnings(parsed.warnings, t),
+    [parsed.warnings, t]
+  );
 
   return {
     query,
@@ -143,6 +151,6 @@ export function useSearch(notes: RecentNote[]) {
     filteredNotes,
     hasQuery,
     hasResults,
-    warnings: parsed.warnings,
+    warnings,
   };
 }

@@ -7,7 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
-import { Spacing, UIColors } from '@/constants/theme';
+import { Colors, Spacing, UIColors } from '@/constants/theme';
 import { deleteNoteById, getNoteById, type PersistedNote } from '@/data/db/notes-db';
 import { refreshRecentNotes } from '@/features/home/store/recent-notes-store';
 import { refreshSearchNotesSafely } from '@/features/search/store/search-notes-store';
@@ -16,6 +16,7 @@ import { getNoteNavigationSession } from '@/features/notes/store/note-navigation
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useMainColor } from '@/hooks/use-main-color';
 import { APP_ROUTES } from '@/shared/constants/app-routes';
+import { useTranslation } from '@/i18n/use-translation';
 import { formatLocalNoteDateTime } from '@/shared/utils/format-note-date';
 import { getHeaderBarShadowStyle } from '@/shared/styles/header-bar-shadow';
 
@@ -23,11 +24,8 @@ const FIRST_BUTTON_X_OFFSET = -4;
 const LAST_BUTTON_X_OFFSET = 4;
 const FAVORITE_BUTTON_X_OFFSET = -6;
 
-function formatValue(value: string) {
-  return value.trim() ? value : '—';
-}
-
 export function NoteDetailScreen() {
+  const { t, locale } = useTranslation();
   const params = useLocalSearchParams<{
     id?: string | string[];
     from?: string | string[];
@@ -50,6 +48,12 @@ export function NoteDetailScreen() {
   const isDark = colorScheme === 'dark';
   const mainColor = useMainColor();
   const optionalSectionAccent = isDark ? UIColors.noteCards.recent.dark.band : UIColors.neutral.black;
+  /**
+   * Musical event card: always the light-theme palette (tuned in light mode).
+   * `surfacePressed` is darker than `surface`; `surfaceDark` is a separate dark-UI token and must not be used here.
+   */
+  const musicalEventDescriptionBackground = mainColor.mainColorSurface;
+  const musicalEventTimingsBackground = mainColor.mainColorSurfacePressed;
   const [note, setNote] = useState<PersistedNote | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isDeleting, setIsDeleting] = useState(false);
@@ -78,6 +82,14 @@ export function NoteDetailScreen() {
   const lastId = hasIndexedList ? sourceIds[sourceIds.length - 1] : null;
   const isFavorite = note ? favoriteNoteIds.has(note.id) : false;
 
+  function formatValue(value: string) {
+    return value.trim() ? value : t('common.emDash');
+  }
+
+  function formatCreatedAt(timestamp: number) {
+    return formatLocalNoteDateTime(timestamp, locale);
+  }
+
   useFocusEffect(
     useCallback(() => {
       let isActive = true;
@@ -102,22 +114,22 @@ export function NoteDetailScreen() {
           }
           setNote(null);
           setIsLoading(false);
-          Alert.alert('Unable to load note', 'An error occurred while loading this note.');
+          Alert.alert(t('noteDetail.loadErrorTitle'), t('noteDetail.loadErrorMessage'));
         });
       return () => {
         isActive = false;
       };
-    }, [id])
+    }, [id, t])
   );
 
   function handleDelete() {
     if (!note) {
       return;
     }
-    Alert.alert('Delete this note?', 'This action cannot be undone.', [
-      { text: 'Cancel', style: 'cancel' },
+    Alert.alert(t('noteDetail.deleteTitle'), t('noteDetail.deleteMessage'), [
+      { text: t('common.cancel'), style: 'cancel' },
       {
-        text: 'Delete',
+        text: t('common.delete'),
         style: 'destructive',
         onPress: async () => {
           setIsDeleting(true);
@@ -148,7 +160,7 @@ export function NoteDetailScreen() {
             }
             router.replace(`/${APP_ROUTES.home}`);
           } catch {
-            Alert.alert('Delete failed', 'This note could not be deleted. Please try again.');
+            Alert.alert(t('noteDetail.deleteFailedTitle'), t('noteDetail.deleteFailedMessage'));
           } finally {
             setIsDeleting(false);
           }
@@ -304,7 +316,7 @@ export function NoteDetailScreen() {
               <Ionicons name="reorder-four" size={15} color={UIColors.neutral.white} />
             </Pressable>
           </View>
-          <ThemedText style={styles.headerTitle}>Note</ThemedText>
+          <ThemedText style={styles.headerTitle}>{t('noteDetail.title')}</ThemedText>
           <View style={styles.rightActions}>
             {note ? (
               <Pressable onPress={() => toggleFavoriteNote(note.id)} hitSlop={8} style={styles.favoriteHeaderButton}>
@@ -345,34 +357,60 @@ export function NoteDetailScreen() {
       <ThemedView style={styles.container}>
         <View style={styles.content}>
           {isLoading ? (
-            <ThemedText type="small">Loading note...</ThemedText>
+            <ThemedText type="small">{t('noteDetail.loading')}</ThemedText>
           ) : !note ? (
             <ThemedView type="backgroundElement" style={styles.sectionCard}>
-              <ThemedText type="smallBold">Note not found</ThemedText>
-              <ThemedText type="small">The note may have been removed.</ThemedText>
+              <ThemedText type="smallBold">{t('noteDetail.notFoundTitle')}</ThemedText>
+              <ThemedText type="small">{t('noteDetail.notFoundBody')}</ThemedText>
             </ThemedView>
           ) : (
             <>
-              <ThemedView
-                type="backgroundElement"
-                style={[
-                  styles.sectionCard,
-                  styles.emiSection,
-                  {
-                    borderColor: mainColor.mainColor,
-                    backgroundColor: isDark ? mainColor.mainColorSurfaceDark : mainColor.mainColorSurface,
-                  },
-                ]}>
+              <View
+                style={[styles.sectionCard, styles.musicalEventCard, { borderColor: mainColor.mainColor }]}>
                 <View style={[styles.sectionTitleBar, { backgroundColor: mainColor.mainColor }]}>
                   <ThemedText type="smallBold" style={styles.sectionTitleBarText}>
-                    MUSICAL EVENT
+                    {t('noteDetail.musicalEvent')}
                   </ThemedText>
                 </View>
-                <ThemedText
-                  type="small"
-                  style={[styles.sectionBodyText, { color: UIColors.neutral.black }]}>
-                  {note.description}
-                </ThemedText>
+                <View
+                  style={[
+                    styles.musicalEventDescriptionPane,
+                    { backgroundColor: musicalEventDescriptionBackground },
+                  ]}>
+                  <ThemedText type="small" style={styles.musicalEventDescriptionText}>
+                    {note.description}
+                  </ThemedText>
+                </View>
+                <View
+                  style={[
+                    styles.musicalEventTimingsPane,
+                    { backgroundColor: musicalEventTimingsBackground },
+                  ]}>
+                  <LabeledValue
+                    label={t('noteDetail.fields.startTime')}
+                    value={note.startTime}
+                    useLightThemeText
+                  />
+                  <LabeledValue
+                    label={t('noteDetail.fields.endTime')}
+                    value={note.endTime}
+                    useLightThemeText
+                  />
+                </View>
+              </View>
+
+              <ThemedView
+                type="backgroundElement"
+                style={[styles.sectionCard, { borderColor: optionalSectionAccent }]}>
+                <View style={[styles.sectionTitleBar, { backgroundColor: optionalSectionAccent }]}>
+                  <ThemedText type="smallBold" style={styles.sectionTitleBarText}>
+                    {t('noteDetail.trackInfo')}
+                  </ThemedText>
+                </View>
+                <LabeledValue label={t('noteDetail.fields.artist')} value={note.artist} />
+                <LabeledValue label={t('noteDetail.fields.album')} value={note.album} />
+                <LabeledValue label={t('noteDetail.fields.title')} value={note.title} />
+                <LabeledValue label={t('noteDetail.fields.genre')} value={note.genre} />
               </ThemedView>
 
               <ThemedView
@@ -380,47 +418,43 @@ export function NoteDetailScreen() {
                 style={[styles.sectionCard, { borderColor: optionalSectionAccent }]}>
                 <View style={[styles.sectionTitleBar, { backgroundColor: optionalSectionAccent }]}>
                   <ThemedText type="smallBold" style={styles.sectionTitleBarText}>
-                    MAIN INFO
+                    {t('noteDetail.optionalDetails')}
                   </ThemedText>
                 </View>
-                <LabeledValue label="Artist" value={note.artist} />
-                <LabeledValue label="Album" value={note.album} />
-                <LabeledValue label="Title" value={note.title} />
-                <LabeledValue label="Genre" value={note.genre} />
-                <LabeledValue label="Start Time" value={note.startTime} />
-                <LabeledValue label="End Time" value={note.endTime} />
-              </ThemedView>
-
-              <ThemedView
-                type="backgroundElement"
-                style={[styles.sectionCard, { borderColor: optionalSectionAccent }]}>
-                <View style={[styles.sectionTitleBar, { backgroundColor: optionalSectionAccent }]}>
-                  <ThemedText type="smallBold" style={styles.sectionTitleBarText}>
-                    OPTIONAL DETAILS
-                  </ThemedText>
-                </View>
-                <LabeledValue label="Track Number" value={formatValue(note.trackNumber)} />
-                <LabeledValue label="Duration" value={formatValue(note.duration)} />
-                <LabeledValue label="Tempo (BPM)" value={formatValue(note.tempo)} />
-                <LabeledValue label="Label" value={formatValue(note.label)} />
-                <LabeledValue label="Year" value={formatValue(note.year)} />
-                <LabeledValue label="Compilation" value={note.isCompilation ? 'Yes' : 'No'} />
-                <LabeledValue label="Mix" value={note.isMix ? 'Yes' : 'No'} />
-                <LabeledValue label="Comments" value={formatValue(note.comments)} />
-              </ThemedView>
-
-              <ThemedView
-                type="backgroundElement"
-                style={[styles.sectionCard, { borderColor: optionalSectionAccent }]}>
-                <View style={[styles.sectionTitleBar, { backgroundColor: optionalSectionAccent }]}>
-                  <ThemedText type="smallBold" style={styles.sectionTitleBarText}>
-                    NOTE INFOS
-                  </ThemedText>
-                </View>
-                <LabeledValue label="Created on" value={formatCreatedAt(note.createdAt)} />
                 <LabeledValue
-                  label="Updated on"
-                  value={note.updatedAt == null ? 'Never' : formatCreatedAt(note.updatedAt)}
+                  label={t('noteDetail.fields.trackNumber')}
+                  value={formatValue(note.trackNumber)}
+                />
+                <LabeledValue label={t('noteDetail.fields.duration')} value={formatValue(note.duration)} />
+                <LabeledValue label={t('noteDetail.fields.tempo')} value={formatValue(note.tempo)} />
+                <LabeledValue label={t('noteDetail.fields.label')} value={formatValue(note.label)} />
+                <LabeledValue label={t('noteDetail.fields.year')} value={formatValue(note.year)} />
+                <LabeledValue
+                  label={t('noteDetail.fields.compilation')}
+                  value={note.isCompilation ? t('common.yes') : t('common.no')}
+                />
+                <LabeledValue
+                  label={t('noteDetail.fields.mix')}
+                  value={note.isMix ? t('common.yes') : t('common.no')}
+                />
+                <LabeledValue label={t('noteDetail.fields.comments')} value={formatValue(note.comments)} />
+              </ThemedView>
+
+              <ThemedView
+                type="backgroundElement"
+                style={[styles.sectionCard, { borderColor: optionalSectionAccent }]}>
+                <View style={[styles.sectionTitleBar, { backgroundColor: optionalSectionAccent }]}>
+                  <ThemedText type="smallBold" style={styles.sectionTitleBarText}>
+                    {t('noteDetail.metadata')}
+                  </ThemedText>
+                </View>
+                <LabeledValue
+                  label={t('noteDetail.fields.createdOn')}
+                  value={formatCreatedAt(note.createdAt)}
+                />
+                <LabeledValue
+                  label={t('noteDetail.fields.updatedOn')}
+                  value={note.updatedAt == null ? t('common.emDash') : formatCreatedAt(note.updatedAt)}
                 />
               </ThemedView>
 
@@ -438,7 +472,9 @@ export function NoteDetailScreen() {
                           : UIColors.feedback.error,
                     },
                   ]}>
-                  <ThemedText style={styles.actionText}>{isDeleting ? 'Deleting…' : 'Delete'}</ThemedText>
+                  <ThemedText style={styles.actionText}>
+                    {isDeleting ? t('noteDetail.deleting') : t('common.delete')}
+                  </ThemedText>
                 </Pressable>
                 <Pressable
                   onPress={handleEdit}
@@ -446,7 +482,7 @@ export function NoteDetailScreen() {
                     styles.primaryAction,
                     { backgroundColor: pressed ? mainColor.mainColorPressed : mainColor.mainColor },
                   ]}>
-                  <ThemedText style={styles.actionText}>Edit</ThemedText>
+                  <ThemedText style={styles.actionText}>{t('noteDetail.edit')}</ThemedText>
                 </Pressable>
               </View>
             </>
@@ -457,21 +493,37 @@ export function NoteDetailScreen() {
   );
 }
 
-function LabeledValue({ label, value }: { label: string; value: string }) {
+function LabeledValue({
+  label,
+  value,
+  useLightThemeText = false,
+}: {
+  label: string;
+  value: string;
+  useLightThemeText?: boolean;
+}) {
   return (
     <View style={styles.row}>
-      <ThemedText type="small" themeColor="textSecondary" style={styles.label}>
-        {label}
-      </ThemedText>
-      <ThemedText type="small" style={styles.value}>
-        {value}
-      </ThemedText>
+      {useLightThemeText ? (
+        <ThemedText type="small" style={[styles.label, { color: Colors.light.textSecondary }]}>
+          {label}
+        </ThemedText>
+      ) : (
+        <ThemedText type="small" themeColor="textSecondary" style={styles.label}>
+          {label}
+        </ThemedText>
+      )}
+      {useLightThemeText ? (
+        <ThemedText type="small" style={[styles.value, { color: Colors.light.text }]}>
+          {value}
+        </ThemedText>
+      ) : (
+        <ThemedText type="small" style={styles.value}>
+          {value}
+        </ThemedText>
+      )}
     </View>
   );
-}
-
-function formatCreatedAt(timestamp: number) {
-  return formatLocalNoteDateTime(timestamp);
 }
 
 const styles = StyleSheet.create({
@@ -570,7 +622,21 @@ const styles = StyleSheet.create({
     paddingBottom: Spacing.two,
     gap: Spacing.two,
   },
-  emiSection: {
+  musicalEventCard: {
+    paddingBottom: 0,
+    gap: 0,
+  },
+  musicalEventDescriptionPane: {
+    paddingHorizontal: Spacing.two,
+    paddingTop: Spacing.two,
+    paddingBottom: Spacing.two,
+  },
+  musicalEventDescriptionText: {
+    color: UIColors.neutral.black,
+  },
+  musicalEventTimingsPane: {
+    paddingTop: Spacing.two,
+    paddingBottom: Spacing.two,
     gap: Spacing.two,
   },
   sectionTitleBar: {
@@ -595,9 +661,6 @@ const styles = StyleSheet.create({
   /** Same approach as pagination: native caret direction + horizontal stretch (no mirrored `play`). */
   caretNavIconWide: {
     transform: [{ scaleX: 1.28 }],
-  },
-  sectionBodyText: {
-    paddingHorizontal: Spacing.two,
   },
   row: {
     flexDirection: 'row',

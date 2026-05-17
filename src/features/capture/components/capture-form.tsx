@@ -36,6 +36,7 @@ import { useTheme } from '@/hooks/use-theme';
 
 import { consumeCaptureFocusRestore } from '@/features/capture/constants/capture-focus-restore';
 import type { useCaptureForm } from '@/features/capture/hooks/use-capture-form';
+import { useTranslation } from '@/i18n/use-translation';
 
 function Field({
   label,
@@ -70,6 +71,7 @@ function Field({
   inputRef?: RefObject<TextInput | null>;
   suggestions?: string[];
 }) {
+  const { t } = useTranslation();
   const theme = useTheme();
   const mainColor = useMainColor();
   const textInputCaretProps = useMainColorTextInputCaretProps();
@@ -149,7 +151,9 @@ function Field({
             onPress={() => onChangeText('')}
             hitSlop={8}
             accessibilityRole="button"
-            accessibilityLabel={`Clear ${label.replace(/\s*\*$/, '').trim()}`}
+            accessibilityLabel={t('common.clearField', {
+              label: label.replace(/\s*\*$/, '').trim(),
+            })}
             style={({ pressed }) => [
               styles.fieldClearButton,
               multiline ? styles.fieldClearButtonMultiline : styles.fieldClearButtonSingleLine,
@@ -254,6 +258,7 @@ export function CaptureForm({
   onFieldFocusTarget,
   focusArtistOnScreenFocus = false,
 }: CaptureFormProps) {
+  const { t } = useTranslation();
   const theme = useTheme();
   const mainColor = useMainColor();
   const accentSurfaceColor =
@@ -402,7 +407,7 @@ export function CaptureForm({
     if (isSubmitted || touched[key]) {
       const next = validationErrors[key];
       if (next) {
-        displayedErrors[key] = next;
+        displayedErrors[key] = t(next);
       }
     }
   }
@@ -416,14 +421,10 @@ export function CaptureForm({
       return;
     }
 
-    Alert.alert(
-      'Reset note?',
-      'All unsaved changes will be lost.',
-      [
-        { text: 'Cancel', style: 'cancel' },
-        { text: 'Reset', style: 'destructive', onPress: () => reset() },
-      ]
-    );
+    Alert.alert(t('capture.resetTitle'), t('capture.resetMessage'), [
+      { text: t('common.cancel'), style: 'cancel' },
+      { text: t('common.reset'), style: 'destructive', onPress: () => reset() },
+    ]);
   }
 
   return (
@@ -433,13 +434,13 @@ export function CaptureForm({
         style={[styles.trackInfoBlock, accentBlockStyle]}>
         <View style={[styles.sectionHeaderBand, sectionHeaderBandStyle]}>
           <ThemedText type="smallBold" style={styles.sectionHeaderText}>
-            TRACK INFO
+            {t('capture.trackInfo')}
           </ThemedText>
         </View>
 
         <Field
           fieldId="artist"
-          label="Artist *"
+          label={t('capture.fields.artist')}
           value={values.artist}
           onChangeText={(next) => setFieldValue('artist', next)}
           placeholder=""
@@ -453,7 +454,7 @@ export function CaptureForm({
 
         <Field
           fieldId="album"
-          label="Album *"
+          label={t('capture.fields.album')}
           value={values.album}
           onChangeText={(next) => setFieldValue('album', next)}
           placeholder=""
@@ -467,7 +468,7 @@ export function CaptureForm({
 
         <Field
           fieldId="title"
-          label="Title *"
+          label={t('capture.fields.title')}
           value={values.title}
           onChangeText={(next) => setFieldValue('title', next)}
           placeholder=""
@@ -481,7 +482,7 @@ export function CaptureForm({
 
         <Field
           fieldId="genre"
-          label="Genre *"
+          label={t('capture.fields.genre')}
           value={values.genre}
           onChangeText={(next) => setFieldValue('genre', next)}
           placeholder=""
@@ -499,16 +500,16 @@ export function CaptureForm({
         style={[styles.musicalEventBlock, accentBlockStyle]}>
         <View style={[styles.sectionHeaderBand, sectionHeaderBandStyle]}>
           <ThemedText type="smallBold" style={styles.sectionHeaderText}>
-            MUSICAL EVENT
+            {t('capture.musicalEvent')}
           </ThemedText>
         </View>
 
         <Field
           fieldId="description"
-          label="Description *"
+          label={t('capture.fields.description')}
           value={values.description}
           onChangeText={(next) => setFieldValue('description', next)}
-          placeholder="Describe the musical event of interest in natural language, with enough detail to recall your intention..."
+          placeholder={t('capture.fields.descriptionPlaceholder')}
           multiline
           error={displayedErrors.description}
           labelColor={accentLabelColor}
@@ -521,10 +522,10 @@ export function CaptureForm({
           <View style={styles.timeColumn}>
             <Field
               fieldId="startTime"
-              label="Start Time *"
+              label={t('capture.fields.startTime')}
               value={values.startTime}
               onChangeText={(next) => setFieldValue('startTime', normalizeTimeInput(next))}
-              placeholder="hh:mm:ss"
+              placeholder={t('capture.fields.timePlaceholder')}
               error={displayedErrors.startTime}
               keyboardType="numbers-and-punctuation"
               labelColor={accentLabelColor}
@@ -536,10 +537,10 @@ export function CaptureForm({
           <View style={styles.timeColumn}>
             <Field
               fieldId="endTime"
-              label="End Time *"
+              label={t('capture.fields.endTime')}
               value={values.endTime}
               onChangeText={(next) => setFieldValue('endTime', normalizeTimeInput(next))}
-              placeholder="hh:mm:ss"
+              placeholder={t('capture.fields.timePlaceholder')}
               error={displayedErrors.endTime}
               keyboardType="numbers-and-punctuation"
               labelColor={accentLabelColor}
@@ -552,14 +553,14 @@ export function CaptureForm({
       </ThemedView>
 
       <Collapsible
-        title="OPTIONAL DETAILS"
+        title={t('capture.optionalDetails')}
         indicator="radio"
         contentVariant="accent"
         contentDensity="compact">
         <View style={styles.optionalContent}>
           <Field
             fieldId="trackNumber"
-            label="Track Number"
+            label={t('capture.fields.trackNumber')}
             value={values.trackNumber}
             onChangeText={(next) => setFieldValue('trackNumber', next)}
             placeholder=""
@@ -572,10 +573,10 @@ export function CaptureForm({
           />
           <Field
             fieldId="duration"
-            label="Duration"
+            label={t('capture.fields.duration')}
             value={values.duration}
             onChangeText={(next) => setFieldValue('duration', normalizeTimeInput(next))}
-            placeholder="mm:ss or hh:mm:ss"
+            placeholder={t('capture.fields.durationPlaceholder')}
             error={displayedErrors.duration}
             keyboardType="numbers-and-punctuation"
             labelColor={accentLabelColor}
@@ -586,7 +587,7 @@ export function CaptureForm({
           />
           <Field
             fieldId="tempo"
-            label="Tempo (BPM)"
+            label={t('capture.fields.tempo')}
             value={values.tempo}
             onChangeText={(next) => setFieldValue('tempo', next)}
             placeholder=""
@@ -599,7 +600,7 @@ export function CaptureForm({
           />
           <Field
             fieldId="label"
-            label="Label"
+            label={t('capture.fields.label')}
             value={values.label}
             onChangeText={(next) => setFieldValue('label', next)}
             placeholder=""
@@ -610,10 +611,10 @@ export function CaptureForm({
           />
           <Field
             fieldId="year"
-            label="Year"
+            label={t('capture.fields.year')}
             value={values.year}
             onChangeText={(next) => setFieldValue('year', next)}
-            placeholder="Example: 2025"
+            placeholder={t('capture.fields.yearPlaceholder')}
             keyboardType="number-pad"
             labelColor={accentLabelColor}
             onFieldFocusTarget={onFieldFocusTarget}
@@ -624,7 +625,7 @@ export function CaptureForm({
 
           <View style={styles.field}>
             <ThemedText type="smallBold" style={styles.darkLabel}>
-              Grouping
+              {t('capture.grouping')}
             </ThemedText>
             <View style={styles.checkboxRow}>
               <Pressable
@@ -646,7 +647,7 @@ export function CaptureForm({
                   ) : null}
                 </View>
                 <ThemedText type="small" style={styles.darkLabel}>
-                  Compilation
+                  {t('capture.fields.compilation')}
                 </ThemedText>
               </Pressable>
 
@@ -669,7 +670,7 @@ export function CaptureForm({
                   ) : null}
                 </View>
                 <ThemedText type="small" style={styles.darkLabel}>
-                  Mix
+                  {t('capture.fields.mix')}
                 </ThemedText>
               </Pressable>
             </View>
@@ -677,10 +678,10 @@ export function CaptureForm({
 
           <Field
             fieldId="comments"
-            label="Comments"
+            label={t('capture.fields.comments')}
             value={values.comments}
             onChangeText={(next) => setFieldValue('comments', next)}
-            placeholder="Any additional info"
+            placeholder={t('capture.fields.commentsPlaceholder')}
             labelColor={accentLabelColor}
             onFieldFocusTarget={onFieldFocusTarget}
             onFieldBlur={handleFieldBlur}
@@ -706,7 +707,7 @@ export function CaptureForm({
           ]}>
           <ThemedText
             style={[styles.primaryButtonText, { color: !canSave ? disabledText : UIColors.neutral.white }]}>
-            Save
+            {t('common.save')}
           </ThemedText>
         </Pressable>
 
@@ -728,7 +729,7 @@ export function CaptureForm({
           <ThemedText
             type="default"
             style={[styles.primaryButtonText, { color: !canReset ? disabledText : UIColors.neutral.white }]}>
-            Reset
+            {t('common.reset')}
           </ThemedText>
         </Pressable>
       </View>
@@ -736,7 +737,7 @@ export function CaptureForm({
       {isSubmitted && Object.keys(validationErrors).length > 0 ? (
         <View style={styles.feedbackError}>
           <ThemedText type="small" style={styles.errorText}>
-            Please fill all required fields before saving.
+            {t('capture.requiredBeforeSave')}
           </ThemedText>
         </View>
       ) : null}

@@ -13,6 +13,7 @@ import { useTheme } from '@/hooks/use-theme';
 import { APP_ROUTES } from '@/shared/constants/app-routes';
 import { SystemChevronDisc } from '@/features/tools/components/system-chevron-disc';
 import { getHeaderBarShadowStyle } from '@/shared/styles/header-bar-shadow';
+import { useTranslation } from '@/i18n/use-translation';
 
 export type DebugScreenProps = {
   /** When true, show back affordance to the System hub (nested under `/tools`). */
@@ -20,6 +21,7 @@ export type DebugScreenProps = {
 };
 
 export function DebugScreen({ nestedInSystemHub = false }: DebugScreenProps) {
+  const { t } = useTranslation();
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const theme = useTheme();
@@ -33,15 +35,15 @@ export function DebugScreen({ nestedInSystemHub = false }: DebugScreenProps) {
       const notes = await listNotes(1);
       const note = notes[0];
       if (!note) {
-        Alert.alert('No note available', 'Create at least one note before using this debug action.');
+        Alert.alert(t('system.debug.noNoteTitle'), t('system.debug.noNoteMessage'));
         return;
       }
       // Intentionally open detail without navigation context to test fallback behavior.
       router.push(`/${APP_ROUTES.note}/${note.id}`);
     } catch (error) {
       Alert.alert(
-        'Debug action failed',
-        error instanceof Error ? error.message : 'Unable to open a direct note.'
+        t('system.debug.actionFailedTitle'),
+        error instanceof Error ? error.message : t('system.debug.actionFailedMessage')
       );
     } finally {
       setIsOpeningDirectNote(false);
@@ -72,7 +74,7 @@ export function DebugScreen({ nestedInSystemHub = false }: DebugScreenProps) {
               onPress={() => router.back()}
               hitSlop={12}
               accessibilityRole="button"
-              accessibilityLabel="Back"
+              accessibilityLabel={t('common.back')}
               style={({ pressed }) => [styles.headerBack, pressed ? styles.headerBackPressed : null]}>
               <SystemChevronDisc
                 direction="back"
@@ -80,14 +82,14 @@ export function DebugScreen({ nestedInSystemHub = false }: DebugScreenProps) {
                 appearance="subPage"
                 symbolColor={UIColors.feedback.error}
               />
-              <ThemedText style={styles.headerBackLabel}>Back</ThemedText>
+              <ThemedText style={styles.headerBackLabel}>{t('common.back')}</ThemedText>
             </Pressable>
             <ThemedText style={[styles.headerTitle, styles.headerTitleOverlay]} pointerEvents="none">
-              Debug
+              {t('system.debug.title')}
             </ThemedText>
           </View>
         ) : (
-          <ThemedText style={styles.headerTitle}>Debug</ThemedText>
+          <ThemedText style={styles.headerTitle}>{t('system.debug.title')}</ThemedText>
         )}
       </View>
       <ThemedView style={styles.container}>
@@ -108,7 +110,7 @@ export function DebugScreen({ nestedInSystemHub = false }: DebugScreenProps) {
                 },
               ]}>
               <ThemedText style={styles.primaryActionText}>
-                {isOpeningDirectNote ? 'Opening…' : 'Open Direct Note'}
+                {isOpeningDirectNote ? t('system.debug.opening') : t('system.debug.openDirectNote')}
               </ThemedText>
             </Pressable>
             <Pressable
@@ -119,7 +121,7 @@ export function DebugScreen({ nestedInSystemHub = false }: DebugScreenProps) {
                   backgroundColor: pressed ? UIColors.feedback.errorPressed : UIColors.feedback.error,
                 },
               ]}>
-              <ThemedText style={styles.primaryActionText}>Preview Export Error</ThemedText>
+              <ThemedText style={styles.primaryActionText}>{t('system.debug.previewExportError')}</ThemedText>
             </Pressable>
           </View>
         </View>

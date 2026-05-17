@@ -11,6 +11,8 @@ import { toggleFavoriteNote, useFavoriteNoteIds } from '@/features/notes/store/f
 import { PaginationControls } from '@/features/search/components/pagination-controls';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import type { ListDisplayMode } from '@/features/search/store/list-display-mode-store';
+import { formatListDateCaption } from '@/i18n/utils/format-list-date-caption';
+import { useTranslation } from '@/i18n/use-translation';
 
 type ResultsListProps = {
   notes: RecentNote[];
@@ -34,6 +36,7 @@ export function ResultsList({
   onPressNote,
   focusedNoteId,
 }: ResultsListProps) {
+  const { t, locale } = useTranslation();
   const renderStartedAt = Date.now();
   const colorScheme = useColorScheme();
   const isDark = colorScheme === 'dark';
@@ -108,7 +111,7 @@ export function ResultsList({
   }, [displayMode, displayedNotes.length, notes.length, renderStartedAt]);
 
   if (notes.length === 0) {
-    return <ResultsListEmptyState variant={variant} />;
+    return <ResultsListEmptyState variant={variant} t={t} />;
   }
 
   return (
@@ -116,7 +119,7 @@ export function ResultsList({
       {isInfiniteListTruncated ? (
         <ThemedView type="backgroundElement" style={styles.truncatedInfoCard}>
           <ThemedText type="small">
-            Showing first {infiniteRenderLimit} of {notes.length} notes in Scroll mode.
+            {t('search.list.truncated', { shown: infiniteRenderLimit, total: notes.length })}
           </ThemedText>
         </ThemedView>
       ) : null}
@@ -137,14 +140,14 @@ export function ResultsList({
               <View style={styles.artistBandContent}>
                 <View style={styles.infoRowBand}>
                   <ThemedText type="small" style={[styles.labelCell, { color: cardPalette.artistText }]}>
-                    Artist
+                    {t('search.list.artist')}
                   </ThemedText>
                   <ThemedText
                     type="small"
                     numberOfLines={1}
                     ellipsizeMode="tail"
                     style={[styles.valueCell, styles.artistLine, { color: cardPalette.artistText }]}>
-                    {note.artist.trim() ? note.artist : '—'}
+                    {note.artist.trim() ? note.artist : t('common.emDash')}
                   </ThemedText>
                 </View>
                 <View style={styles.rightIcons}>
@@ -171,38 +174,38 @@ export function ResultsList({
             </View>
             <View style={styles.infoRow}>
               <ThemedText type="small" style={[styles.labelCell, { color: cardPalette.labelText }]}>
-                Album
+                {t('search.list.album')}
               </ThemedText>
               <ThemedText
                 type="small"
                 numberOfLines={1}
                 ellipsizeMode="tail"
                 style={[styles.valueCell, styles.valueStrong, { color: cardPalette.valueText }]}>
-                {note.album.trim() ? note.album : '—'}
+                {note.album.trim() ? note.album : t('common.emDash')}
               </ThemedText>
             </View>
             <View style={styles.infoRow}>
               <ThemedText type="small" style={[styles.labelCell, { color: cardPalette.labelText }]}>
-                Title
+                {t('search.list.title')}
               </ThemedText>
               <ThemedText
                 type="small"
                 numberOfLines={1}
                 ellipsizeMode="tail"
                 style={[styles.valueCell, styles.valueStrong, { color: cardPalette.valueText }]}>
-                {note.noteTitle.trim() ? note.noteTitle : '—'}
+                {note.noteTitle.trim() ? note.noteTitle : t('common.emDash')}
               </ThemedText>
             </View>
             <View style={styles.infoRow}>
               <ThemedText type="small" style={[styles.labelCell, { color: cardPalette.labelText }]}>
-                Genre
+                {t('search.list.genre')}
               </ThemedText>
               <ThemedText
                 type="small"
                 numberOfLines={1}
                 ellipsizeMode="tail"
                 style={[styles.valueCell, styles.valueStrong, { color: cardPalette.valueText }]}>
-                {note.genre.trim() ? note.genre : '—'}
+                {note.genre.trim() ? note.genre : t('common.emDash')}
               </ThemedText>
             </View>
             <ThemedText
@@ -212,7 +215,7 @@ export function ResultsList({
                 styles.createdAt,
                 isMatching ? { color: cardPalette.captionText } : null,
               ]}>
-              {note.listDateCaption}
+              {formatListDateCaption(note.createdAt, note.updatedAt, t, locale)}
             </ThemedText>
           </Pressable>
         </View>
@@ -237,7 +240,9 @@ export function ResultsList({
             { backgroundColor: mainColor.mainColor, opacity: pressed ? 0.82 : 1 },
           ]}>
           <ThemedText type="smallBold" style={styles.loadMoreButtonText}>
-            Show next {Math.min(INFINITE_RENDER_INCREMENT, remainingInfiniteNotes)} notes
+            {t('search.list.loadMore', {
+              count: Math.min(INFINITE_RENDER_INCREMENT, remainingInfiniteNotes),
+            })}
           </ThemedText>
         </Pressable>
       ) : null}
@@ -245,29 +250,29 @@ export function ResultsList({
   );
 }
 
-function ResultsListEmptyState({ variant }: { variant: ResultsListProps['variant'] }) {
+function ResultsListEmptyState({
+  variant,
+  t,
+}: {
+  variant: ResultsListProps['variant'];
+  t: ReturnType<typeof useTranslation>['t'];
+}) {
   if (variant === 'recent') {
     return (
       <ThemedView type="backgroundElement" style={styles.emptyCard}>
-        <ThemedText type="smallBold">No recent notes</ThemedText>
-        <ThemedText type="small">
-          There are no recent notes to show. Your library is currently empty.
-        </ThemedText>
-        <ThemedText type="small">
-          Capture a note or import a CSV from System {'>'} Database — your latest notes will appear
-          here.
-        </ThemedText>
+        <ThemedText type="smallBold">{t('search.list.emptyRecentTitle')}</ThemedText>
+        <ThemedText type="small">{t('search.list.emptyRecentBody')}</ThemedText>
       </ThemedView>
     );
   }
 
   return (
     <ThemedView type="backgroundElement" style={styles.emptyCard}>
-      <ThemedText type="smallBold">No result found</ThemedText>
-      <ThemedText type="small">Try one of these:</ThemedText>
-      <ThemedText type="small">• Remove one required `+word`</ThemedText>
-      <ThemedText type="small">• Remove one excluded `-word`</ThemedText>
-      <ThemedText type="small">• Try a broader word</ThemedText>
+      <ThemedText type="smallBold">{t('search.empty.title')}</ThemedText>
+      <ThemedText type="small">{t('search.empty.tryThese')}</ThemedText>
+      <ThemedText type="small">{t('search.empty.tipRemoveRequired')}</ThemedText>
+      <ThemedText type="small">{t('search.empty.tipRemoveExcluded')}</ThemedText>
+      <ThemedText type="small">{t('search.empty.tipBroader')}</ThemedText>
     </ThemedView>
   );
 }

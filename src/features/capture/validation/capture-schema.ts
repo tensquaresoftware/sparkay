@@ -54,19 +54,19 @@ function parseTimeParts(raw: string) {
   return { hh, mm, ss };
 }
 
-function validateTimeValue(raw: string) {
+function validateTimeValue(raw: string): string | undefined {
   const parsed = parseTimeParts(raw);
   if (!parsed) {
-    return 'Use mm:ss or hh:mm:ss.';
+    return 'validation.timeFormat';
   }
   if (parsed.hh < 0 || parsed.hh > 99) {
-    return 'Hours must be between 00 and 99.';
+    return 'validation.hoursRange';
   }
   if (parsed.mm < 0 || parsed.mm > 59) {
-    return 'Minutes must be between 00 and 59.';
+    return 'validation.minutesRange';
   }
   if (parsed.ss < 0 || parsed.ss > 59) {
-    return 'Seconds must be between 00 and 59.';
+    return 'validation.secondsRange';
   }
   return undefined;
 }
@@ -83,23 +83,23 @@ export function validateCaptureForm(values: CaptureFormValues): CaptureFormError
   const errors: CaptureFormErrors = {};
 
   if (!values.artist.trim()) {
-    errors.artist = 'Artist is required.';
+    errors.artist = 'validation.artistRequired';
   }
 
   if (!values.album.trim()) {
-    errors.album = 'Album is required.';
+    errors.album = 'validation.albumRequired';
   }
 
   if (!values.title.trim()) {
-    errors.title = 'Title is required.';
+    errors.title = 'validation.titleRequired';
   }
 
   if (!values.genre.trim()) {
-    errors.genre = 'Genre is required.';
+    errors.genre = 'validation.genreRequired';
   }
 
   if (!values.startTime.trim()) {
-    errors.startTime = 'Start time is required.';
+    errors.startTime = 'validation.startTimeRequired';
   } else {
     const timeError = validateTimeValue(values.startTime.trim());
     if (timeError) {
@@ -108,7 +108,7 @@ export function validateCaptureForm(values: CaptureFormValues): CaptureFormError
   }
 
   if (!values.endTime.trim()) {
-    errors.endTime = 'End time is required.';
+    errors.endTime = 'validation.endTimeRequired';
   } else {
     const timeError = validateTimeValue(values.endTime.trim());
     if (timeError) {
@@ -120,12 +120,12 @@ export function validateCaptureForm(values: CaptureFormValues): CaptureFormError
     const startSeconds = toSeconds(values.startTime.trim());
     const endSeconds = toSeconds(values.endTime.trim());
     if (startSeconds !== null && endSeconds !== null && endSeconds <= startSeconds) {
-      errors.endTime = 'End time must be greater than start time.';
+      errors.endTime = 'validation.endAfterStart';
     }
   }
 
   if (!values.description.trim()) {
-    errors.description = 'Description is required.';
+    errors.description = 'validation.descriptionRequired';
   }
 
   if (values.duration.trim()) {
@@ -138,21 +138,21 @@ export function validateCaptureForm(values: CaptureFormValues): CaptureFormError
   if (values.trackNumber.trim()) {
     const n = Number.parseInt(values.trackNumber, 10);
     if (!/^\d+$/.test(values.trackNumber) || n < 1 || n > 999) {
-      errors.trackNumber = 'Track Number must be between 1 and 999.';
+      errors.trackNumber = 'validation.trackNumberRange';
     }
   }
 
   if (values.tempo.trim()) {
     const n = Number.parseInt(values.tempo, 10);
     if (!/^\d+$/.test(values.tempo) || n < 0 || n > 999) {
-      errors.tempo = 'Tempo must be between 0 and 999 BPM.';
+      errors.tempo = 'validation.tempoRange';
     }
   }
 
   if (values.year.trim()) {
     const n = Number.parseInt(values.year, 10);
     if (!/^\d{4}$/.test(values.year) || n < 1900 || n > 2100) {
-      errors.year = 'Year must be between 1900 and 2100.';
+      errors.year = 'validation.yearRange';
     }
   }
 

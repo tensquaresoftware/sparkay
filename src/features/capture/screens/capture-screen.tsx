@@ -19,9 +19,11 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useMainColor } from '@/hooks/use-main-color';
 import { HeaderHelpButton } from '@/features/help/components/header-help-button';
+import { useTranslation } from '@/i18n/use-translation';
 import { getHeaderBarShadowStyle } from '@/shared/styles/header-bar-shadow';
 
 export function CaptureScreen() {
+  const { t } = useTranslation();
   const router = useRouter();
   const navigation = useNavigation();
   const form = useCaptureForm();
@@ -100,19 +102,19 @@ export function CaptureScreen() {
           setIsEditMode(false);
           setResolvedEditNoteId(null);
           setInitialFormValuesRef.current(INITIAL_CAPTURE_VALUES);
-          Alert.alert('Unable to load note', 'This note could not be loaded for editing.');
+          Alert.alert(t('noteDetail.loadErrorTitle'), t('capture.alerts.loadEditFailedMessage'));
         });
       return () => {
         isActive = false;
       };
-    }, [editNoteId])
+    }, [editNoteId, t])
   );
 
   usePreventRemove(form.isDirty, ({ data }) => {
-    Alert.alert('Discard changes?', 'You have unsaved changes in the capture form.', [
-      { text: 'Stay', style: 'cancel' },
+    Alert.alert(t('capture.alerts.discardTitle'), t('capture.alerts.discardMessage'), [
+      { text: t('capture.alerts.stay'), style: 'cancel' },
       {
-        text: 'Discard',
+        text: t('capture.alerts.discard'),
         style: 'destructive',
         onPress: () => {
           form.reset();
@@ -147,12 +149,15 @@ export function CaptureScreen() {
     };
     if (editNoteId) {
       if (resolvedEditNoteId !== editNoteId) {
-        Alert.alert('Note unavailable', 'This note no longer exists. Please go back and select another note.');
+        Alert.alert(
+          t('capture.alerts.noteUnavailableTitle'),
+          t('capture.alerts.noteUnavailableMessage')
+        );
         return;
       }
       const updated = await updateNoteById(editNoteId, payload);
       if (!updated) {
-        Alert.alert('Update failed', 'This note could not be updated because it no longer exists.');
+        Alert.alert(t('capture.alerts.updateFailedTitle'), t('capture.alerts.updateFailedMessage'));
         return;
       }
       await refreshRecentNotes();
@@ -221,10 +226,10 @@ export function CaptureScreen() {
           ]}>
           <View style={styles.headerContent}>
             <ThemedText style={styles.headerTitle} pointerEvents="none">
-              {isEditMode ? 'Edit Note' : 'Capture'}
+              {isEditMode ? t('capture.editTitle') : t('capture.title')}
             </ThemedText>
             <View style={styles.headerHelpSlot}>
-              <HeaderHelpButton section="capture" accessibilityLabel="Open Capture help" />
+              <HeaderHelpButton section="capture" accessibilityLabel={t('capture.openHelp')} />
             </View>
           </View>
         </View>
@@ -233,7 +238,7 @@ export function CaptureScreen() {
             {showSavedBanner ? (
               <View style={[styles.successBanner, { backgroundColor: mainColor.mainColor }]}>
                 <ThemedText type="small" style={styles.successText}>
-                  {isEditMode ? 'Note updated successfully.' : 'Note saved successfully.'}
+                  {isEditMode ? t('capture.updated') : t('capture.saved')}
                 </ThemedText>
               </View>
             ) : null}

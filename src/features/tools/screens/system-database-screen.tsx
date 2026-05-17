@@ -37,6 +37,8 @@ import { DatabaseBusyGear } from '@/features/tools/components/database-busy-gear
 import { SystemChevronDisc } from '@/features/tools/components/system-chevron-disc';
 import { setDatabaseBusyState } from '@/features/tools/store/database-busy-store';
 import { getHeaderBarShadowStyle } from '@/shared/styles/header-bar-shadow';
+import type { TranslateFn } from '@/i18n/translate';
+import { useTranslation } from '@/i18n/use-translation';
 
 type ImportStatus =
   | { type: 'idle' }
@@ -68,9 +70,13 @@ function formatExportTimestamp(date: Date) {
   return `${year}-${month}-${day}-${hours}-${minutes}-${seconds}`;
 }
 
-function formatNoteCountLabel(count: number, pastTenseVerb: string) {
-  const noun = count === 1 ? 'note' : 'notes';
-  return `${count} ${noun} ${pastTenseVerb}.`;
+function formatNoteCountStatus(
+  count: number,
+  statusKey: 'inserted' | 'exported',
+  t: TranslateFn
+) {
+  const noun = count === 1 ? t('system.database.noteOne') : t('system.database.noteMany');
+  return t(`system.database.status.${statusKey}`, { count, noun });
 }
 
 function formatExportTimestampForDisplay(timestamp: string) {
@@ -83,14 +89,20 @@ function formatExportTimestampForDisplay(timestamp: string) {
 }
 
 /** Danger Zone alerts: Cancel (left) + Continue (destructive, right) on iOS/Android. */
-function confirmDangerAction(title: string, message: string, onContinue: () => void) {
+function confirmDangerAction(
+  title: string,
+  message: string,
+  onContinue: () => void,
+  t: TranslateFn
+) {
   Alert.alert(title, message, [
-    { text: 'Cancel', style: 'cancel' },
-    { text: 'Continue', style: 'destructive', onPress: onContinue },
+    { text: t('common.cancel'), style: 'cancel' },
+    { text: t('common.continue'), style: 'destructive', onPress: onContinue },
   ]);
 }
 
 export function SystemDatabaseScreen() {
+  const { t } = useTranslation();
   const router = useRouter();
   const params = useLocalSearchParams<{ simulateExportError?: string | string[] }>();
   const insets = useSafeAreaInsets();
@@ -154,14 +166,14 @@ export function SystemDatabaseScreen() {
     }
     setStatus({
       type: 'error',
-      headline: 'Export failed:',
-      detail: 'This is a simulated preview of the export error bubble.',
+      headline: t('system.database.status.simulateExportHeadline'),
+      detail: t('system.database.status.simulateExportDetail'),
       details: [
-        'No export operation was executed.',
-        'Use Export CSV on the Database screen to run the real workflow.',
+        t('system.database.status.simulateExportDetail2'),
+        t('system.database.status.simulateExportDetail3'),
       ],
     });
-  }, [simulateExportErrorParam]);
+  }, [simulateExportErrorParam, t]);
 
   async function handleImportCsv() {
     setIsImporting(true);
@@ -178,8 +190,8 @@ export function SystemDatabaseScreen() {
       if (!preflight.ok) {
         setStatus({
           type: 'error',
-          headline: 'Import canceled:',
-          detail: 'CSV validation failed. No data was written.',
+          headline: t('system.database.status.importCanceled'),
+          detail: t('system.database.status.importValidationFailed'),
           details: preflight.errors,
         });
         return;
@@ -192,14 +204,14 @@ export function SystemDatabaseScreen() {
       await loadDatabaseStats();
       setStatus({
         type: 'success',
-        headline: 'Import completed:',
-        detail: formatNoteCountLabel(preflight.validation.totalRows, 'inserted'),
+        headline: t('system.database.status.importCompleted'),
+        detail: formatNoteCountStatus(preflight.validation.totalRows, 'inserted', t),
       });
     } catch (error) {
       setStatus({
         type: 'error',
-        headline: 'Import failed:',
-        detail: 'An unexpected error occurred.',
+        headline: t('system.database.status.importFailed'),
+        detail: t('system.database.status.importUnexpected'),
         details: [error instanceof Error ? error.message : String(error)],
       });
     } finally {
@@ -217,9 +229,9 @@ export function SystemDatabaseScreen() {
       if (notes.length === 0) {
         setStatus({
           type: 'error',
-          headline: 'Export canceled:',
-          detail: 'No notes found in the database.',
-          details: ['Add at least one note before exporting CSV.'],
+          headline: t('system.database.status.exportCanceled'),
+          detail: t('system.database.status.exportNoNotes'),
+          details: [t('system.database.status.exportNoNotesDetail')],
         });
         return;
       }
@@ -233,22 +245,22 @@ export function SystemDatabaseScreen() {
       if (await Sharing.isAvailableAsync()) {
         await Sharing.shareAsync(targetFile.uri, {
           mimeType: 'text/csv',
-          dialogTitle: 'Export Notes CSV',
+          dialogTitle: t('system.database.exportDialogTitle'),
           UTI: 'public.comma-separated-values-text',
         });
       }
 
       setStatus({
         type: 'success',
-        headline: 'Export completed:',
-        detail: formatNoteCountLabel(notes.length, 'exported'),
+        headline: t('system.database.status.exportCompleted'),
+        detail: formatNoteCountStatus(notes.length, 'exported', t),
         exportReport: { fileName, rows: notes.length, exportedAt },
       });
     } catch (error) {
       setStatus({
         type: 'error',
-        headline: 'Export failed:',
-        detail: 'An unexpected error occurred.',
+        headline: t('system.database.status.exportFailed'),
+        detail: t('system.database.status.importUnexpected'),
         details: [error instanceof Error ? error.message : String(error)],
       });
     } finally {
@@ -258,12 +270,12 @@ export function SystemDatabaseScreen() {
 
   function handleClearNotes() {
     confirmDangerAction(
-      'Clear all notes?',
-      'This will delete all notes from the local database. This action cannot be undone.',
+      t('system.database.alerts.clearAllTitle'),
+      t('system.database.alerts.clearAllMessage'),
       () => {
         confirmDangerAction(
-          'Final confirmation',
-          'Please confirm again to delete every note from the local database now.',
+          t('system.database.alerts.finalConfirmTitle'),
+          t('system.database.alerts.finalConfirmDeleteNotes'),
           () => {
             void (async () => {
               setIsClearingNotes(true);
@@ -274,30 +286,32 @@ export function SystemDatabaseScreen() {
                 await loadDatabaseStats();
                 setStatus({
                   type: 'success',
-                  headline: 'Notes cleared:',
-                  detail: 'All notes were deleted from the database.',
+                  headline: t('system.database.status.notesCleared'),
+                  detail: t('system.database.status.notesClearedDetail'),
                 });
               } catch (error) {
                 setStatus({
                   type: 'error',
-                  headline: 'Clear notes failed:',
-                  detail: 'The operation could not be completed.',
+                  headline: t('system.database.status.clearNotesFailed'),
+                  detail: t('system.database.status.operationFailed'),
                   details: [error instanceof Error ? error.message : String(error)],
                 });
               } finally {
                 setIsClearingNotes(false);
               }
             })();
-          }
+          },
+          t
         );
-      }
+      },
+      t
     );
   }
 
   function handleCleanDatabase() {
     confirmDangerAction(
-      'Clean database?',
-      'This checks database integrity and removes orphaned favorite entries only. Your notes are not deleted.',
+      t('system.database.alerts.cleanTitle'),
+      t('system.database.alerts.cleanMessage'),
       () => {
         void (async () => {
           setIsCleaningDatabase(true);
@@ -311,40 +325,44 @@ export function SystemDatabaseScreen() {
               result.orphanedFavoritesRemoved > 0
                 ? {
                     type: 'success',
-                    headline: 'Database cleaned:',
-                    detail: `${result.orphanedFavoritesRemoved} orphaned favorite ${
-                      result.orphanedFavoritesRemoved === 1 ? 'entry was' : 'entries were'
-                    } removed. Your notes were not modified.`,
+                    headline: t('system.database.status.databaseCleaned'),
+                    detail:
+                      result.orphanedFavoritesRemoved === 1
+                        ? t('system.database.status.orphanedRemovedOne')
+                        : t('system.database.status.orphanedRemovedMany', {
+                            count: result.orphanedFavoritesRemoved,
+                          }),
                   }
                 : {
                     type: 'success',
-                    headline: 'Database clean:',
-                    detail: 'No issues found. Your notes were not modified.',
+                    headline: t('system.database.status.databaseClean'),
+                    detail: t('system.database.status.databaseCleanOk'),
                   }
             );
           } catch (error) {
             setStatus({
               type: 'error',
-              headline: 'Database clean failed:',
-              detail: 'Integrity check did not pass or the operation was interrupted. No changes were made.',
+              headline: t('system.database.status.databaseCleanFailed'),
+              detail: t('system.database.status.databaseCleanFailedDetail'),
               details: [error instanceof Error ? error.message : String(error)],
             });
           } finally {
             setIsCleaningDatabase(false);
           }
         })();
-      }
+      },
+      t
     );
   }
 
   function handleResetDatabase() {
     confirmDangerAction(
-      'Reset entire database?',
-      'This will fully reset the local database structure and delete every note. This action cannot be undone.',
+      t('system.database.alerts.resetTitle'),
+      t('system.database.alerts.resetMessage'),
       () => {
         confirmDangerAction(
-          'Final confirmation',
-          'Please confirm again to reset the entire database now.',
+          t('system.database.alerts.finalConfirmTitle'),
+          t('system.database.alerts.finalConfirmReset'),
           () => {
             void (async () => {
               setIsResettingDatabase(true);
@@ -355,30 +373,32 @@ export function SystemDatabaseScreen() {
                 await loadDatabaseStats();
                 setStatus({
                   type: 'success',
-                  headline: 'Database reset completed:',
-                  detail: 'The local database was reset successfully.',
+                  headline: t('system.database.status.databaseResetCompleted'),
+                  detail: t('system.database.status.databaseResetDetail'),
                 });
               } catch (error) {
                 setStatus({
                   type: 'error',
-                  headline: 'Database reset failed:',
-                  detail: 'The operation could not be completed.',
+                  headline: t('system.database.status.databaseResetFailed'),
+                  detail: t('system.database.status.operationFailed'),
                   details: [error instanceof Error ? error.message : String(error)],
                 });
               } finally {
                 setIsResettingDatabase(false);
               }
             })();
-          }
+          },
+          t
         );
-      }
+      },
+      t
     );
   }
 
   function handleClearFavorites() {
     confirmDangerAction(
-      'Clear all favorites?',
-      'This will remove the favorite status from every note. Notes will not be deleted.',
+      t('system.database.alerts.clearFavoritesTitle'),
+      t('system.database.alerts.clearFavoritesMessage'),
       () => {
         void (async () => {
           setIsClearingFavorites(true);
@@ -387,21 +407,22 @@ export function SystemDatabaseScreen() {
             await loadDatabaseStats();
             setStatus({
               type: 'success',
-              headline: 'Favorites cleared:',
-              detail: 'Favorite status was removed from every note.',
+              headline: t('system.database.status.favoritesCleared'),
+              detail: t('system.database.status.favoritesClearedDetail'),
             });
           } catch (error) {
             setStatus({
               type: 'error',
-              headline: 'Clear favorites failed:',
-              detail: 'The operation could not be completed.',
+              headline: t('system.database.status.clearFavoritesFailed'),
+              detail: t('system.database.status.operationFailed'),
               details: [error instanceof Error ? error.message : String(error)],
             });
           } finally {
             setIsClearingFavorites(false);
           }
         })();
-      }
+      },
+      t
     );
   }
 
@@ -425,20 +446,23 @@ export function SystemDatabaseScreen() {
             onPress={() => router.back()}
             hitSlop={10}
             accessibilityRole="button"
-            accessibilityLabel="Back"
+            accessibilityLabel={t('common.back')}
             style={({ pressed }) => [
               styles.headerBack,
               isDatabaseBusy ? styles.headerBackDisabled : null,
               pressed && !isDatabaseBusy ? styles.headerBackPressed : null,
             ]}>
             <SystemChevronDisc direction="back" mainColor={mainColor.mainColor} appearance="subPage" />
-            <ThemedText style={styles.headerBackLabel}>Back</ThemedText>
+            <ThemedText style={styles.headerBackLabel}>{t('common.back')}</ThemedText>
           </Pressable>
           <ThemedText style={styles.headerTitle} pointerEvents="none">
-            Database
+            {t('system.database.title')}
           </ThemedText>
           <View style={styles.headerHelpSlot}>
-            <HeaderHelpButton section="backup" accessibilityLabel="Open Backup and transfer help" />
+            <HeaderHelpButton
+              section="backup"
+              accessibilityLabel={t('system.database.openBackupHelp')}
+            />
           </View>
         </View>
       </View>
@@ -457,13 +481,13 @@ export function SystemDatabaseScreen() {
               ]}>
               <View style={[styles.databaseStateTitleBar, { backgroundColor: matchingCard.band }]}>
                 <ThemedText type="smallBold" style={styles.databaseStateTitleText}>
-                  NOTES OVERVIEW
+                  {t('system.database.notesOverview')}
                 </ThemedText>
               </View>
               <View style={styles.databaseStateBody}>
                 <View style={styles.databaseStateRow}>
                   <ThemedText type="small" style={styles.databaseStateLabel}>
-                    Total notes
+                    {t('system.database.statsTotalNotes')}
                   </ThemedText>
                   <ThemedText type="small" style={styles.databaseStateValue}>
                     {statsReport.stats.totalNotes}
@@ -471,7 +495,7 @@ export function SystemDatabaseScreen() {
                 </View>
                 <View style={styles.databaseStateRow}>
                   <ThemedText type="small" style={styles.databaseStateLabel}>
-                    Artists
+                    {t('system.database.statsArtists')}
                   </ThemedText>
                   <ThemedText type="small" style={styles.databaseStateValue}>
                     {statsReport.stats.distinctArtists}
@@ -479,7 +503,7 @@ export function SystemDatabaseScreen() {
                 </View>
                 <View style={styles.databaseStateRow}>
                   <ThemedText type="small" style={styles.databaseStateLabel}>
-                    Albums
+                    {t('system.database.statsAlbums')}
                   </ThemedText>
                   <ThemedText type="small" style={styles.databaseStateValue}>
                     {statsReport.stats.distinctAlbums}
@@ -487,7 +511,7 @@ export function SystemDatabaseScreen() {
                 </View>
                 <View style={styles.databaseStateRow}>
                   <ThemedText type="small" style={styles.databaseStateLabel}>
-                    Tracks
+                    {t('system.database.statsTracks')}
                   </ThemedText>
                   <ThemedText type="small" style={styles.databaseStateValue}>
                     {statsReport.stats.distinctTitles}
@@ -495,7 +519,7 @@ export function SystemDatabaseScreen() {
                 </View>
                 <View style={styles.databaseStateRow}>
                   <ThemedText type="small" style={styles.databaseStateLabel}>
-                    Genres
+                    {t('system.database.statsGenres')}
                   </ThemedText>
                   <ThemedText type="small" style={styles.databaseStateValue}>
                     {statsReport.stats.distinctGenres}
@@ -503,7 +527,7 @@ export function SystemDatabaseScreen() {
                 </View>
                 <View style={styles.databaseStateRow}>
                   <ThemedText type="small" style={styles.databaseStateLabel}>
-                    Favorites
+                    {t('system.database.statsFavorites')}
                   </ThemedText>
                   <ThemedText type="small" style={styles.databaseStateValue}>
                     {statsReport.stats.totalFavorites}
@@ -556,7 +580,7 @@ export function SystemDatabaseScreen() {
                     <ThemedText
                       type="small"
                       style={[styles.successReportLabel, { color: mainColorFeedback.successMutedText }]}>
-                      File
+                      {t('system.database.reportFile')}
                     </ThemedText>
                     <ThemedText
                       type="small"
@@ -568,7 +592,7 @@ export function SystemDatabaseScreen() {
                     <ThemedText
                       type="small"
                       style={[styles.successReportLabel, { color: mainColorFeedback.successMutedText }]}>
-                      Notes
+                      {t('system.database.reportNotes')}
                     </ThemedText>
                     <ThemedText
                       type="small"
@@ -580,7 +604,7 @@ export function SystemDatabaseScreen() {
                     <ThemedText
                       type="small"
                       style={[styles.successReportLabel, { color: mainColorFeedback.successMutedText }]}>
-                      Date
+                      {t('system.database.reportDate')}
                     </ThemedText>
                     <ThemedText
                       type="small"
@@ -626,7 +650,7 @@ export function SystemDatabaseScreen() {
               ))}
               {status.details.length > 12 ? (
                 <ThemedText type="small" style={styles.errorText}>
-                  • ...and {status.details.length - 12} more issue(s)
+                  {t('system.database.moreIssues', { count: status.details.length - 12 })}
                 </ThemedText>
               ) : null}
             </View>
@@ -635,11 +659,11 @@ export function SystemDatabaseScreen() {
           <View style={styles.toolsSection}>
             <View style={[styles.toolsTitleBar, { backgroundColor: mainColor.mainColor }]}>
               <ThemedText type="smallBold" style={styles.sectionTitleText}>
-                TOOLS
+                {t('system.database.toolsSection')}
               </ThemedText>
               {isDatabaseBusy ? (
                 <View
-                  accessibilityLabel="Database busy"
+                  accessibilityLabel={t('system.database.databaseBusy')}
                   accessibilityRole="image"
                   style={styles.toolsTitleGear}>
                   <DatabaseBusyGear
@@ -654,7 +678,7 @@ export function SystemDatabaseScreen() {
               style={[styles.toolsSectionBody, { borderColor: matchingCard.band }]}>
             <View style={styles.sectionBody}>
               <ThemedText type="small" themeColor="textSecondary">
-                Import, export, clean and maintain your local note database.
+                {t('system.database.toolsIntro')}
               </ThemedText>
 
               <View style={styles.primaryActionsRow}>
@@ -683,7 +707,7 @@ export function SystemDatabaseScreen() {
                         : null,
                     ]}
                     numberOfLines={1}>
-                    {isImporting ? 'Importing…' : 'Import CSV'}
+                    {isImporting ? t('system.database.importing') : t('system.database.importCsv')}
                   </ThemedText>
                 </Pressable>
 
@@ -712,21 +736,21 @@ export function SystemDatabaseScreen() {
                         : null,
                     ]}
                     numberOfLines={1}>
-                    {isExporting ? 'Exporting…' : 'Export CSV'}
+                    {isExporting ? t('system.database.exporting') : t('system.database.exportCsv')}
                   </ThemedText>
                 </Pressable>
               </View>
 
               <View style={styles.dangerTitleRow}>
                 <ThemedText type="smallBold" style={styles.dangerTitle}>
-                  DANGER ZONE
+                  {t('system.database.dangerZone')}
                 </ThemedText>
                 <ThemedText type="smallBold" style={styles.dangerTitleEmoji}>
                   ⚠️
                 </ThemedText>
               </View>
               <ThemedText type="small" themeColor="textSecondary">
-                Use only when you intentionally want a fresh local database!
+                {t('system.database.dangerHint')}
               </ThemedText>
               <View style={styles.secondaryActionsRow}>
                 <Pressable
@@ -744,7 +768,7 @@ export function SystemDatabaseScreen() {
                     }),
                   ]}>
                   <ThemedText style={styles.secondaryActionText} numberOfLines={1}>
-                    {isClearingFavorites ? 'Clearing…' : 'Clear Favs'}
+                    {isClearingFavorites ? t('system.database.clearing') : t('system.database.clearFavs')}
                   </ThemedText>
                 </Pressable>
                 <Pressable
@@ -762,7 +786,7 @@ export function SystemDatabaseScreen() {
                     }),
                   ]}>
                   <ThemedText style={styles.secondaryActionText} numberOfLines={1}>
-                    {isClearingNotes ? 'Clearing…' : 'Clear Notes'}
+                    {isClearingNotes ? t('system.database.clearing') : t('system.database.clearNotes')}
                   </ThemedText>
                 </Pressable>
               </View>
@@ -782,7 +806,7 @@ export function SystemDatabaseScreen() {
                     }),
                   ]}>
                   <ThemedText style={styles.secondaryActionText} numberOfLines={1}>
-                    {isCleaningDatabase ? 'Cleaning…' : 'Clean DB'}
+                    {isCleaningDatabase ? t('system.database.cleaning') : t('system.database.cleanDb')}
                   </ThemedText>
                 </Pressable>
                 <Pressable
@@ -800,7 +824,7 @@ export function SystemDatabaseScreen() {
                     }),
                   ]}>
                   <ThemedText style={styles.secondaryActionText} numberOfLines={1}>
-                    {isResettingDatabase ? 'Resetting…' : 'Reset DB'}
+                    {isResettingDatabase ? t('system.database.resetting') : t('system.database.resetDb')}
                   </ThemedText>
                 </Pressable>
               </View>

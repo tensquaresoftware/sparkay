@@ -1,3 +1,5 @@
+import type { AppLocale } from '@/i18n/types';
+
 function pad2(n: number): string {
   return String(n).padStart(2, '0');
 }
@@ -7,10 +9,10 @@ function formatLocalCalendarDateFromDate(d: Date): string {
 }
 
 /**
- * Local wall-clock for note UI: `YYYY-MM-DD at HH:mm` (24-hour time).
- * Example: `2026-01-21 at 15:06`.
+ * Local wall-clock for note UI: `YYYY-MM-DD` + locale separator + `HH:mm` (24-hour).
  */
-export function formatLocalNoteDateTime(timestamp: number): string {
+export function formatLocalNoteDateTime(timestamp: number, locale: AppLocale = 'en'): string {
   const d = new Date(timestamp);
-  return `${formatLocalCalendarDateFromDate(d)} at ${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+  const separator = locale === 'fr' ? ' à ' : ' at ';
+  return `${formatLocalCalendarDateFromDate(d)}${separator}${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
 }

@@ -17,8 +17,12 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { resolveHelpBackHref } from '@/features/help/constants/help-navigation';
-import { SEARCH_HELP_TAG_GROUPS } from '@/features/search/constants/search-help-tag-groups';
+import { getSearchHelpTagGroups } from '@/features/search/constants/search-help-tag-groups';
 import { getSearchTagAliasesByField, type SearchTagField } from '@/features/search/services/query-parser';
+import { RichTextParagraph } from '@/i18n/components/rich-text-paragraph';
+import { useHelpContent } from '@/i18n/help';
+import type { HelpBulletItem, HelpContent, HelpRichParagraphs } from '@/i18n/help';
+import { useTranslation } from '@/i18n/use-translation';
 import { BottomTabInset, Colors, Spacing, UIColors } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useMainColor, useMatchingNoteCardColors } from '@/hooks/use-main-color';
@@ -51,96 +55,6 @@ type CaptureSubsectionKey =
   | 'editMode'
   | 'tips';
 
-const FIELD_LABELS: Record<SearchTagField, string> = {
-  noteYear: 'Year',
-  noteMonth: 'Month',
-  noteDate: 'Full date',
-  noteDay: 'Day of month',
-  artist: 'Artist',
-  album: 'Album',
-  title: 'Title',
-  genre: 'Genre',
-  description: 'Description',
-  startTime: 'Start time',
-  endTime: 'End time',
-  trackNumber: 'Track #',
-  duration: 'Duration',
-  tempo: 'Tempo',
-  label: 'Label',
-  releaseYear: 'Year',
-  isCompilation: 'Compilation',
-  isMix: 'Mix',
-  comments: 'Comments',
-};
-
-type HelpExampleQuery =
-  | {
-      title: string;
-      note: string;
-      kind: 'operators';
-      operatorLabel: string;
-      query: string;
-    }
-  | {
-      title: string;
-      note: string;
-      kind: 'filters';
-      queryShort: string;
-      queryLong: string;
-    };
-
-const EXAMPLE_QUERIES: readonly HelpExampleQuery[] = [
-  {
-    kind: 'operators',
-    title: 'Optional keywords (OR)',
-    operatorLabel: 'Natural keyword search',
-    query: 'vinyl sampling',
-    note: 'Each word is an option: a note appears in the results if any of these terms is found in searchable text. Use +vinyl +sampling when every term must match.',
-  },
-  {
-    kind: 'operators',
-    title: 'Required and excluded keywords',
-    operatorLabel: 'Inclusion & exclusion operators',
-    query: '+guitar -drum',
-    note: 'Matches notes that must include “guitar” and must not include “drum”. Other words are optional (OR-style).',
-  },
-  {
-    kind: 'filters',
-    title: 'Artist contains text',
-    queryShort: 'ar:goldie',
-    queryLong: 'artist:goldie',
-    note: 'Matches notes whose artist normalizes to contain “goldie”.',
-  },
-  {
-    kind: 'filters',
-    title: 'Quoted multi-word value',
-    queryShort: 'ar:"aes dana"',
-    queryLong: 'artist:"aes dana"',
-    note: 'Matches notes whose artist is the full phrase “aes dana”; spaces inside quotes stay in the value. Accent marks are folded when matching.',
-  },
-  {
-    kind: 'filters',
-    title: 'Exclude a filter',
-    queryShort: '-g:metal',
-    queryLong: '-genre:metal',
-    note: 'Excludes notes that match this structured filter (genre contains “metal”). This is not the same as −metal, which searches for the word “metal” anywhere in searchable text.',
-  },
-  {
-    kind: 'filters',
-    title: 'Combine filters and keywords',
-    queryShort: 'ny:2024 g:jazz live',
-    queryLong: 'noteyear:2024 genre:jazz live',
-    note: 'Note created on 2024, genre jazz, and the word “live” as an optional term.',
-  },
-  {
-    kind: 'filters',
-    title: 'Operators, keywords, and filters',
-    queryShort: '+chorus +pad -sidechain g:ambient c:n m:y',
-    queryLong: '+chorus +pad -sidechain genre:ambient compilation:no mix:yes',
-    note: 'Must include “chorus” and “pad”, must not include “sidechain”, genre ambient, non-compilation releases (c:n / compilation:no), and mix tracks (m:y / mix:yes). Short booleans use y or n; long booleans use yes or no.',
-  },
-];
-
 function splitShortLongAliases(aliases: readonly string[]): { short: string; long: string } {
   if (aliases.length === 0) {
     return { short: '—', long: '—' };
@@ -158,6 +72,8 @@ function splitShortLongAliases(aliases: readonly string[]): { short: string; lon
 type FilterReferenceTableProps = {
   fields: readonly SearchTagField[];
   aliasMap: ReadonlyMap<SearchTagField, readonly string[]>;
+  fieldLabels: HelpContent['fieldLabels'];
+  tableHeaders: HelpContent['filterTableHeaders'];
   isDark: boolean;
   labelColor: string;
   captionColor: string;
@@ -175,6 +91,8 @@ function FilterTableSection({
   category,
   fields,
   aliasMap,
+  fieldLabels,
+  tableHeaders,
   isDark,
   labelColor,
   captionColor,
@@ -199,6 +117,8 @@ function FilterTableSection({
       <FilterReferenceTable
         fields={fields}
         aliasMap={aliasMap}
+        fieldLabels={fieldLabels}
+        tableHeaders={tableHeaders}
         isDark={isDark}
         labelColor={labelColor}
         captionColor={captionColor}
@@ -216,6 +136,8 @@ function FilterTableSection({
 function FilterReferenceTable({
   fields,
   aliasMap,
+  fieldLabels,
+  tableHeaders,
   isDark,
   labelColor,
   captionColor,
@@ -239,7 +161,7 @@ function FilterReferenceTable({
             allowFontScaling={false}
             maxFontSizeMultiplier={1}
             style={[styles.filterTableHeaderLabel, { color: headerText }]}>
-            Filter
+            {tableHeaders.filter}
           </ThemedText>
         </View>
         <View style={styles.filterTableShortAliasCol}>
@@ -248,7 +170,7 @@ function FilterReferenceTable({
             allowFontScaling={false}
             maxFontSizeMultiplier={1}
             style={[styles.filterTableHeaderLabel, { color: headerText }]}>
-            Short
+            {tableHeaders.short}
           </ThemedText>
         </View>
         <View style={styles.filterTableLongAliasCol}>
@@ -257,7 +179,7 @@ function FilterReferenceTable({
             allowFontScaling={false}
             maxFontSizeMultiplier={1}
             style={[styles.filterTableHeaderLabel, { color: headerText }]}>
-            Long
+            {tableHeaders.long}
           </ThemedText>
         </View>
       </View>
@@ -280,7 +202,7 @@ function FilterReferenceTable({
               !isLastRow && { borderBottomWidth: 1, borderBottomColor: tableBorderColor },
             ]}>
             <ThemedText type="small" style={[styles.filterTableFilterCell, { color: labelColor }]}>
-              {FIELD_LABELS[field]}
+              {fieldLabels[field]}
             </ThemedText>
             <View style={styles.filterTableShortAliasCol}>
               <ThemedText
@@ -334,194 +256,58 @@ function parseRouteParam(value: string | string[] | undefined): string | undefin
   return Array.isArray(value) ? value[0] : value;
 }
 
-function AboutSparkaeBody({ captionColor }: { captionColor: string }) {
-  const emphasis = (text: string) => (
-    <ThemedText type="smallBold" style={{ color: captionColor }}>
-      {text}
-    </ThemedText>
-  );
-
+function HelpRichBody({
+  paragraphs,
+  color,
+  introStyle,
+}: {
+  paragraphs: HelpRichParagraphs;
+  color: string;
+  introStyle?: object;
+}) {
   return (
     <>
-      <ThemedText type="small" style={{ color: captionColor }}>
-        {emphasis('Sparkae')} helps music producers, sound professionals, and curious listeners keep{' '}
-        {emphasis('musical creativity')} within reach.
-      </ThemedText>
-      <ThemedText type="small" style={{ color: captionColor }}>
-        Turn sparks of inspiration — Tracks, Gigs, References, etc. — into {emphasis('structured text notes')}: each one
-        can describe a{' '}
-        {emphasis('musical event')} that matters to you in {emphasis('plain language')}, plus free comments for anything
-        else on your mind.
-      </ThemedText>
-      <ThemedText type="small" style={{ color: captionColor }}>
-        When you need to act on a feeling or a direction, {emphasis('structured search and filters')} bring the right
-        notes back fast. Re-reading those notes can reignite your creative momentum.
-      </ThemedText>
+      {paragraphs.map((segments, index) => (
+        <RichTextParagraph
+          key={index}
+          segments={segments}
+          color={color}
+          introStyle={index === 0 ? introStyle : undefined}
+        />
+      ))}
     </>
   );
 }
 
-function CaptureHelpRequiredFieldsBody({ bodyColor }: { bodyColor: string }) {
-  const sectionLabel = (text: string) => (
-    <ThemedText type="smallBold" style={{ color: bodyColor }}>
-      {text}
-    </ThemedText>
-  );
-
+function HelpBulletList({
+  bullets,
+  leadColor,
+  bodyColor,
+}: {
+  bullets: readonly HelpBulletItem[];
+  leadColor: string;
+  bodyColor: string;
+}) {
   return (
     <>
-      <ThemedText type="small" style={{ color: bodyColor }}>
-        {sectionLabel('TRACK INFO')} — Artist, Album, Title, and Genre are all required.
-      </ThemedText>
-      <ThemedText type="small" style={{ color: bodyColor }}>
-        {sectionLabel('MUSICAL EVENT')} — Description is required and is the heart of the note: describe the
-        musical moment in your own words. Start Time and End Time are required too (mm:ss or hh:mm:ss format; end
-        time must be after start time).
-      </ThemedText>
-      <ThemedText type="small" style={{ color: bodyColor }}>
-        Tap the{' '}
-        <ThemedText type="smallBold" style={{ color: bodyColor }}>
-          Save button
-        </ThemedText>{' '}
-        to validate your note. Errors show under the field. The Save button stays inactive until every required value is
-        valid.
-      </ThemedText>
-    </>
-  );
-}
-
-function CaptureHelpOptionalDetailsBody({ bodyColor }: { bodyColor: string }) {
-  const sectionLabel = (text: string) => (
-    <ThemedText type="smallBold" style={{ color: bodyColor }}>
-      {text}
-    </ThemedText>
-  );
-
-  return (
-    <>
-      <ThemedText type="small" style={{ color: bodyColor }}>
-        Open {sectionLabel('OPTIONAL DETAILS')} for track number, duration, tempo (BPM), label, year,
-        compilation/mix flags, and comments. None of these block saving.
-      </ThemedText>
-      <ThemedText type="small" style={{ color: bodyColor }}>
-        Comments is for extra context (gear, session notes, reminders) — not the musical event itself.
-      </ThemedText>
-      <ThemedText type="small" style={{ color: bodyColor }}>
-        If the first save was rushed, you can open the note again later and fill in{' '}
-        <ThemedText type="smallBold" style={{ color: bodyColor }}>
-          optional details
-        </ThemedText>{' '}
-        when you have more time.
-      </ThemedText>
-    </>
-  );
-}
-
-function CaptureHelpEditNoteBody({ bodyColor }: { bodyColor: string }) {
-  const emphasis = (text: string) => (
-    <ThemedText type="smallBold" style={{ color: bodyColor }}>
-      {text}
-    </ThemedText>
-  );
-
-  return (
-    <>
-      <ThemedText type="small" style={{ color: bodyColor }}>
-        You do not need to finish a note in one sitting. When time is tight, save with the {emphasis('required fields')}{' '}
-        and the {emphasis('musical event description')} — that is already the essence of the note.
-      </ThemedText>
-      <ThemedText type="small" style={{ color: bodyColor }}>
-        Later, open the same note from Home, Search, or Note detail, tap the {emphasis('Edit button')} at the bottom of
-        the screen, and on the {emphasis('Edit Note')} screen add {emphasis('optional details')} or refine what you wrote.
-      </ThemedText>
-      <ThemedText type="small" style={{ color: bodyColor }}>
-        Because {emphasis('Sparkae')} lives on your phone, a {emphasis('quick capture')} on the move — even a couple of
-        minutes on a commute with headphones — is enough to hold the idea. A {emphasis('calmer moment')} is the right time
-        to {emphasis('complete and polish')} the note.
-      </ThemedText>
-    </>
-  );
-}
-
-function CaptureHelpTipsBody({ bodyColor }: { bodyColor: string }) {
-  const emphasis = (text: string) => (
-    <ThemedText type="smallBold" style={{ color: bodyColor }}>
-      {text}
-    </ThemedText>
-  );
-
-  return (
-    <>
-      <ThemedText type="small" style={{ color: bodyColor }}>
-        {emphasis('Autocompletion')} suggests values for artist, album, title, genre, and label based on notes you
-        have already saved.
-      </ThemedText>
-      <ThemedText type="small" style={{ color: bodyColor }}>
-        {emphasis('Sparkae')} remains fully operational without network or Wi‑Fi. You can {emphasis('capture')} and save
-        notes {emphasis('locally')} on your smartphone.
-      </ThemedText>
-      <ThemedText type="small" style={{ color: bodyColor }}>
-        Use the {emphasis('Help')} icon in the {emphasis('Capture')} header to reopen this section anytime.
-      </ThemedText>
-    </>
-  );
-}
-
-function BackupTransferHelpBody({ captionColor }: { captionColor: string }) {
-  const emphasis = (text: string) => (
-    <ThemedText type="smallBold" style={{ color: captionColor }}>
-      {text}
-    </ThemedText>
-  );
-
-  return (
-    <>
-      <ThemedText type="small" style={{ color: captionColor }}>
-        Your notes are stored {emphasis('locally')} on your smartphone. {emphasis('Export CSV')} and{' '}
-        {emphasis('Import CSV')} on the {emphasis('System > Database')} page let you back up, move, or share your library as a
-        file.
-      </ThemedText>
-      <ThemedText type="small" style={{ color: captionColor }}>
-        Use {emphasis('Export CSV')} to save all notes to a file you can archive, send to another device, or share with
-        another Sparkae user.
-      </ThemedText>
-      <ThemedText type="small" style={{ color: captionColor }}>
-        Use {emphasis('Import CSV')} to load notes from a file — for example after switching phones or receiving a library
-        from someone else. The file must match Sparkae{"'"}s CSV format; invalid rows are rejected and nothing is
-        written until validation passes.
-      </ThemedText>
-    </>
-  );
-}
-
-function CaptureHelpIntro({ captionColor }: { captionColor: string }) {
-  const emphasis = (text: string) => (
-    <ThemedText type="smallBold" style={{ color: captionColor }}>
-      {text}
-    </ThemedText>
-  );
-
-  return (
-    <>
-      <ThemedText type="small" style={[styles.searchHelpIntro, { color: captionColor }]}>
-        {emphasis('Capture')} turns a {emphasis('musical event')} that caught your attention into a{' '}
-        {emphasis('structured text note')}: a sound, a mood, a musical phrase, or a technique you noticed in a
-        track and would like to draw on for inspiration in a future studio session.
-      </ThemedText>
-      <ThemedText type="small" style={{ color: captionColor }}>
-        Describe it in {emphasis('natural language')}, using your own musical or technical vocabulary, and enrich
-        your notes over time.
-      </ThemedText>
-      <ThemedText type="small" style={{ color: captionColor }}>
-        When you start a studio session — with a vague idea, a rough draft of a project, or simply the desire to
-        program a rhythm or a synth preset — {emphasis('Search in Sparkae')} brings up your previous notes using a
-        few relevant keywords, sparking your creativity.
-      </ThemedText>
+      {bullets.map((bullet) => (
+        <View key={bullet.lead}>
+          <ThemedText type="smallBold" style={[styles.bulletLead, { color: leadColor }]}>
+            {bullet.lead}
+          </ThemedText>
+          <ThemedText type="small" style={[styles.bulletBody, { color: bodyColor }]}>
+            {bullet.body}
+          </ThemedText>
+        </View>
+      ))}
     </>
   );
 }
 
 export function HelpScreen() {
+  const { t } = useTranslation();
+  const help = useHelpContent();
+  const searchTagGroups = getSearchHelpTagGroups(help);
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const isDark = useColorScheme() === 'dark';
@@ -841,15 +627,15 @@ export function HelpScreen() {
             <Pressable
               onPress={handleHelpBack}
               accessibilityRole="button"
-              accessibilityLabel="Back"
+              accessibilityLabel={t('common.back')}
               hitSlop={12}
               style={({ pressed }) => [styles.headerBack, pressed ? styles.headerBackPressed : null]}>
               <SystemChevronDisc direction="back" mainColor={mainColor.mainColor} appearance="subPage" />
-              <ThemedText style={styles.headerBackLabel}>Back</ThemedText>
+              <ThemedText style={styles.headerBackLabel}>{t('common.back')}</ThemedText>
             </Pressable>
           ) : null}
           <ThemedText style={styles.headerTitle} pointerEvents="none">
-            Help
+            {t('help.title')}
           </ThemedText>
         </View>
       </View>
@@ -862,14 +648,14 @@ export function HelpScreen() {
               onPress={toggleAboutSparkae}
               accessibilityRole="button"
               accessibilityState={{ expanded: aboutSparkaeExpanded }}
-              accessibilityLabel="About Sparkae">
+              accessibilityLabel={help.accessibility.aboutSparkae}>
               <View
                 ref={aboutSparkaeHeaderRef}
                 style={[styles.accordionParentHeader, { backgroundColor: matchingCard.band }]}>
                 <ThemedText
                   type="smallBold"
                   style={[styles.parentBlockTitle, { color: matchingCard.artistText }]}>
-                  ABOUT SPARKAE
+                  {help.sections.aboutSparkae.title}
                 </ThemedText>
                 <Ionicons
                   name={aboutSparkaeExpanded ? 'chevron-down' : 'chevron-forward'}
@@ -882,7 +668,7 @@ export function HelpScreen() {
             </Pressable>
             {aboutSparkaeExpanded ? (
               <View style={[styles.sectionBody, { backgroundColor: matchingCard.background }]}>
-                <AboutSparkaeBody captionColor={matchingCard.captionText} />
+                <HelpRichBody paragraphs={help.sections.aboutSparkae.paragraphs} color={matchingCard.captionText} />
               </View>
             ) : null}
           </ThemedView>
@@ -894,14 +680,14 @@ export function HelpScreen() {
               onPress={toggleCapture}
               accessibilityRole="button"
               accessibilityState={{ expanded: captureExpanded }}
-              accessibilityLabel="Capture notes help">
+              accessibilityLabel={help.accessibility.captureNotesHelp}>
               <View
                 ref={captureHelpHeaderRef}
                 style={[styles.accordionParentHeader, { backgroundColor: matchingCard.band }]}>
                 <ThemedText
                   type="smallBold"
                   style={[styles.parentBlockTitle, { color: matchingCard.artistText }]}>
-                  CAPTURE NOTES
+                  {help.sections.captureNotes.title}
                 </ThemedText>
                 <Ionicons
                   name={captureExpanded ? 'chevron-down' : 'chevron-forward'}
@@ -914,14 +700,18 @@ export function HelpScreen() {
             </Pressable>
             {captureExpanded ? (
               <View style={[styles.searchHelpInner, { backgroundColor: matchingCard.background }]}>
-                <CaptureHelpIntro captionColor={matchingCard.captionText} />
+                <HelpRichBody
+                  paragraphs={help.sections.captureNotes.intro}
+                  color={matchingCard.captionText}
+                  introStyle={styles.searchHelpIntro}
+                />
 
                 <View style={[styles.nestedAccordion, { borderColor: mainColor.mainColorAccentMidBorder }]}>
                   <Pressable
                     onPress={() => toggleCaptureSubsection('requiredFields')}
                     accessibilityRole="button"
                     accessibilityState={{ expanded: captureSubsectionOpen.requiredFields }}
-                    accessibilityLabel="Required fields">
+                    accessibilityLabel={help.accessibility.requiredFields}>
                     <View
                       ref={(node) => {
                         captureSubsectionHeaderRefs.current.requiredFields = node;
@@ -930,7 +720,7 @@ export function HelpScreen() {
                       <ThemedText
                         type="smallBold"
                         style={[styles.nestedAccordionTitle, { color: matchingCard.artistText }]}>
-                        Required Fields
+                        {help.sections.captureNotes.subsections.requiredFields.title}
                       </ThemedText>
                       <Ionicons
                         name={captureSubsectionOpen.requiredFields ? 'chevron-down' : 'chevron-forward'}
@@ -948,7 +738,10 @@ export function HelpScreen() {
                         styles.searchHelpSubsectionBody,
                         { backgroundColor: nestedAccordionBodyBg },
                       ]}>
-                      <CaptureHelpRequiredFieldsBody bodyColor={recentCaptionColor} />
+                      <HelpRichBody
+                        paragraphs={help.sections.captureNotes.subsections.requiredFields.paragraphs}
+                        color={recentCaptionColor}
+                      />
                     </View>
                   ) : null}
                 </View>
@@ -958,7 +751,7 @@ export function HelpScreen() {
                     onPress={() => toggleCaptureSubsection('optionalDetails')}
                     accessibilityRole="button"
                     accessibilityState={{ expanded: captureSubsectionOpen.optionalDetails }}
-                    accessibilityLabel="Optional details">
+                    accessibilityLabel={help.accessibility.optionalDetails}>
                     <View
                       ref={(node) => {
                         captureSubsectionHeaderRefs.current.optionalDetails = node;
@@ -967,7 +760,7 @@ export function HelpScreen() {
                       <ThemedText
                         type="smallBold"
                         style={[styles.nestedAccordionTitle, { color: matchingCard.artistText }]}>
-                        Optional Details
+                        {help.sections.captureNotes.subsections.optionalDetails.title}
                       </ThemedText>
                       <Ionicons
                         name={captureSubsectionOpen.optionalDetails ? 'chevron-down' : 'chevron-forward'}
@@ -985,7 +778,10 @@ export function HelpScreen() {
                         styles.searchHelpSubsectionBody,
                         { backgroundColor: nestedAccordionBodyBg },
                       ]}>
-                      <CaptureHelpOptionalDetailsBody bodyColor={recentCaptionColor} />
+                      <HelpRichBody
+                        paragraphs={help.sections.captureNotes.subsections.optionalDetails.paragraphs}
+                        color={recentCaptionColor}
+                      />
                     </View>
                   ) : null}
                 </View>
@@ -995,7 +791,7 @@ export function HelpScreen() {
                     onPress={() => toggleCaptureSubsection('editMode')}
                     accessibilityRole="button"
                     accessibilityState={{ expanded: captureSubsectionOpen.editMode }}
-                    accessibilityLabel="Edit a note">
+                    accessibilityLabel={help.accessibility.editNote}>
                     <View
                       ref={(node) => {
                         captureSubsectionHeaderRefs.current.editMode = node;
@@ -1004,7 +800,7 @@ export function HelpScreen() {
                       <ThemedText
                         type="smallBold"
                         style={[styles.nestedAccordionTitle, { color: matchingCard.artistText }]}>
-                        Edit a Note
+                        {help.sections.captureNotes.subsections.editNote.title}
                       </ThemedText>
                       <Ionicons
                         name={captureSubsectionOpen.editMode ? 'chevron-down' : 'chevron-forward'}
@@ -1022,7 +818,10 @@ export function HelpScreen() {
                         styles.searchHelpSubsectionBody,
                         { backgroundColor: nestedAccordionBodyBg },
                       ]}>
-                      <CaptureHelpEditNoteBody bodyColor={recentCaptionColor} />
+                      <HelpRichBody
+                        paragraphs={help.sections.captureNotes.subsections.editNote.paragraphs}
+                        color={recentCaptionColor}
+                      />
                     </View>
                   ) : null}
                 </View>
@@ -1032,7 +831,7 @@ export function HelpScreen() {
                     onPress={() => toggleCaptureSubsection('tips')}
                     accessibilityRole="button"
                     accessibilityState={{ expanded: captureSubsectionOpen.tips }}
-                    accessibilityLabel="Tips">
+                    accessibilityLabel={help.accessibility.tips}>
                     <View
                       ref={(node) => {
                         captureSubsectionHeaderRefs.current.tips = node;
@@ -1041,7 +840,7 @@ export function HelpScreen() {
                       <ThemedText
                         type="smallBold"
                         style={[styles.nestedAccordionTitle, { color: matchingCard.artistText }]}>
-                        Tips
+                        {help.sections.captureNotes.subsections.tips.title}
                       </ThemedText>
                       <Ionicons
                         name={captureSubsectionOpen.tips ? 'chevron-down' : 'chevron-forward'}
@@ -1059,7 +858,10 @@ export function HelpScreen() {
                         styles.searchHelpSubsectionBody,
                         { backgroundColor: nestedAccordionBodyBg },
                       ]}>
-                      <CaptureHelpTipsBody bodyColor={recentCaptionColor} />
+                      <HelpRichBody
+                        paragraphs={help.sections.captureNotes.subsections.tips.paragraphs}
+                        color={recentCaptionColor}
+                      />
                     </View>
                   ) : null}
                 </View>
@@ -1073,14 +875,14 @@ export function HelpScreen() {
               onPress={toggleSearchHelp}
               accessibilityRole="button"
               accessibilityState={{ expanded: searchHelpExpanded }}
-              accessibilityLabel="Search for notes help">
+              accessibilityLabel={help.accessibility.searchNotesHelp}>
               <View
                 ref={searchHelpHeaderRef}
                 style={[styles.accordionParentHeader, { backgroundColor: matchingCard.band }]}>
                 <ThemedText
                   type="smallBold"
                   style={[styles.parentBlockTitle, { color: matchingCard.artistText }]}>
-                  SEARCH FOR NOTES
+                  {help.sections.searchForNotes.title}
                 </ThemedText>
                 <Ionicons
                   name={searchHelpExpanded ? 'chevron-down' : 'chevron-forward'}
@@ -1094,9 +896,7 @@ export function HelpScreen() {
             {searchHelpExpanded ? (
               <View style={[styles.searchHelpInner, { backgroundColor: matchingCard.background }]}>
                 <ThemedText type="small" style={[styles.searchHelpIntro, { color: matchingCard.captionText }]}>
-                  Search combines free-text tokens with optional structured filters. Tokens match in a forgiving way
-                  (accents folded, case-insensitive). Several optional words act like OR: a note matches if any of them
-                  hit, unless you use + or − operators.
+                  {help.sections.searchForNotes.intro}
                 </ThemedText>
 
                 <View style={[styles.nestedAccordion, { borderColor: mainColor.mainColorAccentMidBorder }]}>
@@ -1104,7 +904,7 @@ export function HelpScreen() {
                     onPress={() => toggleSubsection('operators')}
                     accessibilityRole="button"
                     accessibilityState={{ expanded: subsectionOpen.operators }}
-                    accessibilityLabel="Operators and quotes">
+                    accessibilityLabel={help.accessibility.operatorsAndQuotes}>
                     <View
                       ref={(node) => {
                         subsectionHeaderRefs.current.operators = node;
@@ -1113,7 +913,7 @@ export function HelpScreen() {
                       <ThemedText
                         type="smallBold"
                         style={[styles.nestedAccordionTitle, { color: matchingCard.artistText }]}>
-                        Operators & Quotes
+                        {help.sections.searchForNotes.subsections.operators.title}
                       </ThemedText>
                       <Ionicons
                         name={subsectionOpen.operators ? 'chevron-down' : 'chevron-forward'}
@@ -1126,38 +926,11 @@ export function HelpScreen() {
                   </Pressable>
                   {subsectionOpen.operators ? (
                     <View style={[styles.nestedAccordionBody, styles.searchHelpSubsectionBody, { backgroundColor: nestedAccordionBodyBg }]}>
-                      <ThemedText type="smallBold" style={[styles.bulletLead, { color: recentCard.valueText }]}>
-                        Plain word
-                      </ThemedText>
-                      <ThemedText type="small" style={[styles.bulletBody, { color: recentCaptionColor }]}>
-                        Optional match (OR with other plain words).
-                      </ThemedText>
-                      <ThemedText type="smallBold" style={[styles.bulletLead, { color: recentCard.valueText }]}>
-                        +word
-                      </ThemedText>
-                      <ThemedText type="small" style={[styles.bulletBody, { color: recentCaptionColor }]}>
-                        Required: the note must contain this word somewhere in searchable text.
-                      </ThemedText>
-                      <ThemedText type="smallBold" style={[styles.bulletLead, { color: recentCard.valueText }]}>
-                        −word
-                      </ThemedText>
-                      <ThemedText type="small" style={[styles.bulletBody, { color: recentCaptionColor }]}>
-                        Excluded: the note must not contain this word.
-                      </ThemedText>
-                      <ThemedText type="smallBold" style={[styles.bulletLead, { color: recentCard.valueText }]}>
-                        &quot;some words&quot;
-                      </ThemedText>
-                      <ThemedText type="small" style={[styles.bulletBody, { color: recentCaptionColor }]}>
-                        Double quotes group spaces: only text inside quotes is one token. Close every opening quote or
-                        you will see a reminder warning.
-                      </ThemedText>
-                      <ThemedText type="smallBold" style={[styles.bulletLead, { color: recentCard.valueText }]}>
-                        filter:value
-                      </ThemedText>
-                      <ThemedText type="small" style={[styles.bulletBody, { color: recentCaptionColor }]}>
-                        Structured filter: alias (short or long), colon, then value. Prefix +filter:value or −filter:value
-                        to require or exclude that match.
-                      </ThemedText>
+                      <HelpBulletList
+                        bullets={help.sections.searchForNotes.subsections.operators.bullets}
+                        leadColor={recentCard.valueText}
+                        bodyColor={recentCaptionColor}
+                      />
                     </View>
                   ) : null}
                 </View>
@@ -1168,7 +941,7 @@ export function HelpScreen() {
                       onPress={() => toggleSubsection('filters')}
                       accessibilityRole="button"
                       accessibilityState={{ expanded: subsectionOpen.filters }}
-                      accessibilityLabel="Filters">
+                      accessibilityLabel={help.accessibility.filters}>
                       <View
                         ref={(node) => {
                           subsectionHeaderRefs.current.filters = node;
@@ -1177,7 +950,7 @@ export function HelpScreen() {
                         <ThemedText
                           type="smallBold"
                           style={[styles.nestedAccordionTitle, { color: matchingCard.artistText }]}>
-                          Filters
+                          {help.sections.searchForNotes.subsections.filters.title}
                         </ThemedText>
                         <Ionicons
                           name={subsectionOpen.filters ? 'chevron-down' : 'chevron-forward'}
@@ -1190,30 +963,26 @@ export function HelpScreen() {
                     </Pressable>
                     {subsectionOpen.filters ? (
                       <View style={[styles.nestedAccordionBody, styles.filtersSubsectionBody, { backgroundColor: nestedAccordionBodyBg }]}>
-                        <ThemedText
-                          type="small"
-                          style={[styles.sectionIntro, styles.filtersAlignedText, { color: recentCaptionColor }]}>
-                          Every supported filter is listed below with short and long aliases. Values are normalized like
-                          plain tokens unless noted.
-                        </ThemedText>
-                        <ThemedText type="small" style={[styles.filtersAlignedText, { color: recentCaptionColor }]}>
-                          Accent-insensitive text. Multi-word values: wrap in double quotes, e.g.
-                          title:&quot;it&apos;s my life&quot;.
-                        </ThemedText>
-                        <ThemedText type="small" style={[styles.filtersAlignedText, { color: recentCaptionColor }]}>
-                          Boolean filters (Compilation, Mix): short aliases (c, m) accept y or n; long aliases accept
-                          yes or no.
-                        </ThemedText>
-                        <ThemedText type="small" style={[styles.filtersAlignedText, { color: recentCaptionColor }]}>
-                          Time filters (Start time, End time, Duration): use hh:mm:ss in search (e.g. 01:05:30). While
-                          capturing a note, mm:ss entry is also accepted; values are stored as hh:mm:ss.
-                        </ThemedText>
-                        {SEARCH_HELP_TAG_GROUPS.map((group) => (
+                        {help.sections.searchForNotes.subsections.filters.introParagraphs.map((paragraph, index) => (
+                          <ThemedText
+                            key={index}
+                            type="small"
+                            style={[
+                              index === 0 ? styles.sectionIntro : null,
+                              styles.filtersAlignedText,
+                              { color: recentCaptionColor },
+                            ]}>
+                            {paragraph}
+                          </ThemedText>
+                        ))}
+                        {searchTagGroups.map((group) => (
                           <FilterTableSection
                             key={group.category}
                             category={group.category}
                             fields={group.fields}
                             aliasMap={aliasMap}
+                            fieldLabels={help.fieldLabels}
+                            tableHeaders={help.filterTableHeaders}
                             isDark={isDark}
                             labelColor={recentCard.valueText}
                             captionColor={recentCaptionColor}
@@ -1233,7 +1002,7 @@ export function HelpScreen() {
                     onPress={() => toggleSubsection('examples')}
                     accessibilityRole="button"
                     accessibilityState={{ expanded: subsectionOpen.examples }}
-                    accessibilityLabel="Examples">
+                    accessibilityLabel={help.accessibility.examples}>
                     <View
                       ref={(node) => {
                         subsectionHeaderRefs.current.examples = node;
@@ -1242,7 +1011,7 @@ export function HelpScreen() {
                       <ThemedText
                         type="smallBold"
                         style={[styles.nestedAccordionTitle, { color: matchingCard.artistText }]}>
-                        Examples
+                        {help.sections.searchForNotes.subsections.examples.title}
                       </ThemedText>
                       <Ionicons
                         name={subsectionOpen.examples ? 'chevron-down' : 'chevron-forward'}
@@ -1255,12 +1024,12 @@ export function HelpScreen() {
                   </Pressable>
                   {subsectionOpen.examples ? (
                     <View style={[styles.nestedAccordionBody, styles.searchHelpSubsectionBody, { backgroundColor: nestedAccordionBodyBg }]}>
-                      {EXAMPLE_QUERIES.map((ex, index) => (
+                      {help.exampleQueries.map((ex, index) => (
                         <View
                           key={ex.title}
                           style={[
                             styles.exampleBlock,
-                            index < EXAMPLE_QUERIES.length - 1
+                            index < help.exampleQueries.length - 1
                               ? { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: mainColor.mainColorAccentMidBorder }
                               : null,
                           ]}>
@@ -1286,7 +1055,7 @@ export function HelpScreen() {
                               <ThemedText
                                 type="small"
                                 style={[styles.exampleFilterKind, { color: recentCaptionColor }]}>
-                                Short filter
+                                {help.examples.shortFilter}
                               </ThemedText>
                               <ThemedText
                                 type="small"
@@ -1301,7 +1070,7 @@ export function HelpScreen() {
                                   styles.exampleFilterKindSpaced,
                                   { color: recentCaptionColor },
                                 ]}>
-                                Long filter
+                                {help.examples.longFilter}
                               </ThemedText>
                               <ThemedText
                                 type="small"
@@ -1325,7 +1094,7 @@ export function HelpScreen() {
                     onPress={() => toggleSubsection('troubleshooting')}
                     accessibilityRole="button"
                     accessibilityState={{ expanded: subsectionOpen.troubleshooting }}
-                    accessibilityLabel="Troubleshooting">
+                    accessibilityLabel={help.accessibility.troubleshooting}>
                     <View
                       ref={(node) => {
                         subsectionHeaderRefs.current.troubleshooting = node;
@@ -1334,7 +1103,7 @@ export function HelpScreen() {
                       <ThemedText
                         type="smallBold"
                         style={[styles.nestedAccordionTitle, { color: matchingCard.artistText }]}>
-                        Troubleshooting
+                        {help.sections.searchForNotes.subsections.troubleshooting.title}
                       </ThemedText>
                       <Ionicons
                         name={subsectionOpen.troubleshooting ? 'chevron-down' : 'chevron-forward'}
@@ -1347,26 +1116,11 @@ export function HelpScreen() {
                   </Pressable>
                   {subsectionOpen.troubleshooting ? (
                     <View style={[styles.nestedAccordionBody, styles.searchHelpSubsectionBody, { backgroundColor: nestedAccordionBodyBg }]}>
-                      <ThemedText type="smallBold" style={[styles.bulletLead, { color: recentCard.valueText }]}>
-                        Unknown filter
-                      </ThemedText>
-                      <ThemedText type="small" style={[styles.bulletBody, { color: recentCaptionColor }]}>
-                        If the alias is not in the list above, the parser shows “Unknown filter: …” and skips that
-                        token.
-                      </ThemedText>
-                      <ThemedText type="smallBold" style={[styles.bulletLead, { color: recentCard.valueText }]}>
-                        Invalid boolean
-                      </ThemedText>
-                      <ThemedText type="small" style={[styles.bulletBody, { color: recentCaptionColor }]}>
-                        compilation/mix only accept yes/no; c/m only accept y/n. Anything else yields a warning and the
-                        token is ignored.
-                      </ThemedText>
-                      <ThemedText type="smallBold" style={[styles.bulletLead, { color: recentCard.valueText }]}>
-                        Incomplete filter
-                      </ThemedText>
-                      <ThemedText type="small" style={[styles.bulletBody, { color: recentCaptionColor }]}>
-                        A token like ar: with no value yet is ignored until you finish typing the value.
-                      </ThemedText>
+                      <HelpBulletList
+                        bullets={help.sections.searchForNotes.subsections.troubleshooting.bullets}
+                        leadColor={recentCard.valueText}
+                        bodyColor={recentCaptionColor}
+                      />
                     </View>
                   ) : null}
                 </View>
@@ -1381,14 +1135,14 @@ export function HelpScreen() {
               onPress={toggleBackupTransfer}
               accessibilityRole="button"
               accessibilityState={{ expanded: backupTransferExpanded }}
-              accessibilityLabel="Backup and transfer help">
+              accessibilityLabel={help.accessibility.backupTransferHelp}>
               <View
                 ref={backupTransferHeaderRef}
                 style={[styles.accordionParentHeader, { backgroundColor: matchingCard.band }]}>
                 <ThemedText
                   type="smallBold"
                   style={[styles.parentBlockTitle, { color: matchingCard.artistText }]}>
-                  BACKUP & TRANSFER
+                  {help.sections.backupTransfer.title}
                 </ThemedText>
                 <Ionicons
                   name={backupTransferExpanded ? 'chevron-down' : 'chevron-forward'}
@@ -1401,7 +1155,7 @@ export function HelpScreen() {
             </Pressable>
             {backupTransferExpanded ? (
               <View style={[styles.sectionBody, { backgroundColor: matchingCard.background }]}>
-                <BackupTransferHelpBody captionColor={matchingCard.captionText} />
+                <HelpRichBody paragraphs={help.sections.backupTransfer.paragraphs} color={matchingCard.captionText} />
               </View>
             ) : null}
           </ThemedView>

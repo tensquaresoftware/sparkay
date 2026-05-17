@@ -103,7 +103,7 @@ development_status:
   v1-24-show-inspiration-spark-when-search-matches: done
   v1-25-add-structured-search-tags-with-quoted-values: done
   v1-25b-android-structured-search-parity-qa: backlog
-  v1-26-add-multilingual-support-i18n-foundations: ready-for-dev
+  v1-26-add-multilingual-support-i18n-foundations: in-progress
   v1-27-optimize-search-performance-on-large-datasets: done
   v1-28-add-help-screen-with-search-reference: done
   v1-29-structure-system-hub-with-settings-database-debug-subpages: done

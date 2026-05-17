@@ -1,6 +1,7 @@
 import { Tabs, useRouter } from 'expo-router';
 import React from 'react';
-import { Platform } from 'react-native';
+import { Platform, Text, type TextProps } from 'react-native';
+import type { BottomTabNavigationOptions } from '@react-navigation/bottom-tabs';
 
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { Ionicons } from '@expo/vector-icons';
@@ -10,6 +11,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AppTabBar } from '@/components/app-tab-bar';
 import { Colors, Spacing, UIColors } from '@/constants/theme';
 import { useMainColor } from '@/hooks/use-main-color';
+import { useTranslation } from '@/i18n/use-translation';
 import { APP_ROUTES } from '@/shared/constants/app-routes';
 
 /** Pop System stack to hub when leaving the tab from Settings — avoids a one-frame Settings flash on return. */
@@ -17,13 +19,44 @@ const SETTINGS_ROUTE = 'settings';
 
 const TAB_BAR_BASE_HEIGHT = Platform.OS === 'ios' ? 43 : 47;
 
+/** Fits long FR labels (e.g. RECHERCHE) in five equal tab slots without ellipsis. */
+const TAB_BAR_LABEL_FONT_SIZE = 9;
+
+/** Default tab item padding in React Navigation (`tabVerticalUiKit`) is 5 — we tighten it. */
+const TAB_ITEM_PADDING_VERTICAL = 2;
+const TAB_ITEM_PADDING_HORIZONTAL = 0;
+
 /** help-circle and cog read smaller than home/create/sparkles at the same pt size. */
 const TAB_ICON_SIZE_BOOST_BY_ROUTE: Partial<Record<string, number>> = {
-  [APP_ROUTES.help]: 3,
-  [APP_ROUTES.tools]: 3,
+  [APP_ROUTES.help]: 2,
+  [APP_ROUTES.tools]: 2,
 };
 
+const TAB_ICON_MAX_SIZE = 23;
+
+type TabBarLabelProps = Parameters<NonNullable<BottomTabNavigationOptions['tabBarLabel']>>[0];
+
+function AppTabBarLabel({ color, children }: TabBarLabelProps) {
+  const labelProps: TextProps = {
+    numberOfLines: 1,
+    adjustsFontSizeToFit: true,
+    minimumFontScale: 0.75,
+    allowFontScaling: false,
+    style: {
+      color,
+      fontSize: TAB_BAR_LABEL_FONT_SIZE,
+      lineHeight: TAB_BAR_LABEL_FONT_SIZE + 2,
+      marginTop: Spacing.half,
+      width: '100%',
+      textAlign: 'center',
+    },
+  };
+
+  return <Text {...labelProps}>{children}</Text>;
+}
+
 export default function AppTabs() {
+  const { t } = useTranslation();
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const mainColor = useMainColor();
@@ -50,17 +83,24 @@ export default function AppTabs() {
           return (
             <Ionicons
               name={iconNameByRoute[route.name] ?? 'ellipse'}
-              size={size + iconBoost}
+              size={Math.min(size, TAB_ICON_MAX_SIZE) + iconBoost}
               color={color}
             />
           );
         },
+        tabBarIconStyle: {
+          marginBottom: 0,
+        },
         sceneStyle: { backgroundColor: colors.background },
         tabBarItemStyle: {
           flex: 1,
+          minWidth: 0,
           alignSelf: 'stretch',
           justifyContent: 'center',
           alignItems: 'center',
+          paddingTop: TAB_ITEM_PADDING_VERTICAL,
+          paddingBottom: TAB_ITEM_PADDING_VERTICAL,
+          paddingHorizontal: TAB_ITEM_PADDING_HORIZONTAL,
         },
         tabBarStyle: {
           backgroundColor: isDark
@@ -69,26 +109,22 @@ export default function AppTabs() {
           borderTopColor: isDark ? UIColors.input.borderDarkSubtle : UIColors.input.borderLight,
           borderTopWidth: 1,
           height: TAB_BAR_BASE_HEIGHT + insets.bottom,
-          paddingTop: Spacing.three - Spacing.two,
+          paddingTop: Spacing.one,
           paddingBottom: Math.max(insets.bottom, Spacing.two),
-          paddingHorizontal: Spacing.two,
+          paddingHorizontal: 0,
           shadowColor: isDark ? UIColors.shadow.dark : UIColors.shadow.light,
           shadowOffset: { width: 0, height: isDark ? -3 : -2 },
           shadowOpacity: isDark ? 0.2 : 0.14,
           shadowRadius: isDark ? 6 : 5,
           elevation: Platform.OS === 'android' ? 6 : 0,
         },
-        tabBarLabelStyle: {
-          textTransform: 'none',
-          fontSize: 10,
-          marginTop: Spacing.half,
-          marginBottom: 0,
-        },
+        tabBarAllowFontScaling: false,
+        tabBarLabel: (props) => <AppTabBarLabel {...props} />,
       })}>
-      <Tabs.Screen name={APP_ROUTES.home} options={{ title: 'HOME' }} />
+      <Tabs.Screen name={APP_ROUTES.home} options={{ title: t('tabs.home') }} />
       <Tabs.Screen
         name={APP_ROUTES.capture}
-        options={{ title: 'CAPTURE' }}
+        options={{ title: t('tabs.capture') }}
         listeners={{
           tabPress: (event) => {
             event.preventDefault();
@@ -96,10 +132,10 @@ export default function AppTabs() {
           },
         }}
       />
-      <Tabs.Screen name={APP_ROUTES.search} options={{ title: 'SEARCH' }} />
+      <Tabs.Screen name={APP_ROUTES.search} options={{ title: t('tabs.search') }} />
       <Tabs.Screen
         name={APP_ROUTES.help}
-        options={{ title: 'HELP' }}
+        options={{ title: t('tabs.help') }}
         listeners={{
           tabPress: (event) => {
             event.preventDefault();
@@ -112,7 +148,7 @@ export default function AppTabs() {
       />
       <Tabs.Screen
         name={APP_ROUTES.tools}
-        options={{ title: 'SYSTEM' }}
+        options={{ title: t('tabs.system') }}
         listeners={({ navigation }) => ({
           tabPress: (event) => {
             event.preventDefault();

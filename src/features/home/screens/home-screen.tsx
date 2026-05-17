@@ -16,8 +16,10 @@ import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useMainColor } from '@/hooks/use-main-color';
 import { HeaderHelpButton } from '@/features/help/components/header-help-button';
 import { getHeaderBarShadowStyle } from '@/shared/styles/header-bar-shadow';
+import { useTranslation } from '@/i18n/use-translation';
 
 export function HomeScreen() {
+  const { t } = useTranslation();
   const router = useRouter();
   const params = useLocalSearchParams<{ focusedNoteId?: string | string[]; focusTick?: string | string[] }>();
   const focusedFromParams = Array.isArray(params.focusedNoteId) ? params.focusedNoteId[0] : params.focusedNoteId;
@@ -74,11 +76,11 @@ export function HomeScreen() {
             style={styles.headerTitle}
             accessible
             accessibilityRole="header"
-            accessibilityLabel="Sparkae, home">
+            accessibilityLabel={t('home.brandAccessibility')}>
             Sparkae
           </ThemedText>
           <View style={styles.headerHelpSlot}>
-            <HeaderHelpButton section="about" accessibilityLabel="Open About Sparkae help" />
+            <HeaderHelpButton section="about" accessibilityLabel={t('home.openAboutHelp')} />
           </View>
         </View>
       </View>
@@ -86,7 +88,7 @@ export function HomeScreen() {
         <Pressable style={styles.content} onPress={() => setFocusedNoteId(null)}>
           <View style={styles.header}>
             <ThemedText type="small" themeColor="textSecondary" style={styles.slogan}>
-              Fan your creative spark !
+              {t('home.slogan')}
             </ThemedText>
           </View>
 
@@ -94,34 +96,33 @@ export function HomeScreen() {
             <Pressable
               onPress={() => router.push(`/${APP_ROUTES.capture}`)}
               style={({ pressed }) => [
-                styles.primaryCta,
+                styles.actionCta,
                 {
                   backgroundColor: pressed ? mainColor.mainColorPressed : mainColor.mainColor,
                 },
               ]}>
-              <ThemedText style={[styles.primaryCtaText, { color: UIColors.neutral.white }]}>
-                Capture Note
+              <ThemedText style={[styles.actionCtaText, { color: UIColors.neutral.white }]}>
+                {t('home.captureNote')}
               </ThemedText>
             </Pressable>
 
             <Pressable
               onPress={() => router.push(`/${APP_ROUTES.search}`)}
               style={({ pressed }) => [
-                styles.secondaryCta,
+                styles.actionCta,
                 {
-                  backgroundColor: pressed ? UIColors.button.darkPressed : UIColors.button.dark,
-                  borderColor: pressed ? UIColors.button.darkPressed : UIColors.button.dark,
+                  backgroundColor: pressed ? mainColor.mainColorPressed : mainColor.mainColor,
                 },
               ]}>
-              <ThemedText type="default" style={[styles.primaryCtaText, { color: UIColors.neutral.white }]}>
-                Search Notes
+              <ThemedText style={[styles.actionCtaText, { color: UIColors.neutral.white }]}>
+                {t('home.searchNotes')}
               </ThemedText>
             </Pressable>
           </View>
 
           <View style={styles.recentSection}>
             <ThemedText type="default" style={styles.sectionTitle}>
-              Recent Notes
+              {t('home.recentNotes')}
             </ThemedText>
             <ResultsList
               notes={recentNotes}
@@ -228,7 +229,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: Spacing.two,
   },
-  primaryCta: {
+  actionCta: {
     flex: 1,
     height: 40,
     borderRadius: 12,
@@ -237,18 +238,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.two,
     paddingVertical: Spacing.two,
   },
-  primaryCtaText: {
+  actionCtaText: {
     fontWeight: 700,
-  },
-  secondaryCta: {
-    flex: 1,
-    height: 40,
-    borderRadius: 12,
-    borderWidth: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: Spacing.two,
-    paddingVertical: Spacing.two,
   },
   recentSection: {
     gap: Spacing.two,

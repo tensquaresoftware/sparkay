@@ -2,7 +2,6 @@ import { useEffect, useSyncExternalStore } from 'react';
 
 import { insertNote, listNotes, type PersistedNote } from '@/data/db/notes-db';
 import { normalizeSearchableText } from '@/features/search/services/query-parser';
-import { formatLocalNoteDateTime } from '@/shared/utils/format-note-date';
 
 export type RecentNote = {
   id: string;
@@ -26,8 +25,6 @@ export type RecentNote = {
   createdAt: number;
   /** `null` until first edit after creation. */
   updatedAt: number | null;
-  /** Single-line caption for compact cards ("Note created on …" / "Note updated on …"). */
-  listDateCaption: string;
   searchableText: string;
 };
 
@@ -93,12 +90,6 @@ export function addRecentNote(note: NewCaptureNoteInput) {
 
 export function mapPersistedNotesToRecentNotes(notes: PersistedNote[]): RecentNote[] {
   return notes.map((note) => {
-    const createdLabel = formatLocalNoteDateTime(note.createdAt);
-    const listDateCaption =
-      note.updatedAt == null
-        ? `Note created on ${createdLabel}`
-        : `Note updated on ${formatLocalNoteDateTime(note.updatedAt)}`;
-
     return {
       id: note.id,
       title: `${note.artist} - ${note.title}`,
@@ -120,7 +111,6 @@ export function mapPersistedNotesToRecentNotes(notes: PersistedNote[]): RecentNo
       comments: note.comments,
       createdAt: note.createdAt,
       updatedAt: note.updatedAt,
-      listDateCaption,
       searchableText: normalizeSearchableText(
         `${note.artist} ${note.album} ${note.title} ${note.genre} ${note.description} ${note.startTime} ${note.endTime} ${note.trackNumber} ${note.duration} ${note.tempo} ${note.label} ${note.year} ${note.comments}`
       ),

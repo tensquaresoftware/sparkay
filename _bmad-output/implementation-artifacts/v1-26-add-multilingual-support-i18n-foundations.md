@@ -2,11 +2,11 @@
 
 ## Status
 
-ready-for-dev
+in-progress
 
 ## Why this story now
 
-Sparkae now has a stable UX baseline and increasingly polished wording/branding. Introducing proper i18n foundations early avoids hardcoded text debt and enables smooth rollout to additional language communities.
+Sparkae now has a stable UX baseline and increasingly polished wording/branding. Introducing proper i18n foundations early avoids hardcoded text debt and enables a quality French rollout (Guillaume can refine copy) before adding more locales in V2.
 
 ## User Story
 
@@ -18,55 +18,53 @@ so I can capture and retrieve inspiration naturally without language friction.
 
 - Introduce app-wide i18n infrastructure (translation keys + dictionaries + runtime locale resolution).
 - Replace hardcoded UI text with translation keys on all main screens (Home, Capture, Search, Note Detail, System, Debug, tab labels, common actions).
-- Add language resources for:
-  - English (`en`) (default/fallback),
-  - French (`fr`) (including the validated FR slogan),
-  - Spanish (`es`),
-  - German (`de`),
-  - Portuguese (`pt-BR`) as priority variant.
-- Auto-detect device locale at startup with fallback to `en`.
-- Add an app setting to manually override language (persisted locally).
+- Add language resources for **English (`en`)** and **French (`fr`)** only:
+  - `en`: default / fallback when a key or locale is missing,
+  - `fr`: full parity with `en` for covered screens (including validated FR slogan where applicable).
+- **Language preference** (persisted locally, same UX pattern as Theme):
+  - **`system`**: follow the device locale (iOS/Android) at runtime; map to `en` or `fr` when supported, otherwise `en`,
+  - **`en`**: force English,
+  - **`fr`**: force French.
+- Wire **Settings → LANGUAGE** block: three choice buttons **System | English | French** (replace the current non-persisted preview state).
+- Use locale-aware formatting for dates/captions where covered (e.g. `Intl.DateTimeFormat` + translated labels; see `deferred-work.md`).
 
 ## Out of scope
 
+- **Additional locales** (`es`, `de`, `pt-BR`, `it`, …) — deferred to **V2** (add new JSON catalog + register locale; no architecture change expected).
 - Regional legal/compliance copy adaptation.
 - RTL languages in this first pass.
-- Pluralization edge-case framework beyond basic ICU/simple helper support.
+- Pluralization edge-case framework beyond basic interpolation / simple plural helper if needed later.
 
-## Language priority rationale (beyond EN/FR)
+## Language rollout
 
-1. **Spanish (`es`)**: broad global user base and strong creator/music communities.
-2. **German (`de`)**: high app quality expectations and good market fit for studio workflows.
-3. **Portuguese (`pt-BR`)**: large music-making community and meaningful growth potential.
-
-## Rollout plan
-
-- **V1:** `en`, `fr`, `es`, `pt-BR`, `de`
-- **V1.1 / V2:** `it` as first additional language candidate
+- **V1 (this story):** `en`, `fr` + `system` preference.
+- **V2+:** Spanish, German, Portuguese (Brazil), Italian, etc., as separate product decision; Guillaume or native speakers validate copy per locale.
 
 ## Acceptance Criteria (technical)
 
 1. No user-facing primary UI copy remains hardcoded in feature screens covered by this story.
-2. App resolves locale at startup and falls back to `en` if unsupported.
-3. User can switch language manually in Settings; choice persists between sessions.
-4. EN and FR translations are complete for all keys used in covered screens.
-5. ES, DE, and PT-BR translations exist for all keys used in covered screens.
-6. Missing translation key handling is safe and visible in logs (no crash).
-7. Existing behavior/features remain unchanged functionally.
+2. With preference **`system`**, app language follows device locale: `fr*` → French, `en*` → English, any other → English fallback.
+3. User can set **`en`** or **`fr`** in Settings; choice persists across sessions and overrides device locale.
+4. User can set **`system`** in Settings; choice persists; app again follows device locale when it changes (on next launch or when OS reports locale change, per implementation).
+5. EN and FR translations are **complete** for all keys used in covered screens.
+6. Missing translation key handling is safe and visible in logs (no crash); missing FR value falls back to EN string for that key.
+7. Existing behavior/features remain unchanged functionally (search syntax, CSV, navigation, etc.).
 8. `npm run lint` passes.
 
 ## Minimum Test Plan
 
-- Start app on `fr`, `en`, `es`, `de`, `pt-BR` locales and validate key screens text.
-- Switch language manually from Settings and relaunch app, confirm persistence.
-- Force unsupported locale and confirm fallback to English.
+- Device/simulator set to **French**: preference **System** → UI in French; **English** → UI in English; **French** → UI in French.
+- Device/simulator set to **English**: same three checks.
+- Device locale **unsupported** (e.g. `de`): **System** → English; manual **French** still works.
+- Change preference, kill app, relaunch → persistence confirmed.
 - Spot-check slogans and CTA wording in EN/FR.
-- Run regression checks on Search, Capture, CSV tools, and note navigation.
+- Spot-check date/label formatting in both languages.
+- Regression: Search, Capture, CSV tools, note navigation.
 
 ## Definition of Done story
 
 - AC 1 to 8 validated.
-- Manual i18n checks executed on iOS/Android.
+- Manual i18n checks executed on iOS (Android when available).
 - Lint OK.
 
 ## Dev Agent Record
@@ -82,3 +80,5 @@ so I can capture and retrieve inspiration naturally without language friction.
 ### Change Log
 
 - 2026-05-08: Story created (i18n foundations + EN/FR/ES/DE/PT-BR priority set).
+- 2026-05-17: Scope narrowed to EN+FR; System language preference; implementation started.
+- 2026-05-17: Scope narrowed to **EN + FR** only; **System | English | French** language preference added (mirror Theme); ES/DE/PT-BR moved to V2.

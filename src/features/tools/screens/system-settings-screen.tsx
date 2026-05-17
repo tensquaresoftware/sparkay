@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import { useState, type ReactNode } from 'react';
+import { type ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -8,11 +8,11 @@ import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { SystemChevronDisc } from '@/features/tools/components/system-chevron-disc';
 import {
-  MAIN_COLOR_LABELS,
   MAIN_COLOR_PRIMARY_HEX,
   MAIN_COLOR_SETTINGS_SWATCH_COLUMNS,
+  type MainColorPalette,
+  type MainColorPaletteId,
 } from '@/constants/main-color-palettes';
-import type { MainColorPalette } from '@/constants/main-color-palettes';
 import { BottomTabInset, Spacing, UIColors } from '@/constants/theme';
 import {
   setMainColorPaletteId,
@@ -27,6 +27,12 @@ import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useMainColor } from '@/hooks/use-main-color';
 import { useTheme } from '@/hooks/use-theme';
 import { getHeaderBarShadowStyle } from '@/shared/styles/header-bar-shadow';
+import {
+  setLanguagePreferenceMode,
+  useLanguagePreferenceMode,
+  type LanguagePreferenceMode,
+} from '@/features/settings/store/language-preference-store';
+import { useTranslation } from '@/i18n/use-translation';
 
 /** Inset/gap between controls inside settings blocks (between `Spacing.two` and `Spacing.four`). */
 const GRID_GAP = Spacing.three;
@@ -34,18 +40,9 @@ const SECTION_BODY_PADDING = Spacing.three;
 const SWATCH_CORNER = 14;
 const SWATCH_SELECTED_ICON_SIZE = 24;
 
-const THEME_OPTIONS: { mode: ThemePreferenceMode; label: string }[] = [
-  { mode: 'system', label: 'System' },
-  { mode: 'light', label: 'Light' },
-  { mode: 'dark', label: 'Dark' },
-];
+const THEME_OPTION_MODES: ThemePreferenceMode[] = ['system', 'light', 'dark'];
 
-const LANGUAGE_OPTIONS = [
-  { id: 'en', label: 'English' },
-  { id: 'fr', label: 'French' },
-] as const;
-
-type LanguagePreviewId = (typeof LANGUAGE_OPTIONS)[number]['id'];
+const LANGUAGE_OPTION_MODES: LanguagePreferenceMode[] = ['system', 'en', 'fr'];
 
 /** Inactive choice buttons (Language / Theme) — same gray in light and dark theme. */
 const INACTIVE_SETTINGS_BUTTON_BG = UIColors.noteCards.recent.dark.band;
@@ -89,6 +86,7 @@ function SettingsSectionBlock({
 }
 
 export function SystemSettingsScreen() {
+  const { t } = useTranslation();
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const theme = useTheme();
@@ -97,7 +95,27 @@ export function SystemSettingsScreen() {
   const recentCard = isDark ? UIColors.noteCards.recent.dark : UIColors.noteCards.recent.light;
   const selectedPaletteId = useMainColorPaletteId();
   const themePreferenceMode = useThemePreferenceMode();
-  const [languagePreview, setLanguagePreview] = useState<LanguagePreviewId>('en');
+  const languagePreferenceMode = useLanguagePreferenceMode();
+
+  const themeOptions = THEME_OPTION_MODES.map((mode) => ({
+    mode,
+    label:
+      mode === 'system'
+        ? t('system.settings.themeSystem')
+        : mode === 'light'
+          ? t('system.settings.themeLight')
+          : t('system.settings.themeDark'),
+  }));
+
+  const languageOptions = LANGUAGE_OPTION_MODES.map((mode) => ({
+    mode,
+    label:
+      mode === 'system'
+        ? t('system.settings.languageSystem')
+        : mode === 'en'
+          ? t('system.settings.languageEnglish')
+          : t('system.settings.languageFrench'),
+  }));
   const sectionAccentColor = recentCard.band;
   const pageBackground = theme.background;
   const blockBackground = recentCard.background;
@@ -121,33 +139,33 @@ export function SystemSettingsScreen() {
           <Pressable
             onPress={() => router.back()}
             accessibilityRole="button"
-            accessibilityLabel="Back"
+            accessibilityLabel={t('common.back')}
             hitSlop={12}
             style={({ pressed }) => [styles.headerBack, pressed ? styles.headerBackPressed : null]}>
             <SystemChevronDisc direction="back" mainColor={mainColor.mainColor} appearance="subPage" />
-            <ThemedText style={styles.headerBackLabel}>Back</ThemedText>
+            <ThemedText style={styles.headerBackLabel}>{t('common.back')}</ThemedText>
           </Pressable>
           <ThemedText style={styles.headerTitle} pointerEvents="none">
-            Settings
+            {t('system.settings.title')}
           </ThemedText>
         </View>
       </View>
       <ThemedView style={[styles.container, { backgroundColor: pageBackground }]}>
         <View style={styles.content}>
           <SettingsSectionBlock
-            title="LANGUAGE"
+            title={t('system.settings.languageSection')}
             borderColor={sectionAccentColor}
             backgroundColor={blockBackground}>
             <View style={styles.choiceRow}>
-              {LANGUAGE_OPTIONS.map((option) => {
-                const isSelected = languagePreview === option.id;
+              {languageOptions.map((option) => {
+                const isSelected = languagePreferenceMode === option.mode;
                 const colors = getSettingsChoiceButtonColors(isSelected, mainColor);
                 return (
                   <Pressable
-                    key={option.id}
-                    onPress={() => setLanguagePreview(option.id)}
+                    key={option.mode}
+                    onPress={() => setLanguagePreferenceMode(option.mode)}
                     accessibilityRole="button"
-                    accessibilityLabel={`${option.label}${isSelected ? ', selected' : ''}`}
+                    accessibilityLabel={`${option.label}${isSelected ? t('common.selectedSuffix') : ''}`}
                     accessibilityState={{ selected: isSelected }}
                     style={({ pressed }) => [
                       styles.choiceButton,
@@ -164,11 +182,11 @@ export function SystemSettingsScreen() {
           </SettingsSectionBlock>
 
           <SettingsSectionBlock
-            title="THEME"
+            title={t('system.settings.themeSection')}
             borderColor={sectionAccentColor}
             backgroundColor={blockBackground}>
             <View style={styles.choiceRow}>
-              {THEME_OPTIONS.map((option) => {
+              {themeOptions.map((option) => {
                 const isSelected = themePreferenceMode === option.mode;
                 const colors = getSettingsChoiceButtonColors(isSelected, mainColor);
                 return (
@@ -176,7 +194,9 @@ export function SystemSettingsScreen() {
                     key={option.mode}
                     onPress={() => setThemePreferenceMode(option.mode)}
                     accessibilityRole="button"
-                    accessibilityLabel={`${option.label} theme${isSelected ? ', selected' : ''}`}
+                    accessibilityLabel={t('system.settings.themeAccessibility', {
+                      label: option.label,
+                    }) + (isSelected ? t('common.selectedSuffix') : '')}
                     accessibilityState={{ selected: isSelected }}
                     style={({ pressed }) => [
                       styles.choiceButton,
@@ -193,7 +213,7 @@ export function SystemSettingsScreen() {
           </SettingsSectionBlock>
 
           <SettingsSectionBlock
-            title="MAIN COLOR"
+            title={t('system.settings.mainColorSection')}
             borderColor={sectionAccentColor}
             backgroundColor={blockBackground}>
               <View style={styles.swatchGrid}>
@@ -202,12 +222,13 @@ export function SystemSettingsScreen() {
                     {column.map((paletteId) => {
                       const isSelected = paletteId === selectedPaletteId;
                       const swatchHex = MAIN_COLOR_PRIMARY_HEX[paletteId];
+                      const swatchLabel = t(`mainColor.${paletteId as MainColorPaletteId}`);
                       return (
                         <Pressable
                           key={paletteId}
                           onPress={() => setMainColorPaletteId(paletteId)}
                           accessibilityRole="button"
-                          accessibilityLabel={`${MAIN_COLOR_LABELS[paletteId]}${isSelected ? ', selected' : ''}`}
+                          accessibilityLabel={`${swatchLabel}${isSelected ? t('common.selectedSuffix') : ''}`}
                           accessibilityState={{ selected: isSelected }}
                           style={({ pressed }) => [
                             styles.swatchCell,
