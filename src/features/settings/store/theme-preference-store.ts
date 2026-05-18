@@ -1,5 +1,7 @@
 import { File, Paths } from 'expo-file-system';
 import { useSyncExternalStore } from 'react';
+
+import { FIRST_INSTALL_SETTINGS } from '@/features/settings/constants/first-install-defaults';
 import type { ColorSchemeName } from 'react-native';
 
 export type ThemePreferenceMode = 'system' | 'light' | 'dark';
@@ -14,7 +16,7 @@ const preferenceFile = new File(Paths.document, 'theme-preference.json');
 const THEME_MODES = new Set<ThemePreferenceMode>(['system', 'light', 'dark']);
 
 let state: ThemePreferenceState = {
-  mode: 'system',
+  mode: FIRST_INSTALL_SETTINGS.themeMode,
   isHydrated: false,
 };
 
@@ -65,7 +67,7 @@ async function hydrateThemePreference() {
         }
       }
     } catch {
-      // Keep system default on read failure.
+      state = { ...state, mode: FIRST_INSTALL_SETTINGS.themeMode };
     } finally {
       if (!state.isHydrated) {
         state = { ...state, isHydrated: true };

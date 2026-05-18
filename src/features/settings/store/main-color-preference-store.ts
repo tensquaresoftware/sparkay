@@ -3,13 +3,13 @@ import { AppState, type NativeEventSubscription } from 'react-native';
 import { useSyncExternalStore } from 'react';
 
 import {
-  DEFAULT_MAIN_COLOR_PALETTE_ID,
   getMainColorPalette,
   isMainColorPaletteId,
   pickRandomMainColorPaletteId,
   type MainColorPalette,
   type MainColorPaletteId,
 } from '@/constants/main-color-palettes';
+import { FIRST_INSTALL_SETTINGS } from '@/features/settings/constants/first-install-defaults';
 
 export type MainColorRandomMode = 'off' | 'random' | 'randomPlus';
 
@@ -17,8 +17,6 @@ export const MAIN_COLOR_RANDOM_PLUS_INTERVAL_OPTIONS = [1, 5, 15, 30, 60] as con
 
 export type MainColorRandomPlusIntervalMinutes =
   (typeof MAIN_COLOR_RANDOM_PLUS_INTERVAL_OPTIONS)[number];
-
-const DEFAULT_RANDOM_PLUS_INTERVAL_MINUTES: MainColorRandomPlusIntervalMinutes = 60;
 
 type MainColorPreferenceState = {
   paletteId: MainColorPaletteId;
@@ -35,10 +33,16 @@ type PersistedMainColorPreference = {
 
 const preferenceFile = new File(Paths.document, 'main-color-preference.json');
 
+function createFirstInstallMainColorState(): Omit<MainColorPreferenceState, 'isHydrated'> {
+  return {
+    paletteId: FIRST_INSTALL_SETTINGS.mainColorPaletteId,
+    randomMode: FIRST_INSTALL_SETTINGS.mainColorRandomMode,
+    randomPlusIntervalMinutes: FIRST_INSTALL_SETTINGS.randomPlusIntervalMinutes,
+  };
+}
+
 let state: MainColorPreferenceState = {
-  paletteId: DEFAULT_MAIN_COLOR_PALETTE_ID,
-  randomMode: 'off',
-  randomPlusIntervalMinutes: DEFAULT_RANDOM_PLUS_INTERVAL_MINUTES,
+  ...createFirstInstallMainColorState(),
   isHydrated: false,
 };
 
@@ -66,7 +70,7 @@ function parseRandomMode(value: unknown): MainColorRandomMode {
   if (value === 'random' || value === 'randomPlus') {
     return value;
   }
-  return 'off';
+  return FIRST_INSTALL_SETTINGS.mainColorRandomMode;
 }
 
 function parseRandomPlusIntervalMinutes(value: unknown): MainColorRandomPlusIntervalMinutes {
@@ -76,7 +80,7 @@ function parseRandomPlusIntervalMinutes(value: unknown): MainColorRandomPlusInte
   ) {
     return value as MainColorRandomPlusIntervalMinutes;
   }
-  return DEFAULT_RANDOM_PLUS_INTERVAL_MINUTES;
+  return FIRST_INSTALL_SETTINGS.randomPlusIntervalMinutes;
 }
 
 function getRandomPlusIntervalMs() {
@@ -175,7 +179,7 @@ async function hydrateMainColorPreference() {
         };
       }
     } catch {
-      // Keep defaults on read failure.
+      state = { ...state, ...createFirstInstallMainColorState() };
     } finally {
       if (!state.isHydrated) {
         state = { ...state, isHydrated: true };

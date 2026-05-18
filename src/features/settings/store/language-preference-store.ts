@@ -2,6 +2,7 @@ import { File, Paths } from 'expo-file-system';
 import { useSyncExternalStore } from 'react';
 
 import { resolveAppLocale } from '@/i18n/resolve-locale';
+import { FIRST_INSTALL_SETTINGS } from '@/features/settings/constants/first-install-defaults';
 import type { AppLocale, LanguagePreferenceMode } from '@/i18n/types';
 
 type LanguagePreferenceState = {
@@ -14,7 +15,7 @@ const preferenceFile = new File(Paths.document, 'language-preference.json');
 const LANGUAGE_MODES = new Set<LanguagePreferenceMode>(['system', 'en', 'fr']);
 
 let state: LanguagePreferenceState = {
-  mode: 'system',
+  mode: FIRST_INSTALL_SETTINGS.languageMode,
   isHydrated: false,
 };
 
@@ -52,7 +53,7 @@ async function hydrateLanguagePreference() {
         }
       }
     } catch {
-      // Keep system default on read failure.
+      state = { ...state, mode: FIRST_INSTALL_SETTINGS.languageMode };
     } finally {
       if (!state.isHydrated) {
         state = { ...state, isHydrated: true };
