@@ -157,6 +157,8 @@ export const appFr = {
     deleteMessage: 'Cette action est irréversible.',
     deleteFailedTitle: 'Échec de la suppression',
     deleteFailedMessage: 'Cette note n’a pas pu être supprimée. Veuillez réessayer.',
+    webLinkProviderGeneric: 'Lien web',
+    openWebLink: 'Ouvrir {{provider}}',
     fields: {
       artist: 'Artiste',
       album: 'Album',

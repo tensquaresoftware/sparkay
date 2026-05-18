@@ -19,6 +19,7 @@ import { useMainColor } from '@/hooks/use-main-color';
 import { APP_ROUTES } from '@/shared/constants/app-routes';
 import { useTranslation } from '@/i18n/use-translation';
 import { formatLocalNoteDateTime } from '@/shared/utils/format-note-date';
+import { getWebLinkProviderLabel } from '@/shared/utils/get-web-link-provider-label';
 import { getHeaderBarShadowStyle } from '@/shared/styles/header-bar-shadow';
 import { screenHeaderBarStyles } from '@/shared/styles/screen-header-bar';
 import { ScreenHeaderTitle } from '@/shared/styles/screen-header-title';
@@ -516,10 +517,15 @@ function LinkLabeledValue({
   formattedEmpty: string;
   linkColor: string;
 }) {
+  const { t } = useTranslation();
   const trimmed = rawValue.trim();
   if (!trimmed) {
     return <LabeledValue label={label} value={formattedEmpty} />;
   }
+
+  const provider = getWebLinkProviderLabel(trimmed);
+  const capsuleLabel = provider?.displayLabel ?? t('noteDetail.webLinkProviderGeneric');
+  const accessibilityLabel = t('noteDetail.openWebLink', { provider: capsuleLabel });
 
   async function openLink() {
     try {
@@ -534,21 +540,25 @@ function LinkLabeledValue({
   }
 
   return (
-    <View style={styles.row}>
+    <View style={[styles.row, styles.webLinkRow]}>
       <ThemedText type="small" themeColor="textSecondary" style={styles.label}>
         {label}
       </ThemedText>
       <Pressable
-        accessibilityRole="link"
+        accessibilityRole="button"
+        accessibilityLabel={accessibilityLabel}
         onPress={() => {
           void openLink();
         }}
-        style={({ pressed }) => [{ flex: 1, opacity: pressed ? 0.75 : 1 }]}>
-        <ThemedText
-          type="small"
-          style={[styles.value, styles.linkValue, { color: linkColor }]}
-          numberOfLines={3}>
-          {trimmed}
+        style={({ pressed }) => [
+          styles.webLinkCapsule,
+          {
+            backgroundColor: linkColor,
+            opacity: pressed ? 0.82 : 1,
+          },
+        ]}>
+        <ThemedText type="smallBold" style={styles.webLinkCapsuleText} numberOfLines={1}>
+          {capsuleLabel}
         </ThemedText>
       </Pressable>
     </View>
@@ -715,8 +725,21 @@ const styles = StyleSheet.create({
     flex: 1,
     fontWeight: 700,
   },
-  linkValue: {
-    textDecorationLine: 'underline',
+  webLinkRow: {
+    alignItems: 'center',
+  },
+  webLinkCapsule: {
+    flexShrink: 1,
+    maxWidth: '100%',
+    borderRadius: 999,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    alignSelf: 'flex-start',
+  },
+  webLinkCapsuleText: {
+    color: UIColors.neutral.white,
+    fontSize: 13,
+    lineHeight: 16,
   },
   actionsRow: {
     flexDirection: 'row',

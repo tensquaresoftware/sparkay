@@ -156,6 +156,8 @@ export const appEn = {
     deleteMessage: 'This action cannot be undone.',
     deleteFailedTitle: 'Delete failed',
     deleteFailedMessage: 'This note could not be deleted. Please try again.',
+    webLinkProviderGeneric: 'Web link',
+    openWebLink: 'Open {{provider}}',
     fields: {
       artist: 'Artist',
       album: 'Album',
