@@ -112,13 +112,13 @@ Labels **must** match user spec exactly for active states (`Random`, `Random+`, 
 
 ## Tasks / Subtasks
 
-- [ ] Extend preference types, JSON persistence, hydrate (AC: 2, 6)
-- [ ] Implement `pickRandomMainColorPaletteId` + apply on cold start (AC: 3, 4)
-- [ ] Wire `AppState` + hourly timer for `randomPlus` (AC: 4)
-- [ ] Settings header capsule UI + cycle handler (AC: 1)
-- [ ] Swatch press → `off` + palette (AC: 5)
-- [ ] i18n EN/FR + accessibility (AC: 1, 6)
-- [ ] Manual QA matrix (AC: 8)
+- [x] Extend preference types, JSON persistence, hydrate (AC: 2, 6)
+- [x] Implement `pickRandomMainColorPaletteId` + apply on cold start (AC: 3, 4)
+- [x] Wire `AppState` + interval timer for `randomPlus` (AC: 4)
+- [x] Settings COLOR section title bar controls + cycle handler (AC: 1)
+- [x] Swatch press → `off` + palette (AC: 5)
+- [x] i18n EN/FR + accessibility (AC: 1, 6)
+- [x] Manual QA matrix (AC: 8) — validated by product (2026-05-18)
 
 ## Minimum Test Plan
 
@@ -169,8 +169,22 @@ Labels **must** match user spec exactly for active states (`Random`, `Random+`, 
 
 ### Agent Model Used
 
-_(filled by dev agent)_
+Composer (Cursor)
 
 ### Completion Notes List
 
+- Shipped `off` / `random` / `randomPlus` with `{ paletteId, randomMode, randomPlusIntervalMinutes }` persistence.
+- Controls live in the **COLOR** section title bar (not the page header): Random / Random+ capsules, interval dropdown (1, 5, 15, 30, 60 min) when Random+ is active.
+- Random+ rolls on cold start, on interval while foreground, on mode enable, and when interval changes; swatch selection forces `off`.
+- UX polish: inactive label token `inactiveCapsuleLabelOnGrayFill*`, menu stacks above swatches, spacing aligned with title bar insets.
+- Product sign-off: all modes tested OK; no coupling to capture save or CSV import beyond visual re-render.
+
 ### File List
+
+- `src/features/settings/store/main-color-preference-store.ts`
+- `src/features/settings/components/main-color-random-controls.tsx`
+- `src/features/tools/screens/system-settings-screen.tsx`
+- `src/constants/main-color-palettes.ts`
+- `src/constants/theme.ts`
+- `src/i18n/locales/app-en.ts`
+- `src/i18n/locales/app-fr.ts`
