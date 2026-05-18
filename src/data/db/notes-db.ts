@@ -3,12 +3,12 @@ import * as SQLite from 'expo-sqlite';
 export type PersistedNote = {
   id: string;
   artist: string;
-  album: string;
   title: string;
-  genre: string;
+  description: string;
   startTime: string;
   endTime: string;
-  description: string;
+  album: string;
+  genre: string;
   trackNumber: string;
   duration: string;
   tempo: string;
@@ -16,6 +16,7 @@ export type PersistedNote = {
   year: string;
   isCompilation: boolean;
   isMix: boolean;
+  webLink: string;
   comments: string;
   createdAt: number;
   /** `null` until the first successful edit after creation. */
@@ -57,7 +58,7 @@ let dbPromise: Promise<SQLite.SQLiteDatabase> | null = null;
 let initialized = false;
 
 /** Local DB file. Bump when breaking schema pre-release (no migrations; old file is abandoned). */
-const NOTES_DB_FILE_NAME = 'sparkae-notes-v2.db';
+const NOTES_DB_FILE_NAME = 'sparkae-notes-v5.db';
 
 const UUID_V4_RE =
   /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -94,12 +95,12 @@ export async function initNotesDb() {
     CREATE TABLE IF NOT EXISTS notes (
       id TEXT PRIMARY KEY NOT NULL,
       artist TEXT NOT NULL,
-      album TEXT NOT NULL,
       title TEXT NOT NULL,
-      genre TEXT NOT NULL,
+      description TEXT NOT NULL,
       start_time TEXT NOT NULL,
       end_time TEXT NOT NULL,
-      description TEXT NOT NULL,
+      album TEXT NOT NULL DEFAULT '',
+      genre TEXT NOT NULL DEFAULT '',
       track_number TEXT NOT NULL DEFAULT '',
       duration TEXT NOT NULL DEFAULT '',
       tempo TEXT NOT NULL DEFAULT '',
@@ -107,6 +108,7 @@ export async function initNotesDb() {
       year TEXT NOT NULL DEFAULT '',
       is_compilation INTEGER NOT NULL DEFAULT 0,
       is_mix INTEGER NOT NULL DEFAULT 0,
+      web_link TEXT NOT NULL DEFAULT '',
       comments TEXT NOT NULL DEFAULT '',
       created_at INTEGER NOT NULL,
       updated_at INTEGER
@@ -129,19 +131,19 @@ export async function insertNote(note: NewNoteInput) {
 
   await db.runAsync(
     `INSERT INTO notes (
-      id, artist, album, title, genre, start_time, end_time, description,
+      id, artist, title, description, start_time, end_time, album, genre,
       track_number, duration, tempo, label, year, is_compilation, is_mix,
-      comments, created_at, updated_at
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      web_link, comments, created_at, updated_at
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     [
       id,
       note.artist,
-      note.album,
       note.title,
-      note.genre,
+      note.description,
       note.startTime,
       note.endTime,
-      note.description,
+      note.album,
+      note.genre,
       note.trackNumber,
       note.duration,
       note.tempo,
@@ -149,6 +151,7 @@ export async function insertNote(note: NewNoteInput) {
       note.year,
       note.isCompilation ? 1 : 0,
       note.isMix ? 1 : 0,
+      note.webLink,
       note.comments,
       now,
       null,
@@ -166,18 +169,18 @@ export async function importNotesStrictFromRows(notes: ImportNoteInput[]) {
     for (const note of notes) {
       await db.runAsync(
         `INSERT INTO notes (
-          id, artist, album, title, genre, start_time, end_time, description,
+          id, artist, title, description, start_time, end_time, album, genre,
           track_number, duration, tempo, label, year, is_compilation, is_mix,
-          comments, created_at, updated_at
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+          web_link, comments, created_at, updated_at
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         ON CONFLICT(id) DO UPDATE SET
           artist = excluded.artist,
-          album = excluded.album,
           title = excluded.title,
-          genre = excluded.genre,
+          description = excluded.description,
           start_time = excluded.start_time,
           end_time = excluded.end_time,
-          description = excluded.description,
+          album = excluded.album,
+          genre = excluded.genre,
           track_number = excluded.track_number,
           duration = excluded.duration,
           tempo = excluded.tempo,
@@ -185,18 +188,19 @@ export async function importNotesStrictFromRows(notes: ImportNoteInput[]) {
           year = excluded.year,
           is_compilation = excluded.is_compilation,
           is_mix = excluded.is_mix,
+          web_link = excluded.web_link,
           comments = excluded.comments,
           created_at = excluded.created_at,
           updated_at = excluded.updated_at`,
         [
           note.id,
           note.artist,
-          note.album,
           note.title,
-          note.genre,
+          note.description,
           note.startTime,
           note.endTime,
-          note.description,
+          note.album,
+          note.genre,
           note.trackNumber,
           note.duration,
           note.tempo,
@@ -204,6 +208,7 @@ export async function importNotesStrictFromRows(notes: ImportNoteInput[]) {
           note.year,
           note.isCompilation ? 1 : 0,
           note.isMix ? 1 : 0,
+          note.webLink,
           note.comments,
           note.createdAt,
           note.updatedAt,
@@ -238,26 +243,7 @@ export async function getNoteById(id: string): Promise<PersistedNote | null> {
   if (!row) {
     return null;
   }
-  return {
-    id: row.id,
-    artist: row.artist,
-    album: row.album,
-    title: row.title,
-    genre: row.genre,
-    startTime: row.start_time,
-    endTime: row.end_time,
-    description: row.description,
-    trackNumber: row.track_number,
-    duration: row.duration,
-    tempo: row.tempo,
-    label: row.label,
-    year: row.year,
-    isCompilation: row.is_compilation === 1,
-    isMix: row.is_mix === 1,
-    comments: row.comments,
-    createdAt: row.created_at,
-    updatedAt: row.updated_at == null ? null : row.updated_at,
-  };
+  return mapNoteRow(row);
 }
 
 export async function updateNoteById(id: string, note: NewNoteInput): Promise<boolean> {
@@ -267,12 +253,12 @@ export async function updateNoteById(id: string, note: NewNoteInput): Promise<bo
   const result = await db.runAsync(
     `UPDATE notes SET
       artist = ?,
-      album = ?,
       title = ?,
-      genre = ?,
+      description = ?,
       start_time = ?,
       end_time = ?,
-      description = ?,
+      album = ?,
+      genre = ?,
       track_number = ?,
       duration = ?,
       tempo = ?,
@@ -280,17 +266,18 @@ export async function updateNoteById(id: string, note: NewNoteInput): Promise<bo
       year = ?,
       is_compilation = ?,
       is_mix = ?,
+      web_link = ?,
       comments = ?,
       updated_at = ?
     WHERE id = ?`,
     [
       note.artist,
-      note.album,
       note.title,
-      note.genre,
+      note.description,
       note.startTime,
       note.endTime,
-      note.description,
+      note.album,
+      note.genre,
       note.trackNumber,
       note.duration,
       note.tempo,
@@ -298,6 +285,7 @@ export async function updateNoteById(id: string, note: NewNoteInput): Promise<bo
       note.year,
       note.isCompilation ? 1 : 0,
       note.isMix ? 1 : 0,
+      note.webLink,
       note.comments,
       now,
       id,
@@ -390,12 +378,12 @@ export async function resetNotesDatabase() {
 type NoteRow = {
   id: string;
   artist: string;
-  album: string;
   title: string;
-  genre: string;
+  description: string;
   start_time: string;
   end_time: string;
-  description: string;
+  album: string;
+  genre: string;
   track_number: string;
   duration: string;
   tempo: string;
@@ -403,10 +391,35 @@ type NoteRow = {
   year: string;
   is_compilation: number;
   is_mix: number;
+  web_link: string;
   comments: string;
   created_at: number;
   updated_at: number | null;
 };
+
+function mapNoteRow(row: NoteRow): PersistedNote {
+  return {
+    id: row.id,
+    artist: row.artist,
+    title: row.title,
+    description: row.description,
+    startTime: row.start_time,
+    endTime: row.end_time,
+    album: row.album,
+    genre: row.genre,
+    trackNumber: row.track_number,
+    duration: row.duration,
+    tempo: row.tempo,
+    label: row.label,
+    year: row.year,
+    isCompilation: row.is_compilation === 1,
+    isMix: row.is_mix === 1,
+    webLink: row.web_link,
+    comments: row.comments,
+    createdAt: row.created_at,
+    updatedAt: row.updated_at == null ? null : row.updated_at,
+  };
+}
 
 export async function listNotes(limit = 50): Promise<PersistedNote[]> {
   await initNotesDb();
@@ -416,26 +429,7 @@ export async function listNotes(limit = 50): Promise<PersistedNote[]> {
     [limit]
   );
 
-  return rows.map((row) => ({
-    id: row.id,
-    artist: row.artist,
-    album: row.album,
-    title: row.title,
-    genre: row.genre,
-    startTime: row.start_time,
-    endTime: row.end_time,
-    description: row.description,
-    trackNumber: row.track_number,
-    duration: row.duration,
-    tempo: row.tempo,
-    label: row.label,
-    year: row.year,
-    isCompilation: row.is_compilation === 1,
-    isMix: row.is_mix === 1,
-    comments: row.comments,
-    createdAt: row.created_at,
-    updatedAt: row.updated_at == null ? null : row.updated_at,
-  }));
+  return rows.map(mapNoteRow);
 }
 
 export async function listAllNotes(): Promise<PersistedNote[]> {
@@ -443,26 +437,7 @@ export async function listAllNotes(): Promise<PersistedNote[]> {
   const db = await getDb();
   const rows = await db.getAllAsync<NoteRow>(`SELECT * FROM notes ORDER BY created_at DESC`);
 
-  return rows.map((row) => ({
-    id: row.id,
-    artist: row.artist,
-    album: row.album,
-    title: row.title,
-    genre: row.genre,
-    startTime: row.start_time,
-    endTime: row.end_time,
-    description: row.description,
-    trackNumber: row.track_number,
-    duration: row.duration,
-    tempo: row.tempo,
-    label: row.label,
-    year: row.year,
-    isCompilation: row.is_compilation === 1,
-    isMix: row.is_mix === 1,
-    comments: row.comments,
-    createdAt: row.created_at,
-    updatedAt: row.updated_at == null ? null : row.updated_at,
-  }));
+  return rows.map(mapNoteRow);
 }
 
 type StatsRow = {

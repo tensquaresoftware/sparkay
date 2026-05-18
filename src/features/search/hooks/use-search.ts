@@ -84,6 +84,8 @@ function getFilterValue(note: RecentNote, filter: SearchTagFilter, favoriteNoteI
       return note.isCompilation ? 'y' : 'n';
     case 'isMix':
       return note.isMix ? 'y' : 'n';
+    case 'webLink':
+      return note.webLink;
     case 'comments':
       return note.comments;
   }

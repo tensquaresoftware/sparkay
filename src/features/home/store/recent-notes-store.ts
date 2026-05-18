@@ -21,6 +21,7 @@ export type RecentNote = {
   year: string;
   isCompilation: boolean;
   isMix: boolean;
+  webLink: string;
   comments: string;
   createdAt: number;
   /** `null` until first edit after creation. */
@@ -43,6 +44,7 @@ export type NewCaptureNoteInput = {
   year: string;
   isCompilation: boolean;
   isMix: boolean;
+  webLink: string;
   comments: string;
 };
 
@@ -84,6 +86,7 @@ export function addRecentNote(note: NewCaptureNoteInput) {
     year: note.year,
     isCompilation: note.isCompilation,
     isMix: note.isMix,
+    webLink: note.webLink,
     comments: note.comments,
   }).then(() => refreshRecentNotes());
 }
@@ -94,7 +97,9 @@ export function mapPersistedNotesToRecentNotes(notes: PersistedNote[]): RecentNo
       id: note.id,
       title: `${note.artist} - ${note.title}`,
       noteTitle: note.title,
-      context: `${note.album} | ${note.genre} | ${note.startTime}-${note.endTime}`,
+      context: [note.album, note.genre, `${note.startTime}-${note.endTime}`]
+        .filter((part) => part.trim() !== '')
+        .join(' | '),
       artist: note.artist,
       album: note.album,
       genre: note.genre,
@@ -108,11 +113,12 @@ export function mapPersistedNotesToRecentNotes(notes: PersistedNote[]): RecentNo
       year: note.year,
       isCompilation: note.isCompilation,
       isMix: note.isMix,
+      webLink: note.webLink,
       comments: note.comments,
       createdAt: note.createdAt,
       updatedAt: note.updatedAt,
       searchableText: normalizeSearchableText(
-        `${note.artist} ${note.album} ${note.title} ${note.genre} ${note.description} ${note.startTime} ${note.endTime} ${note.trackNumber} ${note.duration} ${note.tempo} ${note.label} ${note.year} ${note.comments}`
+        `${note.artist} ${note.album} ${note.title} ${note.genre} ${note.description} ${note.startTime} ${note.endTime} ${note.trackNumber} ${note.duration} ${note.tempo} ${note.label} ${note.year} ${note.webLink} ${note.comments}`
       ),
     };
   });

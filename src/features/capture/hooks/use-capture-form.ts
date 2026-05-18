@@ -45,6 +45,7 @@ export function useCaptureForm() {
       tempo: true,
       label: true,
       year: true,
+      webLink: true,
       comments: true,
       isCompilation: true,
       isMix: true,

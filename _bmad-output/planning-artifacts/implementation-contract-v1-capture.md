@@ -13,35 +13,42 @@ Owner: Product + Dev (single source of truth before coding)
 
 ## 2) Required Fields (Strict Order)
 
-1. Artist *
-2. Album *
-3. Track *
-4. Genre *
-5. Timecode *
-6. Event *
+### Musical event (first block in UI)
+
+1. Event (description) *
+2. Start Time *
+3. End Time *
+
+### Track info (second block)
+
+4. Artist *
+5. Title *
 
 Validation rules:
-- All required fields are blocking if empty.
-- Timecode required format: `mm:ss` or `hh:mm:ss`.
+- All required fields above are blocking if empty.
+- Time fields required format: `mm:ss` or `hh:mm:ss`; End Time must be greater than Start Time.
 - Event placeholder text: `Describe the musical event of interest`.
 
 Required field example placeholders:
 - Artist: `ASC`
-- Album: `Tales of Introspection`
-- Track: `Empty Words`
-- Genre: `Ambient`
-- Timecode: `2:09`
+- Title: `Empty Words`
+- Start / End: `2:09` / `2:41`
 - Event: `Three long, descending notes of electronic choirs with an unstable texture, inspiring in me a strong feeling of melancholy`
 
 ## 3) Optional Fields (Strict Order)
 
-1. Track Number
-2. Duration
-3. Tempo (BPM)
-4. Label
-5. Year
-6. Grouping (checkboxes)
-7. Comments
+Inside **Optional info** collapsible (collapsed by default):
+
+1. Album
+2. Genre
+3. Track Number
+4. Duration
+5. Tempo (BPM)
+6. Label
+7. Year
+8. Grouping (checkboxes)
+9. Web Link (field `webLink`; FR: Lien Web)
+10. Comments
 
 Optional field placeholders:
 - Track Number: `Example: 8`
@@ -49,10 +56,12 @@ Optional field placeholders:
 - Tempo (BPM): `Example: 77`
 - Label: `Example: Auxiliary`
 - Year: `Example: 2025`
+- Web Link: `https://… (YouTube, Spotify, Bandcamp…)`
 
 Optional validation:
 - Duration format (if present): `mm:ss` or `hh:mm:ss`.
-- Optional fields never block save when empty.
+- Web Link (if present): `http://` or `https://` URL after trim.
+- Optional fields never block save when empty (including Album and Genre).
 
 ## 4) Grouping Contract
 
@@ -68,6 +77,7 @@ Optional validation:
 - Save is the dominant action.
 - Error messages must be explicit and field-level.
 - `Event` and `Comments` are distinct fields.
+- Quick capture scenario: user may save with only Artist + Title + Musical event fields filled.
 
 ## 6) Anti-Divergence Guardrails (Mandatory)
 

@@ -8,6 +8,32 @@ import {
 
 const CSV_NOTE_FIELD_HEADERS = [
   'artist',
+  'title',
+  'description',
+  'startTime',
+  'endTime',
+  'album',
+  'genre',
+  'trackNumber',
+  'duration',
+  'tempo',
+  'label',
+  'year',
+  'isCompilation',
+  'isMix',
+  'favorite',
+  'webLink',
+  'comments',
+] as const;
+
+export const CSV_EXPECTED_HEADERS = ['id', 'createdAt', 'updatedAt', ...CSV_NOTE_FIELD_HEADERS] as const;
+
+/** Pre–V1.48 column order (album/title before description). Import accepts this layout and remaps. */
+const LEGACY_CSV_EXPECTED_HEADERS = [
+  'id',
+  'createdAt',
+  'updatedAt',
+  'artist',
   'album',
   'title',
   'genre',
@@ -22,13 +48,17 @@ const CSV_NOTE_FIELD_HEADERS = [
   'isCompilation',
   'isMix',
   'favorite',
+  'webLink',
   'comments',
 ] as const;
 
-export const CSV_EXPECTED_HEADERS = ['id', 'createdAt', 'updatedAt', ...CSV_NOTE_FIELD_HEADERS] as const;
-
 type CsvNoteFieldHeader = (typeof CSV_NOTE_FIELD_HEADERS)[number];
 type ExpectedHeader = (typeof CSV_EXPECTED_HEADERS)[number];
+type LegacyExpectedHeader = (typeof LEGACY_CSV_EXPECTED_HEADERS)[number];
+
+type CsvHeaderLayout =
+  | { kind: 'canonical'; sourceHeaders: readonly ExpectedHeader[] }
+  | { kind: 'legacy'; sourceHeaders: readonly LegacyExpectedHeader[] };
 
 export type CsvImportValidationResult =
   | { ok: true; notes: ImportNoteInput[]; totalRows: number }
@@ -133,7 +163,11 @@ function splitStrictCsvLine(line: string, delimiter: string): string[] {
 }
 
 function toBoolean(value: string) {
-  const lowered = value.toLowerCase();
+  const trimmed = value.trim();
+  if (!trimmed) {
+    return false;
+  }
+  const lowered = trimmed.toLowerCase();
   if (lowered === 'true') {
     return true;
   }
@@ -144,7 +178,11 @@ function toBoolean(value: string) {
 }
 
 function parseFavoriteValue(value: string) {
-  const lowered = value.trim().toLowerCase();
+  const trimmed = value.trim();
+  if (!trimmed) {
+    return false;
+  }
+  const lowered = trimmed.toLowerCase();
   if (lowered === 'true' || lowered === '1' || lowered === 'yes' || lowered === 'y' || lowered === 'oui') {
     return true;
   }
@@ -152,6 +190,75 @@ function parseFavoriteValue(value: string) {
     return false;
   }
   return null;
+}
+
+function normalizeHeaderToken(header: string) {
+  const trimmed = header.trim();
+  return trimmed === 'url' ? 'webLink' : trimmed;
+}
+
+function resolveCsvHeaderLayout(headers: string[]): CsvHeaderLayout | { kind: 'invalid'; errors: string[] } {
+  const normalized = headers.map(normalizeHeaderToken);
+  const joined = normalized.join(';');
+
+  if (joined === CSV_EXPECTED_HEADERS.join(';')) {
+    return { kind: 'canonical', sourceHeaders: CSV_EXPECTED_HEADERS };
+  }
+
+  if (joined === LEGACY_CSV_EXPECTED_HEADERS.join(';')) {
+    return { kind: 'legacy', sourceHeaders: LEGACY_CSV_EXPECTED_HEADERS };
+  }
+
+  const errors: string[] = [];
+  if (normalized.length !== CSV_EXPECTED_HEADERS.length) {
+    errors.push(
+      `Invalid header columns count. Expected ${CSV_EXPECTED_HEADERS.length}, got ${normalized.length}.`
+    );
+  } else {
+    for (let i = 0; i < CSV_EXPECTED_HEADERS.length; i += 1) {
+      if (normalized[i] !== CSV_EXPECTED_HEADERS[i]) {
+        errors.push(
+          `Invalid header at column ${i + 1}. Expected "${CSV_EXPECTED_HEADERS[i]}", got "${normalized[i]}".`
+        );
+      }
+    }
+  }
+
+  if (
+    normalized.length === LEGACY_CSV_EXPECTED_HEADERS.length &&
+    joined !== LEGACY_CSV_EXPECTED_HEADERS.join(';')
+  ) {
+    errors.push(
+      'Unknown header layout. Legacy export order is supported: id, createdAt, updatedAt, artist, album, title, genre, startTime, endTime, description, …'
+    );
+  }
+
+  return { kind: 'invalid', errors };
+}
+
+function mapLegacyRowToCanonical(row: Record<LegacyExpectedHeader, string>): Record<ExpectedHeader, string> {
+  return {
+    id: row.id,
+    createdAt: row.createdAt,
+    updatedAt: row.updatedAt,
+    artist: row.artist,
+    title: row.title,
+    description: row.description,
+    startTime: row.startTime,
+    endTime: row.endTime,
+    album: row.album,
+    genre: row.genre,
+    trackNumber: row.trackNumber,
+    duration: row.duration,
+    tempo: row.tempo,
+    label: row.label,
+    year: row.year,
+    isCompilation: row.isCompilation,
+    isMix: row.isMix,
+    favorite: row.favorite,
+    webLink: row.webLink,
+    comments: row.comments,
+  };
 }
 
 function parseRequiredEpochMs(raw: string) {
@@ -193,6 +300,7 @@ function parseRowToCaptureValues(row: Record<CsvNoteFieldHeader, string>): Captu
     trackNumber: row.trackNumber,
     tempo: row.tempo,
     label: row.label,
+    webLink: row.webLink,
     comments: row.comments,
     isCompilation: false,
     isMix: false,
@@ -232,6 +340,7 @@ function toImportNote(
     isCompilation: values.isCompilation,
     isMix: values.isMix,
     isFavorite: meta.isFavorite,
+    webLink: values.webLink.trim(),
     comments: values.comments.trim(),
   };
 }
@@ -248,25 +357,14 @@ export function validateCsvForStrictImport(rawContent: string): CsvImportValidat
   }
 
   const delimiter = detectDelimiter(lines[0]);
-  const headers = splitStrictCsvLine(lines[0], delimiter);
+  const headerCells = splitStrictCsvLine(lines[0], delimiter);
+  const layout = resolveCsvHeaderLayout(headerCells);
 
-  if (headers.length !== CSV_EXPECTED_HEADERS.length) {
-    return {
-      ok: false,
-      errors: [`Invalid header columns count. Expected ${CSV_EXPECTED_HEADERS.length}, got ${headers.length}.`],
-    };
+  if (layout.kind === 'invalid') {
+    return { ok: false, errors: layout.errors };
   }
 
-  for (let i = 0; i < CSV_EXPECTED_HEADERS.length; i += 1) {
-    if (headers[i] !== CSV_EXPECTED_HEADERS[i]) {
-      return {
-        ok: false,
-        errors: [
-          `Invalid header at column ${i + 1}. Expected "${CSV_EXPECTED_HEADERS[i]}", got "${headers[i]}".`,
-        ],
-      };
-    }
-  }
+  const { sourceHeaders } = layout;
 
   const notes: ImportNoteInput[] = [];
   const errors: string[] = [];
@@ -277,16 +375,21 @@ export function validateCsvForStrictImport(rawContent: string): CsvImportValidat
     const values = splitStrictCsvLine(rawLine, delimiter);
     const csvLine = lineIndex + 1;
 
-    if (values.length !== CSV_EXPECTED_HEADERS.length) {
+    if (values.length !== sourceHeaders.length) {
       errors.push(
-        `Line ${csvLine}: invalid column count. Expected ${CSV_EXPECTED_HEADERS.length}, got ${values.length}.`
+        `Line ${csvLine}: invalid column count. Expected ${sourceHeaders.length}, got ${values.length}.`
       );
       continue;
     }
 
-    const fullRow = Object.fromEntries(
-      CSV_EXPECTED_HEADERS.map((header, index) => [header, values[index]])
-    ) as Record<ExpectedHeader, string>;
+    const sourceRow = Object.fromEntries(
+      sourceHeaders.map((header, index) => [header, values[index] ?? ''])
+    );
+
+    const fullRow: Record<ExpectedHeader, string> =
+      layout.kind === 'legacy'
+        ? mapLegacyRowToCanonical(sourceRow as Record<LegacyExpectedHeader, string>)
+        : (sourceRow as Record<ExpectedHeader, string>);
 
     const idRaw = fullRow.id.trim();
     let resolvedId: string;
@@ -329,10 +432,10 @@ export function validateCsvForStrictImport(rawContent: string): CsvImportValidat
     const isCompilation = toBoolean(noteRow.isCompilation);
     const isMix = toBoolean(noteRow.isMix);
     if (isCompilation === null) {
-      errors.push(`Line ${csvLine}: "isCompilation" must be "true" or "false".`);
+      errors.push(`Line ${csvLine}: "isCompilation" must be "true", "false", or empty (defaults to false).`);
     }
     if (isMix === null) {
-      errors.push(`Line ${csvLine}: "isMix" must be "true" or "false".`);
+      errors.push(`Line ${csvLine}: "isMix" must be "true", "false", or empty (defaults to false).`);
     }
     if (isCompilation === null || isMix === null) {
       continue;

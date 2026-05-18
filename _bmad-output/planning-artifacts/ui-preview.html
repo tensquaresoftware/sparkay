@@ -236,6 +236,180 @@
       color: #3d4650;
       background: #fff;
     }
+
+    /* ——— Compact note cards (proposal v2) ——— */
+    .prototype-intro {
+      font-size: 14px;
+      color: #3d4650;
+      margin-bottom: 14px;
+    }
+    .prototype-intro strong { color: #1a1a1a; }
+    .screen-pair {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 20px;
+      align-items: start;
+    }
+    .phone {
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid #c8cdd4;
+      background: #ffffff;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.08);
+    }
+    .phone.dark-shell {
+      background: #202226;
+      border-color: #3a4048;
+    }
+    .phone-top {
+      background: #f0f0f3;
+      padding: 10px 12px 8px;
+      border-bottom: 1px solid #d9dde1;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      color: #60646c;
+    }
+    .phone.dark-shell .phone-top {
+      background: #2e3135;
+      border-color: #3a4048;
+      color: #b0b4ba;
+    }
+    .phone-screen {
+      padding: 10px;
+      background: #ffffff;
+    }
+    .phone.dark-shell .phone-screen {
+      background: #202226;
+    }
+    .note-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .note-card {
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid transparent;
+    }
+    .note-card.matching {
+      background: #ffe8d6;
+      border-color: #ff6600;
+    }
+    .note-card.recent {
+      background: #f0f0f3;
+      border-color: #000000;
+    }
+    .note-card.recent-dark {
+      background: #000000;
+      border-color: #5b616b;
+    }
+    .note-band {
+      color: #ffffff;
+      min-height: 52px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 6px 8px;
+      position: relative;
+    }
+    .note-band.matching { background: #ff6600; }
+    .note-band.recent { background: #000000; }
+    .note-band.recent-dark { background: #5b616b; }
+    .note-band-line {
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.25;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      padding-right: 36px;
+    }
+    .note-band-line.title {
+      font-weight: 600;
+      font-size: 12px;
+      opacity: 0.95;
+      margin-top: 2px;
+    }
+    .note-band-actions {
+      position: absolute;
+      right: 8px;
+      top: 6px;
+      bottom: 6px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: flex-end;
+    }
+    .note-band-action-slot {
+      flex: 1;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      min-height: 17px;
+    }
+    .note-heart {
+      font-size: 14px;
+      line-height: 1;
+    }
+    .note-heart.off-matching { color: #d65500; }
+    .note-heart.on { color: #ffffff; }
+    .note-heart.off-recent { color: #505760; }
+    .note-heart.off-recent-dark { color: #363b42; }
+    .note-hand {
+      font-size: 13px;
+      color: #ffffff;
+    }
+    .note-body {
+      padding: 10px 12px 8px;
+      font-size: 13px;
+      line-height: 1.38;
+      color: #000000;
+      /* 3 lines fixed block */
+      min-height: 54px;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .note-card.recent-dark .note-body,
+    .phone.dark-shell .note-card.recent .note-body {
+      color: #ffffff;
+    }
+    .note-date {
+      padding: 0 12px 10px;
+      font-size: 11px;
+      color: #60646c;
+    }
+    .phone.dark-shell .note-date,
+    .note-card.recent-dark .note-date {
+      color: #b0b4ba;
+    }
+    .legend {
+      margin-top: 12px;
+      font-size: 12px;
+      color: #5a6570;
+      line-height: 1.45;
+    }
+    .legend code {
+      font-size: 11px;
+      background: #eef1f4;
+      padding: 1px 4px;
+      border-radius: 4px;
+    }
+    .tag-proposal {
+      display: inline-block;
+      margin-left: 8px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #ffe8d6;
+      color: #9a3d00;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+      vertical-align: middle;
+    }
   </style>
 </head>
 <body>
@@ -243,6 +417,7 @@
     <div class="card">
       <h1>UI Preview - Sparkae</h1>
       <p class="muted">Aperçu visuel de la palette + éléments UI contextuels (icons/boutons) pour valider les choix avant implémentation.</p>
+      <p class="muted"><a href="#compact-note-cards-v2"><strong>→ Cartes compactes — proposition v2</strong></a> (notes récentes + résultats recherche)</p>
     </div>
 
     <div class="card">
@@ -541,6 +716,101 @@
           <div class="mock-body">HOME/SEARCH recent (dark, gray bar): heart ON = white.</div>
         </div>
       </div>
+    </div>
+
+    <div id="compact-note-cards-v2" class="card">
+      <h2>Cartes compactes — proposition v2<span class="tag-proposal">MAQUETTE</span></h2>
+      <p class="prototype-intro">
+        <strong>Bandeau double hauteur</strong> (couleur principale) : artiste en haut, titre en bas — sans colonnes « libellé / valeur ».
+        <strong>Corps</strong> : extrait de la description sur <strong>3 lignes</strong> (hauteur fixe, texte tronqué).
+        <strong>Pied</strong> : date de création ou de modification. Album et genre absents de cette vue (détail complet uniquement).
+      </p>
+
+      <div class="screen-pair">
+        <div class="phone">
+          <div class="phone-top">Accueil — Notes récentes (thème clair)</div>
+          <div class="phone-screen">
+            <div class="note-list">
+              <article class="note-card recent">
+                <div class="note-band recent">
+                  <div class="note-band-line">Michael Jackson</div>
+                  <div class="note-band-line title">Billie Jean</div>
+                  <div class="note-band-actions"><div class="note-band-action-slot"><span class="note-heart off-recent">♥</span></div><div class="note-band-action-slot"></div></div>
+                </div>
+                <p class="note-body">Trois notes de choeurs descendantes, texture instable, forte impression de mélancolie — passage repéré à la radio ce matin.</p>
+                <p class="note-date">Note créée le 12 mai 2026</p>
+              </article>
+              <article class="note-card recent">
+                <div class="note-band recent">
+                  <div class="note-band-line">Portishead</div>
+                  <div class="note-band-line title">Glory Box</div>
+                  <div class="note-band-actions"><div class="note-band-action-slot"><span class="note-heart on">♥</span></div><div class="note-band-action-slot"></div></div>
+                </div>
+                <p class="note-body">Basse profonde qui entre après une intro atmosphérique ; le break à 1:42 pourrait servir de transition dans un set ambient.</p>
+                <p class="note-date">Note modifiée le 10 mai 2026</p>
+              </article>
+              <article class="note-card recent">
+                <div class="note-band recent">
+                  <div class="note-band-line">Herbie Hancock &amp; The Headhunters — Chameleon Ensemble Extraordinaire…</div>
+                  <div class="note-band-line title">Chameleon (live extended edit radio mix)…</div>
+                  <div class="note-band-actions"><div class="note-band-action-slot"><span class="note-heart off-recent">♥</span></div><div class="note-band-action-slot"></div></div>
+                </div>
+                <p class="note-body">Groove syncopé, clavier wah très présent. Idée : sampler le riff de 0:32–0:48. Capture rapide sans album ni genre.</p>
+                <p class="note-date">Note créée le 8 mai 2026</p>
+              </article>
+              <article class="note-card recent">
+                <div class="note-band recent">
+                  <div class="note-band-line">ASC</div>
+                  <div class="note-band-line title">Ground Tracer</div>
+                  <div class="note-band-actions"><div class="note-band-action-slot"><span class="note-heart off-recent">♥</span></div><div class="note-band-action-slot"></div></div>
+                </div>
+                <p class="note-body">Break minimal, bon pour une transition entre deux morceaux plus denses.</p>
+                <p class="note-date">Note créée le 3 mai 2026</p>
+              </article>
+            </div>
+            <p class="legend">Fond carte <code>#F0F0F3</code>, bandeau <code>#000000</code>. Dernière carte : description courte (1 ligne dans un bloc 3 lignes).</p>
+          </div>
+        </div>
+        <div class="phone">
+          <div class="phone-top">Recherche — Résultats (couleur principale)</div>
+          <div class="phone-screen">
+            <div class="note-list">
+              <article class="note-card matching">
+                <div class="note-band matching">
+                  <div class="note-band-line">Amorphous Androgynous</div>
+                  <div class="note-band-line title">The Lovers</div>
+                  <div class="note-band-actions">
+                    <div class="note-band-action-slot"><span class="note-heart on">♥</span></div>
+                    <div class="note-band-action-slot"><span class="note-hand"><ion-icon name="hand-left"></ion-icon></span></div>
+                  </div>
+                </div>
+                <p class="note-body">Détails percussifs qui s’estompent pendant qu’une ligne de synthé chaude reste au premier plan ; bon candidat pour un pont mélodique.</p>
+                <p class="note-date">Note modifiée le 14 mai 2026</p>
+              </article>
+              <article class="note-card matching">
+                <div class="note-band matching">
+                  <div class="note-band-line">Kasra</div>
+                  <div class="note-band-line title">Die 4 It</div>
+                  <div class="note-band-actions"><div class="note-band-action-slot"><span class="note-heart off-matching">♥</span></div><div class="note-band-action-slot"></div></div>
+                </div>
+                <p class="note-body">Montée de tension sur le break ; penser à un mash avec un pad plus large.</p>
+                <p class="note-date">Note créée le 2 mai 2026</p>
+              </article>
+              <article class="note-card matching">
+                <div class="note-band matching">
+                  <div class="note-band-line">Biosphere</div>
+                  <div class="note-band-line title">Times When I Know You'll Be Sad</div>
+                  <div class="note-band-actions"><div class="note-band-action-slot"><span class="note-heart off-matching">♥</span></div><div class="note-band-action-slot"></div></div>
+                </div>
+                <p class="note-body">Un motif filtré s’ouvre lentement et révèle le hook central ; très cinématique, textures froides, réverb longue, dynamique très plate — parfait pour une intro de podcast ou un fond sonore sous une voix off sans masquer les consonnes.</p>
+                <p class="note-date">Note créée le 28 avr. 2026</p>
+              </article>
+            </div>
+            <p class="legend">Fond carte <code>#FFE8D6</code>, bandeau <code>#FF6600</code>. Icône main = note d’origine. Cœur inactif <code>#D65500</code> sur bandeau orange.</p>
+          </div>
+        </div>
+      </div>
+      <p class="legend" style="margin-top:16px">Variante <strong>2 lignes</strong> : <code>-webkit-line-clamp: 2</code> sur <code>.note-body</code>. Ouvrir ce fichier dans le navigateur.</p>
     </div>
 
     <div class="card">

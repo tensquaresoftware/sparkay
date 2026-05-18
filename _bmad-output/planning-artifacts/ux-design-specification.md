@@ -635,7 +635,7 @@ Priorité: Haute
 
 `UX-033`  
 Objet: Liste de résultats compacte  
-Description: Concevoir la liste résultats avec infos essentielles pour comparer vite.  
+Description: Cartes compactes (Accueil + Recherche) : bandeau double hauteur (artiste en gras, titre en normal, ellipsis), extrait de description sur 3 lignes à hauteur fixe, date créée/modifiée en pied ; album et genre uniquement en détail. Réf. maquette `ui-preview.html#compact-note-cards-v2` et story V1.48.  
 Critere d’acceptation UX: lecture d’un résultat en moins de 2 secondes.  
 Priorité: Haute
 

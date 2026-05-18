@@ -38,6 +38,7 @@ export type SearchTagField =
   | 'releaseYear'
   | 'isCompilation'
   | 'isMix'
+  | 'webLink'
   | 'comments';
 
 export type SearchTagFilter = {
@@ -85,6 +86,8 @@ const TAG_ALIASES: Record<string, SearchTagField> = {
   compilation: 'isCompilation',
   m: 'isMix',
   mix: 'isMix',
+  w: 'webLink',
+  web: 'webLink',
   com: 'comments',
   comment: 'comments',
 };

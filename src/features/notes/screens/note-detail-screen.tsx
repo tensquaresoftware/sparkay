@@ -2,7 +2,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useFocusEffect } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 import { useCallback, useState } from 'react';
-import { Alert, Pressable, StyleSheet, View } from 'react-native';
+import { Alert, Linking, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ScreenScrollLayout } from '@/components/screen-scroll-layout';
@@ -414,9 +414,7 @@ export function NoteDetailScreen() {
                   </ThemedText>
                 </View>
                 <LabeledValue label={t('noteDetail.fields.artist')} value={note.artist} />
-                <LabeledValue label={t('noteDetail.fields.album')} value={note.album} />
                 <LabeledValue label={t('noteDetail.fields.title')} value={note.title} />
-                <LabeledValue label={t('noteDetail.fields.genre')} value={note.genre} />
               </ThemedView>
 
               <ThemedView
@@ -427,6 +425,8 @@ export function NoteDetailScreen() {
                     {t('noteDetail.optionalDetails')}
                   </ThemedText>
                 </View>
+                <LabeledValue label={t('noteDetail.fields.album')} value={formatValue(note.album)} />
+                <LabeledValue label={t('noteDetail.fields.genre')} value={formatValue(note.genre)} />
                 <LabeledValue
                   label={t('noteDetail.fields.trackNumber')}
                   value={formatValue(note.trackNumber)}
@@ -442,6 +442,12 @@ export function NoteDetailScreen() {
                 <LabeledValue
                   label={t('noteDetail.fields.mix')}
                   value={note.isMix ? t('common.yes') : t('common.no')}
+                />
+                <LinkLabeledValue
+                  label={t('noteDetail.fields.webLink')}
+                  rawValue={note.webLink}
+                  formattedEmpty={formatValue('')}
+                  linkColor={mainColor.mainColor}
                 />
                 <LabeledValue label={t('noteDetail.fields.comments')} value={formatValue(note.comments)} />
               </ThemedView>
@@ -496,6 +502,56 @@ export function NoteDetailScreen() {
         </View>
       </ThemedView>
     </ScreenScrollLayout>
+  );
+}
+
+function LinkLabeledValue({
+  label,
+  rawValue,
+  formattedEmpty,
+  linkColor,
+}: {
+  label: string;
+  rawValue: string;
+  formattedEmpty: string;
+  linkColor: string;
+}) {
+  const trimmed = rawValue.trim();
+  if (!trimmed) {
+    return <LabeledValue label={label} value={formattedEmpty} />;
+  }
+
+  async function openLink() {
+    try {
+      const canOpen = await Linking.canOpenURL(trimmed);
+      if (!canOpen) {
+        return;
+      }
+      await Linking.openURL(trimmed);
+    } catch {
+      // Ignore failed opens (invalid URL on device).
+    }
+  }
+
+  return (
+    <View style={styles.row}>
+      <ThemedText type="small" themeColor="textSecondary" style={styles.label}>
+        {label}
+      </ThemedText>
+      <Pressable
+        accessibilityRole="link"
+        onPress={() => {
+          void openLink();
+        }}
+        style={({ pressed }) => [{ flex: 1, opacity: pressed ? 0.75 : 1 }]}>
+        <ThemedText
+          type="small"
+          style={[styles.value, styles.linkValue, { color: linkColor }]}
+          numberOfLines={3}>
+          {trimmed}
+        </ThemedText>
+      </Pressable>
+    </View>
   );
 }
 
@@ -658,6 +714,9 @@ const styles = StyleSheet.create({
   value: {
     flex: 1,
     fontWeight: 700,
+  },
+  linkValue: {
+    textDecorationLine: 'underline',
   },
   actionsRow: {
     flexDirection: 'row',

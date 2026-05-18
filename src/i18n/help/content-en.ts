@@ -21,6 +21,7 @@ export const helpEn: HelpContent = {
     releaseYear: 'Year',
     isCompilation: 'Compilation',
     isMix: 'Mix',
+    webLink: 'Web Link',
     comments: 'Comment',
   },
   filterTableHeaders: {
@@ -259,9 +260,11 @@ export const helpEn: HelpContent = {
             {
               lead: 'Required track info',
               body: [
-                { t: 'Artist, album, title, and genre are required so you can find this passage again in your usual ' },
-                { b: 'MP3 player or streaming app' },
-                { t: '.' },
+                { t: 'Only ' },
+                { b: 'Artist' },
+                { t: ' and ' },
+                { b: 'Title' },
+                { t: ' are required — like a web radio or car display (e.g. “Michael Jackson — Billie Jean”). That is often enough to find the track again later.' },
               ],
             },
             {
@@ -269,7 +272,7 @@ export const helpEn: HelpContent = {
               body: [
                 { t: 'Open ' },
                 { b: 'Optional info' },
-                { t: ' at the bottom of the form to add tempo, label, comments, and more. They are not required to save, but they ' },
+                { t: ' at the bottom of the form to add album, genre, track number, tempo, label, a web link, comments, and more. They are not required to save, but they ' },
                 { b: 'refine Search' },
                 { t: ' and filters.' },
               ],
@@ -504,7 +507,7 @@ export const helpEn: HelpContent = {
           paragraphs: [
             [
               { b: 'TRACK INFO' },
-              { t: ' — Artist, Album, Title, and Genre are all required.' },
+              { t: ' — Only Artist and Title are required (e.g. radio-style “Artist — Title”).' },
             ],
             [
               { b: 'MUSICAL EVENT' },
@@ -525,7 +528,12 @@ export const helpEn: HelpContent = {
             [
               { t: 'Open the ' },
               { b: 'OPTIONAL INFO' },
-              { t: ' panel to enter the track number, duration, tempo (BPM), label, year, compilation/mix flags, and your comment. None of these fields will prevent recording.' },
+              { t: ' panel to enter album, genre, track number, duration, tempo (BPM), label, year, compilation/mix flags, a link, and your comment. None of these fields will prevent recording.' },
+            ],
+            [
+              { t: 'The ' },
+              { b: 'Web Link' },
+              { t: ' field stores a web address to your reference material (for example YouTube, Vimeo, Dailymotion, Spotify, Deezer, Bandcamp, or SoundCloud). On the note detail screen, tap the link to open it in your browser or in the relevant app if it is installed.' },
             ],
             [
               { t: 'Comment is intended to provide additional context (equipment, session notes, reminders) – not to describe the musical event itself.' },
@@ -659,10 +667,22 @@ export const helpEn: HelpContent = {
           ],
           tagGroups: [
             { category: 'MUSICAL EVENT', fields: ['description', 'startTime', 'endTime'] },
-            { category: 'TRACK INFO', fields: ['artist', 'album', 'title', 'genre'] },
+            { category: 'TRACK INFO', fields: ['artist', 'title'] },
             {
               category: 'OPTIONAL INFO',
-              fields: ['trackNumber', 'duration', 'tempo', 'label', 'releaseYear', 'isCompilation', 'isMix', 'comments'],
+              fields: [
+                'album',
+                'genre',
+                'trackNumber',
+                'duration',
+                'tempo',
+                'label',
+                'releaseYear',
+                'isCompilation',
+                'isMix',
+                'webLink',
+                'comments',
+              ],
             },
             {
               category: 'NOTE INFO',

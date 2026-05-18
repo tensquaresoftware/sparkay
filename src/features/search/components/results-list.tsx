@@ -29,6 +29,12 @@ type ResultsListProps = {
 const PAGINATION_PAGE_SIZE = 3;
 const INITIAL_INFINITE_RENDER_LIMIT = 120;
 const INFINITE_RENDER_INCREMENT = 120;
+const DESCRIPTION_LINE_HEIGHT = 20;
+const DESCRIPTION_LINES = 3;
+
+function formatCompactBandLine(value: string, emptyLabel: string): string {
+  return value.trim() ? value.trim() : emptyLabel;
+}
 
 export function ResultsList({
   notes,
@@ -138,78 +144,62 @@ export function ResultsList({
                 borderColor: cardPalette.band,
               },
             ]}>
-            <View style={[styles.artistBand, { backgroundColor: cardPalette.band }]}>
-              <View style={styles.artistBandContent}>
-                <View style={styles.infoRowBand}>
-                  <ThemedText type="small" style={[styles.labelCell, { color: cardPalette.artistText }]}>
-                    {t('search.list.artist')}
+            <View style={[styles.titleBand, { backgroundColor: cardPalette.band }]}>
+              <View style={styles.titleBandContent}>
+                <View style={styles.titleBandLines}>
+                  <ThemedText
+                    type="smallBold"
+                    numberOfLines={1}
+                    ellipsizeMode="tail"
+                    style={[styles.titleBandArtist, { color: cardPalette.artistText }]}>
+                    {formatCompactBandLine(note.artist, t('common.emDash'))}
                   </ThemedText>
                   <ThemedText
                     type="small"
                     numberOfLines={1}
                     ellipsizeMode="tail"
-                    style={[styles.valueCell, styles.artistLine, { color: cardPalette.artistText }]}>
-                    {note.artist.trim() ? note.artist : t('common.emDash')}
+                    style={[styles.titleBandTrack, { color: cardPalette.artistText }]}>
+                    {formatCompactBandLine(note.noteTitle, t('common.emDash'))}
                   </ThemedText>
                 </View>
-                <View style={styles.rightIcons}>
-                  {note.id === focusedNoteId ? (
-                    <View style={styles.originMarker}>
-                      <Ionicons name="hand-left" size={13} color={UIColors.neutral.white} style={styles.originHandIcon} />
-                    </View>
-                  ) : null}
-                  <Pressable
-                    hitSlop={8}
-                    style={styles.favoriteButton}
-                    onPress={(event) => {
-                      event.stopPropagation();
-                      toggleFavoriteNote(note.id);
-                    }}>
-                    <Ionicons
-                      name="heart"
-                      size={14}
-                      color={getFavoriteIconColor(favoriteNoteIds.has(note.id))}
-                    />
-                  </Pressable>
+                <View style={styles.bandActionsColumn}>
+                  <View style={styles.bandActionsSlot}>
+                    <Pressable
+                      hitSlop={8}
+                      style={styles.favoriteButton}
+                      onPress={(event) => {
+                        event.stopPropagation();
+                        toggleFavoriteNote(note.id);
+                      }}>
+                      <Ionicons
+                        name="heart"
+                        size={14}
+                        color={getFavoriteIconColor(favoriteNoteIds.has(note.id))}
+                      />
+                    </Pressable>
+                  </View>
+                  <View style={styles.bandActionsSlot}>
+                    {note.id === focusedNoteId ? (
+                      <Ionicons name="hand-left" size={13} color={UIColors.neutral.white} />
+                    ) : null}
+                  </View>
                 </View>
               </View>
             </View>
-            <View style={styles.infoRow}>
-              <ThemedText type="small" style={[styles.labelCell, { color: cardPalette.labelText }]}>
-                {t('search.list.album')}
-              </ThemedText>
-              <ThemedText
-                type="small"
-                numberOfLines={1}
-                ellipsizeMode="tail"
-                style={[styles.valueCell, styles.valueStrong, { color: cardPalette.valueText }]}>
-                {note.album.trim() ? note.album : t('common.emDash')}
-              </ThemedText>
-            </View>
-            <View style={styles.infoRow}>
-              <ThemedText type="small" style={[styles.labelCell, { color: cardPalette.labelText }]}>
-                {t('search.list.title')}
-              </ThemedText>
-              <ThemedText
-                type="small"
-                numberOfLines={1}
-                ellipsizeMode="tail"
-                style={[styles.valueCell, styles.valueStrong, { color: cardPalette.valueText }]}>
-                {note.noteTitle.trim() ? note.noteTitle : t('common.emDash')}
-              </ThemedText>
-            </View>
-            <View style={styles.infoRow}>
-              <ThemedText type="small" style={[styles.labelCell, { color: cardPalette.labelText }]}>
-                {t('search.list.genre')}
-              </ThemedText>
-              <ThemedText
-                type="small"
-                numberOfLines={1}
-                ellipsizeMode="tail"
-                style={[styles.valueCell, styles.valueStrong, { color: cardPalette.valueText }]}>
-                {note.genre.trim() ? note.genre : t('common.emDash')}
-              </ThemedText>
-            </View>
+            <ThemedText
+              type="small"
+              numberOfLines={DESCRIPTION_LINES}
+              ellipsizeMode="tail"
+              style={[
+                styles.description,
+                {
+                  color: cardPalette.valueText,
+                  lineHeight: DESCRIPTION_LINE_HEIGHT,
+                  minHeight: DESCRIPTION_LINE_HEIGHT * DESCRIPTION_LINES,
+                },
+              ]}>
+              {note.description.trim()}
+            </ThemedText>
             <ThemedText
               type="small"
               themeColor={isMatching ? undefined : 'textSecondary'}
@@ -328,72 +318,55 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     overflow: 'hidden',
     paddingBottom: Spacing.two,
-    gap: 2,
   },
-  artistBand: {
+  titleBand: {
+    minHeight: 52,
     paddingHorizontal: Spacing.two,
-    paddingVertical: Spacing.one,
-    marginBottom: Spacing.one,
+    paddingVertical: 6,
+    justifyContent: 'center',
   },
-  artistBandContent: {
+  titleBandContent: {
     flexDirection: 'row',
-    alignItems: 'center',
+    alignItems: 'stretch',
     justifyContent: 'space-between',
     gap: Spacing.one,
   },
-  rightIcons: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'flex-end',
-    gap: 4,
-    minWidth: 44,
-    marginRight: -4,
+  titleBandLines: {
+    flex: 1,
+    minWidth: 0,
+    gap: 2,
   },
-  originMarker: {
-    alignItems: 'center',
+  titleBandTrack: {
+    fontWeight: '400',
+  },
+  bandActionsColumn: {
+    flexDirection: 'column',
+    justifyContent: 'space-between',
+    alignItems: 'flex-end',
+    alignSelf: 'stretch',
+    flexShrink: 0,
+  },
+  bandActionsSlot: {
+    flex: 1,
+    alignItems: 'flex-end',
     justifyContent: 'center',
-  },
-  originHandIcon: {
-    marginLeft: 1,
+    minHeight: DESCRIPTION_LINE_HEIGHT,
   },
   favoriteButton: {
     paddingHorizontal: 1,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  infoRow: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
+  description: {
     paddingHorizontal: Spacing.two,
-    gap: Spacing.one,
-    minWidth: 0,
-  },
-  infoRowBand: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: Spacing.one,
-    flex: 1,
-    minWidth: 0,
-  },
-  labelCell: {
-    width: 62,
-  },
-  valueCell: {
-    flex: 1,
-    minWidth: 0,
+    paddingTop: Spacing.two,
+    paddingBottom: Spacing.one,
   },
   createdAt: {
     fontStyle: 'italic',
     fontWeight: 400,
     fontSize: 11,
-    marginTop: 2,
     paddingHorizontal: Spacing.two,
-  },
-  artistLine: {
-    fontWeight: 700,
-  },
-  valueStrong: {
-    fontWeight: 700,
   },
   emptyCard: {
     borderRadius: 12,

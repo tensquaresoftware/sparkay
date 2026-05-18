@@ -1,18 +1,19 @@
 export type CaptureFormValues = {
   artist: string;
-  album: string;
   title: string;
-  genre: string;
+  description: string;
   startTime: string;
   endTime: string;
-  description: string;
-  year: string;
-  duration: string;
+  album: string;
+  genre: string;
   trackNumber: string;
+  duration: string;
   tempo: string;
   label: string;
+  year: string;
   isCompilation: boolean;
   isMix: boolean;
+  webLink: string;
   comments: string;
 };
 
@@ -20,19 +21,20 @@ export type CaptureFormErrors = Partial<Record<keyof CaptureFormValues, string>>
 
 export const INITIAL_CAPTURE_VALUES: CaptureFormValues = {
   artist: '',
-  album: '',
   title: '',
-  genre: '',
+  description: '',
   startTime: '',
   endTime: '',
-  description: '',
-  year: '',
-  duration: '',
+  album: '',
+  genre: '',
   trackNumber: '',
+  duration: '',
   tempo: '',
   label: '',
+  year: '',
   isCompilation: false,
   isMix: false,
+  webLink: '',
   comments: '',
 };
 
@@ -79,8 +81,26 @@ function toSeconds(raw: string) {
   return parsed.hh * 3600 + parsed.mm * 60 + parsed.ss;
 }
 
+export function validateOptionalWebLink(raw: string): string | undefined {
+  const trimmed = raw.trim();
+  if (!trimmed) {
+    return undefined;
+  }
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+      return 'validation.webLinkProtocol';
+    }
+    return undefined;
+  } catch {
+    return 'validation.webLinkFormat';
+  }
+}
+
 export function hasOptionalCaptureDetails(values: CaptureFormValues): boolean {
   return (
+    values.album.trim() !== '' ||
+    values.genre.trim() !== '' ||
     values.year.trim() !== '' ||
     values.duration.trim() !== '' ||
     values.trackNumber.trim() !== '' ||
@@ -88,6 +108,7 @@ export function hasOptionalCaptureDetails(values: CaptureFormValues): boolean {
     values.label.trim() !== '' ||
     values.isCompilation ||
     values.isMix ||
+    values.webLink.trim() !== '' ||
     values.comments.trim() !== ''
   );
 }
@@ -99,16 +120,8 @@ export function validateCaptureForm(values: CaptureFormValues): CaptureFormError
     errors.artist = 'validation.artistRequired';
   }
 
-  if (!values.album.trim()) {
-    errors.album = 'validation.albumRequired';
-  }
-
   if (!values.title.trim()) {
     errors.title = 'validation.titleRequired';
-  }
-
-  if (!values.genre.trim()) {
-    errors.genre = 'validation.genreRequired';
   }
 
   if (!values.startTime.trim()) {
@@ -167,6 +180,11 @@ export function validateCaptureForm(values: CaptureFormValues): CaptureFormError
     if (!/^\d{4}$/.test(values.year) || n < 1900 || n > 2100) {
       errors.year = 'validation.yearRange';
     }
+  }
+
+  const webLinkError = validateOptionalWebLink(values.webLink);
+  if (webLinkError) {
+    errors.webLink = webLinkError;
   }
 
   return errors;

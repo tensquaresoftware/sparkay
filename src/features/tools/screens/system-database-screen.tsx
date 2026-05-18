@@ -48,6 +48,16 @@ type ImportStatus =
   | { type: 'success'; headline: string; detail?: string; exportReport?: ExportReport }
   | { type: 'error'; headline: string; detail?: string; details: string[] };
 
+function formatCsvImportError(line: string, t: TranslateFn): string {
+  const fieldMatch = line.match(/^Line (\d+): ([a-zA-Z]+) - (.+)$/);
+  if (fieldMatch) {
+    const [, lineNo, field, messageKey] = fieldMatch;
+    const message = messageKey.startsWith('validation.') ? t(messageKey) : messageKey;
+    return `Line ${lineNo}: ${field} — ${message}`;
+  }
+  return line;
+}
+
 type ExportReport = {
   fileName: string;
   exportedAt: string;
@@ -193,7 +203,7 @@ export function SystemDatabaseScreen() {
           type: 'error',
           headline: t('system.database.status.importCanceled'),
           detail: t('system.database.status.importValidationFailed'),
-          details: preflight.errors,
+          details: preflight.errors.map((line) => formatCsvImportError(line, t)),
         });
         return;
       }

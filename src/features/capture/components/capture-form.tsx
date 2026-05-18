@@ -512,20 +512,6 @@ export function CaptureForm({
         />
 
         <Field
-          fieldId="album"
-          label={t('capture.fields.album')}
-          value={values.album}
-          onChangeText={(next) => setFieldValue('album', next)}
-          placeholder=""
-          error={displayedErrors.album}
-          labelColor={accentLabelColor}
-          onFieldFocusTarget={onFieldFocusTarget}
-          onFieldBlur={handleFieldBlur}
-          inputRef={getFieldInputRef('album')}
-          suggestions={autocompleteValues.albums}
-        />
-
-        <Field
           fieldId="title"
           label={t('capture.fields.title')}
           value={values.title}
@@ -538,20 +524,6 @@ export function CaptureForm({
           inputRef={getFieldInputRef('title')}
           suggestions={autocompleteValues.titles}
         />
-
-        <Field
-          fieldId="genre"
-          label={t('capture.fields.genre')}
-          value={values.genre}
-          onChangeText={(next) => setFieldValue('genre', next)}
-          placeholder=""
-          error={displayedErrors.genre}
-          labelColor={accentLabelColor}
-          onFieldFocusTarget={onFieldFocusTarget}
-          onFieldBlur={handleFieldBlur}
-          inputRef={getFieldInputRef('genre')}
-          suggestions={autocompleteValues.genres}
-        />
       </ThemedView>
 
       <Collapsible
@@ -563,6 +535,30 @@ export function CaptureForm({
         open={optionalDetailsOpen}
         onOpenChange={setOptionalDetailsOpen}>
         <View style={styles.optionalContent}>
+          <Field
+            fieldId="album"
+            label={t('capture.fields.album')}
+            value={values.album}
+            onChangeText={(next) => setFieldValue('album', next)}
+            placeholder=""
+            labelColor={accentLabelColor}
+            onFieldFocusTarget={onFieldFocusTarget}
+            onFieldBlur={handleFieldBlur}
+            inputRef={getFieldInputRef('album')}
+            suggestions={autocompleteValues.albums}
+          />
+          <Field
+            fieldId="genre"
+            label={t('capture.fields.genre')}
+            value={values.genre}
+            onChangeText={(next) => setFieldValue('genre', next)}
+            placeholder=""
+            labelColor={accentLabelColor}
+            onFieldFocusTarget={onFieldFocusTarget}
+            onFieldBlur={handleFieldBlur}
+            inputRef={getFieldInputRef('genre')}
+            suggestions={autocompleteValues.genres}
+          />
           <Field
             fieldId="trackNumber"
             label={t('capture.fields.trackNumber')}
@@ -676,6 +672,20 @@ export function CaptureForm({
               </View>
             </View>
           </View>
+
+          <Field
+            fieldId="webLink"
+            label={t('capture.fields.webLink')}
+            value={values.webLink}
+            onChangeText={(next) => setFieldValue('webLink', next)}
+            placeholder={t('capture.fields.webLinkPlaceholder')}
+            keyboardType="url"
+            labelColor={accentLabelColor}
+            onFieldFocusTarget={onFieldFocusTarget}
+            onFieldBlur={handleFieldBlur}
+            inputRef={getFieldInputRef('webLink')}
+            error={displayedErrors.webLink}
+          />
 
           <Field
             fieldId="comments"

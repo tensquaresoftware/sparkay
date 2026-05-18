@@ -63,9 +63,9 @@ export const appEn = {
     },
     fields: {
       artist: 'Artist *',
-      album: 'Album *',
+      album: 'Album',
       title: 'Title *',
-      genre: 'Genre *',
+      genre: 'Genre',
       description: 'Description *',
       descriptionPlaceholder:
         'Describe the musical event of interest in natural language, using enough keywords and detail to recall your intention...',
@@ -81,6 +81,8 @@ export const appEn = {
       yearPlaceholder: 'Example: 2025',
       compilation: 'Compilation',
       mix: 'Mix',
+      webLink: 'Web Link',
+      webLinkPlaceholder: 'https://… (YouTube, Spotify, Bandcamp…)',
       comments: 'Comment',
       commentsPlaceholder: 'Any additional info',
     },
@@ -121,10 +123,6 @@ export const appEn = {
       tipSearchHelp: '• See the Search help section',
     },
     list: {
-      artist: 'Artist',
-      album: 'Album',
-      title: 'Title',
-      genre: 'Genre',
       truncated: 'Showing first {{shown}} of {{total}} notes in Scroll mode.',
       loadMore: 'Show next {{count}} notes',
       noteCreatedOn: 'Note created on {{date}}',
@@ -172,6 +170,7 @@ export const appEn = {
       year: 'Year',
       compilation: 'Compilation',
       mix: 'Mix',
+      webLink: 'Web Link',
       comments: 'Comment',
       createdOn: 'Created on',
       updatedOn: 'Updated on',
@@ -325,6 +324,8 @@ export const appEn = {
     trackNumberRange: 'Track Number must be between 1 and 999.',
     tempoRange: 'Tempo must be between 0 and 999 BPM.',
     yearRange: 'Year must be between 1900 and 2100.',
+    webLinkFormat: 'Enter a valid web address (http:// or https://).',
+    webLinkProtocol: 'Web link must start with http:// or https://.',
   },
   mainColor: {
     orange: 'Orange',

@@ -21,6 +21,7 @@ export const helpFr: HelpContent = {
     releaseYear: 'Année',
     isCompilation: 'Compilation',
     isMix: 'Mix',
+    webLink: 'Lien Web',
     comments: 'Commentaire',
   },
   filterTableHeaders: {
@@ -259,9 +260,11 @@ export const helpFr: HelpContent = {
             {
               lead: 'Infos de piste obligatoires',
               body: [
-                { t: 'Artiste, album, titre et genre sont requis pour retrouver cet extrait dans votre ' },
-                { b: 'lecteur MP3 ou application de streaming' },
-                { t: ' habituel.' },
+                { t: 'Seuls ' },
+                { b: 'Artiste' },
+                { t: ' et ' },
+                { b: 'Titre' },
+                { t: ' sont obligatoires — comme sur une radio web ou un autoroute (ex. « Michael Jackson — Billie Jean »). Cela suffit souvent pour retrouver le morceau plus tard.' },
               ],
             },
             {
@@ -269,7 +272,7 @@ export const helpFr: HelpContent = {
               body: [
                 { t: 'Déployez ' },
                 { b: 'Infos optionnelles' },
-                { t: ' en bas du formulaire pour ajouter tempo, label, commentaires, etc. Elles ne sont pas obligatoires pour enregistrer, mais elles ' },
+                { t: ' en bas du formulaire pour ajouter album, genre, numéro de piste, tempo, label, un lien web, des commentaires, etc. Elles ne sont pas obligatoires pour enregistrer, mais elles ' },
                 { b: 'affinent la Recherche' },
                 { t: ' et les filtres.' },
               ],
@@ -514,7 +517,7 @@ export const helpFr: HelpContent = {
           paragraphs: [
             [
               { b: 'INFOS DE PISTE' },
-              { t: ' — Artiste, album, titre et genre sont obligatoires.' },
+              { t: ' — Seuls Artiste et Titre sont obligatoires (ex. affichage radio : « Artiste — Titre »).' },
             ],
             [
               { b: 'ÉVÈNEMENT MUSICAL' },
@@ -533,7 +536,12 @@ export const helpFr: HelpContent = {
             [
               { t: 'Ouvrez le panneau ' },
               { b: 'INFOS OPTIONNELLES' },
-              { t: ' pour renseigner le numéro de piste, la durée, le tempo (BPM), le label, l’année, les indicateurs compilation/mix et vos commentaires. Aucun de ces champs ne bloque l’enregistrement.' },
+              { t: ' pour renseigner l’album, le genre, le numéro de piste, la durée, le tempo (BPM), le label, l’année, les indicateurs compilation/mix, un lien et vos commentaires. Aucun de ces champs ne bloque l’enregistrement.' },
+            ],
+            [
+              { t: 'Le champ ' },
+              { b: 'Lien Web' },
+              { t: ' accueille une adresse web vers votre référence (par exemple YouTube, Vimeo, Dailymotion, Spotify, Deezer, Bandcamp ou SoundCloud). Sur l’écran détail de la note, touchez le lien pour l’ouvrir dans le navigateur ou dans l’application dédiée si elle est installée.' },
             ],
             [
               { t: 'Les commentaires sont prévus pour fournir un contexte supplémentaire (matériel, notes de session, rappels) – pas à décrire l’événement musical lui-même.' },
@@ -667,10 +675,22 @@ export const helpFr: HelpContent = {
           ],
           tagGroups: [
             { category: 'ÉVÈNEMENT MUSICAL', fields: ['description', 'startTime', 'endTime'] },
-            { category: 'INFOS DE PISTE', fields: ['artist', 'album', 'title', 'genre'] },
+            { category: 'INFOS DE PISTE', fields: ['artist', 'title'] },
             {
               category: 'INFOS OPTIONNELLES',
-              fields: ['trackNumber', 'duration', 'tempo', 'label', 'releaseYear', 'isCompilation', 'isMix', 'comments'],
+              fields: [
+                'album',
+                'genre',
+                'trackNumber',
+                'duration',
+                'tempo',
+                'label',
+                'releaseYear',
+                'isCompilation',
+                'isMix',
+                'webLink',
+                'comments',
+              ],
             },
             {
               category: 'INFOS DE NOTE',

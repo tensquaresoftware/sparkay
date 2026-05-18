@@ -64,9 +64,9 @@ export const appFr = {
     },
     fields: {
       artist: 'Artiste *',
-      album: 'Album *',
+      album: 'Album',
       title: 'Titre *',
-      genre: 'Genre *',
+      genre: 'Genre',
       description: 'Description *',
       descriptionPlaceholder:
         'Décrivez l’évènement musical d’intérêt en langage naturel, en utilisant suffisamment de mots-clés et de détails pour vous remémorer votre intention…',
@@ -82,6 +82,8 @@ export const appFr = {
       yearPlaceholder: 'Exemple : 2025',
       compilation: 'Compilation',
       mix: 'Mix',
+      webLink: 'Lien Web',
+      webLinkPlaceholder: 'https://… (YouTube, Spotify, Bandcamp…)',
       comments: 'Commentaire',
       commentsPlaceholder: 'Informations complémentaires',
     },
@@ -122,10 +124,6 @@ export const appFr = {
       tipSearchHelp: '• Consultez l’aide Recherche',
     },
     list: {
-      artist: 'Artiste',
-      album: 'Album',
-      title: 'Titre',
-      genre: 'Genre',
       truncated: 'Affichage des {{shown}} premières notes sur {{total}} en mode défilement.',
       loadMore: 'Afficher les {{count}} notes suivantes',
       noteCreatedOn: 'Note créée le {{date}}',
@@ -173,6 +171,7 @@ export const appFr = {
       year: 'Année',
       compilation: 'Compilation',
       mix: 'Mix',
+      webLink: 'Lien Web',
       comments: 'Commentaire',
       createdOn: 'Créée le',
       updatedOn: 'Modifiée le',
@@ -331,6 +330,8 @@ export const appFr = {
     trackNumberRange: 'Le n° de piste doit être entre 1 et 999.',
     tempoRange: 'Le tempo doit être entre 0 et 999 BPM.',
     yearRange: 'L’année doit être entre 1900 et 2100.',
+    webLinkFormat: 'Saisissez une adresse web valide (http:// ou https://).',
+    webLinkProtocol: 'Le lien web doit commencer par http:// ou https://.',
   },
   mainColor: {
     orange: 'Orange',

@@ -103,6 +103,7 @@ export function CaptureScreen() {
             label: note.label,
             isCompilation: note.isCompilation,
             isMix: note.isMix,
+            webLink: note.webLink,
             comments: note.comments,
           };
           setIsEditMode(true);
@@ -163,13 +164,13 @@ export function CaptureScreen() {
     }
 
     const payload = {
-      artist: form.values.artist,
-      album: form.values.album,
-      title: form.values.title,
-      genre: form.values.genre,
+      artist: form.values.artist.trim(),
+      title: form.values.title.trim(),
+      description: form.values.description.trim(),
       startTime: form.values.startTime,
       endTime: form.values.endTime,
-      description: form.values.description,
+      album: form.values.album.trim(),
+      genre: form.values.genre.trim(),
       trackNumber: form.values.trackNumber,
       duration: form.values.duration,
       tempo: form.values.tempo,
@@ -177,7 +178,8 @@ export function CaptureScreen() {
       year: form.values.year,
       isCompilation: form.values.isCompilation,
       isMix: form.values.isMix,
-      comments: form.values.comments,
+      webLink: form.values.webLink.trim(),
+      comments: form.values.comments.trim(),
     };
     if (editNoteId) {
       if (resolvedEditNoteId !== editNoteId) {
@@ -229,7 +231,13 @@ export function CaptureScreen() {
     let additionalOffset = 52;
     if (fieldId === 'artist') {
       additionalOffset = 78;
-    } else if (fieldId === 'album' || fieldId === 'title' || fieldId === 'genre' || fieldId === 'label') {
+    } else if (
+      fieldId === 'title' ||
+      fieldId === 'album' ||
+      fieldId === 'genre' ||
+      fieldId === 'trackNumber' ||
+      fieldId === 'label'
+    ) {
       additionalOffset = 168;
     } else if (fieldId === 'description') {
       additionalOffset = 118;
