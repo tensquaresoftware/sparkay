@@ -123,7 +123,7 @@ export const helpFr: HelpContent = {
       ],
     },
     captureNotes: {
-      title: 'CAPTURER/ÉDITER DES NOTES',
+      title: 'CAPTURE & ÉDITION DE NOTES',
       intro: [
         [
           { b: 'Capture' },
@@ -231,7 +231,7 @@ export const helpFr: HelpContent = {
       },
     },
     searchForNotes: {
-      title: 'RECHERCHER DES NOTES',
+      title: 'RECHERCHE DE NOTES',
       intro: [
         [
           { b: 'La recherche' },
@@ -316,43 +316,73 @@ export const helpFr: HelpContent = {
           bullets: [
             {
               lead: 'Filtre inconnu',
-              body: 'Si l’alias n’est pas dans la liste ci-dessus, l’analyseur affiche « Filtre inconnu : … » et ignore ce jeton.',
+              body: [
+                {
+                  t: 'Si l’alias de filtre utilisé est incorrect ou inconnu, l’application affiche « ',
+                },
+                { b: 'Filtre inconnu : xxx.' },
+                { t: ' » et ignore ce filtre.' },
+              ],
             },
             {
               lead: 'Booléen invalide',
-              body: 'compilation/mix n’acceptent que yes/no ; c/m n’acceptent que y/n. Toute autre valeur génère un avertissement et le jeton est ignoré.',
+              body: [
+                { t: 'Les alias longs ' },
+                { b: 'compilation' },
+                { t: ' et ' },
+                { b: 'mix' },
+                { t: ' acceptent uniquement les valeurs ' },
+                { b: 'yes' },
+                { t: ' ou ' },
+                { b: 'no' },
+                { t: '. Les alias courts ' },
+                { b: 'c' },
+                { t: ' et ' },
+                { b: 'm' },
+                { t: ' acceptent uniquement les valeurs ' },
+                { b: 'y' },
+                { t: ' ou ' },
+                { b: 'n' },
+                { t: '. Toute autre valeur génère un avertissement et le filtre est ignoré.' },
+              ],
             },
             {
-              lead: 'Filtre incomplet',
-              body: 'Un jeton comme ar: sans valeur encore est ignoré jusqu’à ce que vous ayez terminé la saisie.',
+              lead: 'Filtre en cours de saisie',
+              body: [
+                { t: 'La ' },
+                { b: 'barre de recherche' },
+                {
+                  t: ' attend la saisie complète d’un filtre et de sa valeur avant de lancer la recherche, évitant ainsi l’affichage d’un message d’erreur pendant la saisie.',
+                },
+              ],
             },
           ],
         },
       },
     },
     backupTransfer: {
-      title: 'IMPORTER/EXPORTER DES NOTES',
+      title: 'IMPORT & EXPORT DE NOTES',
       paragraphs: [
         [
           { t: 'Vos notes sont stockées ' },
           { b: 'localement' },
-          { t: ' sur votre smartphone. ' },
+          { t: ' sur votre smartphone. Les fonctions ' },
           { b: 'Exporter CSV' },
           { t: ' et ' },
           { b: 'Importer CSV' },
-          { t: ' sur la page ' },
+          { t: ' de la page ' },
           { b: 'Système > Base de données' },
-          { t: ' permettent de sauvegarder, déplacer ou partager votre bibliothèque sous forme de fichier.' },
+          { t: ' permettent de sauvegarder, déplacer ou partager votre bibliothèque sous forme de fichier CSV.' },
         ],
         [
           { t: 'Utilisez ' },
           { b: 'Exporter CSV' },
-          { t: ' pour enregistrer toutes les notes dans un fichier que vous pouvez archiver, envoyer sur un autre appareil ou partager avec un autre utilisateur Sparkae.' },
+          { t: ' pour enregistrer toutes vos notes dans un fichier que vous pouvez archiver, envoyer sur un autre appareil ou partager avec un autre utilisateur Sparkae.' },
         ],
         [
           { t: 'Utilisez ' },
           { b: 'Importer CSV' },
-          { t: ' pour charger des notes depuis un fichier — par exemple après un changement de téléphone ou en recevant une bibliothèque de quelqu’un d’autre. Le fichier doit respecter le format CSV de Sparkae ; les lignes invalides sont rejetées et rien n’est écrit tant que la validation n’a pas réussi.' },
+          { t: ' pour charger des notes depuis un fichier - par exemple après un changement de téléphone ou en recevant une bibliothèque d’un autre utilisateur Sparkae. Le fichier doit respecter le format CSV de Sparkae ; les lignes invalides sont rejetées et rien n’est écrit dans la base de données tant que la validation n’a pas abouti.' },
         ],
       ],
     },

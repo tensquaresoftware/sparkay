@@ -123,7 +123,7 @@ export const helpEn: HelpContent = {
       ],
     },
     captureNotes: {
-      title: 'CAPTURE/EDIT NOTES',
+      title: 'CAPTURE & EDIT NOTES',
       intro: [
         [
           { b: 'Capture' },
@@ -316,43 +316,73 @@ export const helpEn: HelpContent = {
           bullets: [
             {
               lead: 'Unknown filter',
-              body: 'If the alias is not in the list above, the parser shows “Unknown filter: …” and skips that token.',
+              body: [
+                {
+                  t: 'If the filter alias used is incorrect or unknown, the app displays “',
+                },
+                { b: 'Unknown filter: xxx.' },
+                { t: '” and ignores that filter.' },
+              ],
             },
             {
               lead: 'Invalid boolean',
-              body: 'compilation/mix only accept yes/no; c/m only accept y/n. Anything else yields a warning and the token is ignored.',
+              body: [
+                { t: 'The long aliases ' },
+                { b: 'compilation' },
+                { t: ' and ' },
+                { b: 'mix' },
+                { t: ' only accept the values ' },
+                { b: 'yes' },
+                { t: ' or ' },
+                { b: 'no' },
+                { t: '. The short aliases ' },
+                { b: 'c' },
+                { t: ' and ' },
+                { b: 'm' },
+                { t: ' only accept the values ' },
+                { b: 'y' },
+                { t: ' or ' },
+                { b: 'n' },
+                { t: '. Any other value triggers a warning and the filter is ignored.' },
+              ],
             },
             {
-              lead: 'Incomplete filter',
-              body: 'A token like ar: with no value yet is ignored until you finish typing the value.',
+              lead: 'Filter in progress',
+              body: [
+                { t: 'The ' },
+                { b: 'search bar' },
+                {
+                  t: ' waits until you have finished typing a filter and its value before running the search, so you do not see an error message while typing.',
+                },
+              ],
             },
           ],
         },
       },
     },
     backupTransfer: {
-      title: 'IMPORT/EXPORT NOTES',
+      title: 'IMPORT & EXPORT NOTES',
       paragraphs: [
         [
           { t: 'Your notes are stored ' },
           { b: 'locally' },
-          { t: ' on your smartphone. ' },
+          { t: ' on your smartphone. The ' },
           { b: 'Export CSV' },
           { t: ' and ' },
           { b: 'Import CSV' },
-          { t: ' on the ' },
+          { t: ' features on the ' },
           { b: 'System > Database' },
-          { t: ' page let you back up, move, or share your library as a file.' },
+          { t: ' page let you back up, move, or share your library as a CSV file.' },
         ],
         [
           { t: 'Use ' },
           { b: 'Export CSV' },
-          { t: ' to save all notes to a file you can archive, send to another device, or share with another Sparkae user.' },
+          { t: ' to save all your notes to a file you can archive, send to another device, or share with another Sparkae user.' },
         ],
         [
           { t: 'Use ' },
           { b: 'Import CSV' },
-          { t: ' to load notes from a file — for example after switching phones or receiving a library from someone else. The file must match Sparkae\'s CSV format; invalid rows are rejected and nothing is written until validation passes.' },
+          { t: ' to load notes from a file - for example after switching phones or receiving a library from another Sparkae user. The file must match Sparkae\'s CSV format; invalid rows are rejected and nothing is written to the database until validation succeeds.' },
         ],
       ],
     },

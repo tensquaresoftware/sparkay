@@ -301,9 +301,17 @@ function HelpBulletList({
           <ThemedText type="smallBold" style={[styles.bulletLead, { color: leadColor }]}>
             {bullet.lead}
           </ThemedText>
-          <ThemedText type="small" style={[styles.bulletBody, { color: bodyColor }]}>
-            {bullet.body}
-          </ThemedText>
+          {typeof bullet.body === 'string' ? (
+            <ThemedText type="small" style={[styles.bulletBody, { color: bodyColor }]}>
+              {bullet.body}
+            </ThemedText>
+          ) : (
+            <RichTextParagraph
+              segments={bullet.body}
+              color={bodyColor}
+              style={styles.bulletBody}
+            />
+          )}
         </View>
       ))}
     </>

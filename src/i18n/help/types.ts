@@ -27,7 +27,7 @@ export type HelpSearchTagGroup = {
 
 export type HelpBulletItem = {
   readonly lead: string;
-  readonly body: string;
+  readonly body: string | readonly RichTextSegment[];
 };
 
 export type HelpRichParagraphs = readonly (readonly RichTextSegment[])[];
