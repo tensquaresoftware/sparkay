@@ -263,10 +263,12 @@ function HelpRichBody({
   paragraphs,
   color,
   introStyle,
+  paragraphStyle,
 }: {
   paragraphs: HelpRichParagraphs;
   color: string;
   introStyle?: object;
+  paragraphStyle?: object;
 }) {
   return (
     <>
@@ -275,6 +277,7 @@ function HelpRichBody({
           key={index}
           segments={segments}
           color={color}
+          style={paragraphStyle}
           introStyle={index === 0 ? introStyle : undefined}
         />
       ))}
@@ -710,7 +713,7 @@ export function HelpScreen() {
                   introStyle={styles.searchHelpIntro}
                 />
 
-                <View style={[styles.nestedAccordion, { borderColor: mainColor.mainColorAccentMidBorder }]}>
+                <View style={[styles.nestedAccordion, { borderColor: mainColor.mainColorBorder }]}>
                   <Pressable
                     onPress={() => toggleCaptureSubsection('requiredFields')}
                     accessibilityRole="button"
@@ -720,7 +723,7 @@ export function HelpScreen() {
                       ref={(node) => {
                         captureSubsectionHeaderRefs.current.requiredFields = node;
                       }}
-                      style={[styles.nestedAccordionHeader, { backgroundColor: mainColor.mainColorAccentMid }]}>
+                      style={[styles.nestedAccordionHeader, { backgroundColor: mainColor.mainColor }]}>
                       <ThemedText
                         type="smallBold"
                         style={[styles.nestedAccordionTitle, { color: matchingCard.artistText }]}>
@@ -750,7 +753,7 @@ export function HelpScreen() {
                   ) : null}
                 </View>
 
-                <View style={[styles.nestedAccordion, { borderColor: mainColor.mainColorAccentMidBorder }]}>
+                <View style={[styles.nestedAccordion, { borderColor: mainColor.mainColorBorder }]}>
                   <Pressable
                     onPress={() => toggleCaptureSubsection('optionalDetails')}
                     accessibilityRole="button"
@@ -760,7 +763,7 @@ export function HelpScreen() {
                       ref={(node) => {
                         captureSubsectionHeaderRefs.current.optionalDetails = node;
                       }}
-                      style={[styles.nestedAccordionHeader, { backgroundColor: mainColor.mainColorAccentMid }]}>
+                      style={[styles.nestedAccordionHeader, { backgroundColor: mainColor.mainColor }]}>
                       <ThemedText
                         type="smallBold"
                         style={[styles.nestedAccordionTitle, { color: matchingCard.artistText }]}>
@@ -790,7 +793,7 @@ export function HelpScreen() {
                   ) : null}
                 </View>
 
-                <View style={[styles.nestedAccordion, { borderColor: mainColor.mainColorAccentMidBorder }]}>
+                <View style={[styles.nestedAccordion, { borderColor: mainColor.mainColorBorder }]}>
                   <Pressable
                     onPress={() => toggleCaptureSubsection('editMode')}
                     accessibilityRole="button"
@@ -800,7 +803,7 @@ export function HelpScreen() {
                       ref={(node) => {
                         captureSubsectionHeaderRefs.current.editMode = node;
                       }}
-                      style={[styles.nestedAccordionHeader, { backgroundColor: mainColor.mainColorAccentMid }]}>
+                      style={[styles.nestedAccordionHeader, { backgroundColor: mainColor.mainColor }]}>
                       <ThemedText
                         type="smallBold"
                         style={[styles.nestedAccordionTitle, { color: matchingCard.artistText }]}>
@@ -830,7 +833,7 @@ export function HelpScreen() {
                   ) : null}
                 </View>
 
-                <View style={[styles.nestedAccordion, { borderColor: mainColor.mainColorAccentMidBorder }]}>
+                <View style={[styles.nestedAccordion, { borderColor: mainColor.mainColorBorder }]}>
                   <Pressable
                     onPress={() => toggleCaptureSubsection('tips')}
                     accessibilityRole="button"
@@ -840,7 +843,7 @@ export function HelpScreen() {
                       ref={(node) => {
                         captureSubsectionHeaderRefs.current.tips = node;
                       }}
-                      style={[styles.nestedAccordionHeader, { backgroundColor: mainColor.mainColorAccentMid }]}>
+                      style={[styles.nestedAccordionHeader, { backgroundColor: mainColor.mainColor }]}>
                       <ThemedText
                         type="smallBold"
                         style={[styles.nestedAccordionTitle, { color: matchingCard.artistText }]}>
@@ -899,11 +902,13 @@ export function HelpScreen() {
             </Pressable>
             {searchHelpExpanded ? (
               <View style={[styles.searchHelpInner, { backgroundColor: matchingCard.background }]}>
-                <ThemedText type="small" style={[styles.searchHelpIntro, { color: matchingCard.captionText }]}>
-                  {help.sections.searchForNotes.intro}
-                </ThemedText>
+                <HelpRichBody
+                  paragraphs={help.sections.searchForNotes.intro}
+                  color={matchingCard.captionText}
+                  introStyle={styles.searchHelpIntro}
+                />
 
-                <View style={[styles.nestedAccordion, { borderColor: mainColor.mainColorAccentMidBorder }]}>
+                <View style={[styles.nestedAccordion, { borderColor: mainColor.mainColorBorder }]}>
                   <Pressable
                     onPress={() => toggleSubsection('operators')}
                     accessibilityRole="button"
@@ -913,7 +918,7 @@ export function HelpScreen() {
                       ref={(node) => {
                         subsectionHeaderRefs.current.operators = node;
                       }}
-                      style={[styles.nestedAccordionHeader, { backgroundColor: mainColor.mainColorAccentMid }]}>
+                      style={[styles.nestedAccordionHeader, { backgroundColor: mainColor.mainColor }]}>
                       <ThemedText
                         type="smallBold"
                         style={[styles.nestedAccordionTitle, { color: matchingCard.artistText }]}>
@@ -940,7 +945,7 @@ export function HelpScreen() {
                 </View>
 
                 <View nativeID={SEARCH_SECTION_ID} style={styles.filtersAnchor}>
-                  <View style={[styles.nestedAccordion, { borderColor: mainColor.mainColorAccentMidBorder }]}>
+                  <View style={[styles.nestedAccordion, { borderColor: mainColor.mainColorBorder }]}>
                     <Pressable
                       onPress={() => toggleSubsection('filters')}
                       accessibilityRole="button"
@@ -950,7 +955,7 @@ export function HelpScreen() {
                         ref={(node) => {
                           subsectionHeaderRefs.current.filters = node;
                         }}
-                        style={[styles.nestedAccordionHeader, { backgroundColor: mainColor.mainColorAccentMid }]}>
+                        style={[styles.nestedAccordionHeader, { backgroundColor: mainColor.mainColor }]}>
                         <ThemedText
                           type="smallBold"
                           style={[styles.nestedAccordionTitle, { color: matchingCard.artistText }]}>
@@ -967,18 +972,12 @@ export function HelpScreen() {
                     </Pressable>
                     {subsectionOpen.filters ? (
                       <View style={[styles.nestedAccordionBody, styles.filtersSubsectionBody, { backgroundColor: nestedAccordionBodyBg }]}>
-                        {help.sections.searchForNotes.subsections.filters.introParagraphs.map((paragraph, index) => (
-                          <ThemedText
-                            key={index}
-                            type="small"
-                            style={[
-                              index === 0 ? styles.sectionIntro : null,
-                              styles.filtersAlignedText,
-                              { color: recentCaptionColor },
-                            ]}>
-                            {paragraph}
-                          </ThemedText>
-                        ))}
+                        <HelpRichBody
+                          paragraphs={help.sections.searchForNotes.subsections.filters.introParagraphs}
+                          color={recentCaptionColor}
+                          introStyle={styles.sectionIntro}
+                          paragraphStyle={styles.filtersAlignedText}
+                        />
                         {searchTagGroups.map((group) => (
                           <FilterTableSection
                             key={group.category}
@@ -1001,7 +1000,7 @@ export function HelpScreen() {
                   </View>
                 </View>
 
-                <View style={[styles.nestedAccordion, { borderColor: mainColor.mainColorAccentMidBorder }]}>
+                <View style={[styles.nestedAccordion, { borderColor: mainColor.mainColorBorder }]}>
                   <Pressable
                     onPress={() => toggleSubsection('examples')}
                     accessibilityRole="button"
@@ -1011,7 +1010,7 @@ export function HelpScreen() {
                       ref={(node) => {
                         subsectionHeaderRefs.current.examples = node;
                       }}
-                      style={[styles.nestedAccordionHeader, { backgroundColor: mainColor.mainColorAccentMid }]}>
+                      style={[styles.nestedAccordionHeader, { backgroundColor: mainColor.mainColor }]}>
                       <ThemedText
                         type="smallBold"
                         style={[styles.nestedAccordionTitle, { color: matchingCard.artistText }]}>
@@ -1034,7 +1033,7 @@ export function HelpScreen() {
                           style={[
                             styles.exampleBlock,
                             index < help.exampleQueries.length - 1
-                              ? { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: mainColor.mainColorAccentMidBorder }
+                              ? { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: mainColor.mainColorBorder }
                               : null,
                           ]}>
                           <ThemedText type="smallBold" style={{ color: mainColor.mainColor }}>
@@ -1093,7 +1092,7 @@ export function HelpScreen() {
                   ) : null}
                 </View>
 
-                <View style={[styles.nestedAccordion, { borderColor: mainColor.mainColorAccentMidBorder }]}>
+                <View style={[styles.nestedAccordion, { borderColor: mainColor.mainColorBorder }]}>
                   <Pressable
                     onPress={() => toggleSubsection('troubleshooting')}
                     accessibilityRole="button"
@@ -1103,7 +1102,7 @@ export function HelpScreen() {
                       ref={(node) => {
                         subsectionHeaderRefs.current.troubleshooting = node;
                       }}
-                      style={[styles.nestedAccordionHeader, { backgroundColor: mainColor.mainColorAccentMid }]}>
+                      style={[styles.nestedAccordionHeader, { backgroundColor: mainColor.mainColor }]}>
                       <ThemedText
                         type="smallBold"
                         style={[styles.nestedAccordionTitle, { color: matchingCard.artistText }]}>

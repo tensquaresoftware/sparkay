@@ -426,63 +426,6 @@ export function CaptureForm({
     <View style={styles.form}>
       <ThemedView
         type="backgroundElement"
-        style={[styles.musicalEventBlock, accentBlockStyle]}>
-        <View style={[styles.sectionHeaderBand, sectionHeaderBandStyle]}>
-          <ThemedText type="smallBold" style={styles.sectionHeaderText}>
-            {t('capture.musicalEvent')}
-          </ThemedText>
-        </View>
-
-        <Field
-          fieldId="description"
-          label={t('capture.fields.description')}
-          value={values.description}
-          onChangeText={(next) => setFieldValue('description', next)}
-          placeholder={t('capture.fields.descriptionPlaceholder')}
-          multiline
-          error={displayedErrors.description}
-          labelColor={accentLabelColor}
-          onFieldFocusTarget={onFieldFocusTarget}
-          onFieldBlur={handleFieldBlur}
-          inputRef={getFieldInputRef('description')}
-        />
-
-        <View style={styles.timeRow}>
-          <View style={styles.timeColumn}>
-            <Field
-              fieldId="startTime"
-              label={t('capture.fields.startTime')}
-              value={values.startTime}
-              onChangeText={(next) => setFieldValue('startTime', normalizeTimeInput(next))}
-              placeholder={t('capture.fields.timePlaceholder')}
-              error={displayedErrors.startTime}
-              keyboardType="numbers-and-punctuation"
-              labelColor={accentLabelColor}
-              onFieldFocusTarget={onFieldFocusTarget}
-              onFieldBlur={handleFieldBlur}
-              inputRef={getFieldInputRef('startTime')}
-            />
-          </View>
-          <View style={styles.timeColumn}>
-            <Field
-              fieldId="endTime"
-              label={t('capture.fields.endTime')}
-              value={values.endTime}
-              onChangeText={(next) => setFieldValue('endTime', normalizeTimeInput(next))}
-              placeholder={t('capture.fields.timePlaceholder')}
-              error={displayedErrors.endTime}
-              keyboardType="numbers-and-punctuation"
-              labelColor={accentLabelColor}
-              onFieldFocusTarget={onFieldFocusTarget}
-              onFieldBlur={handleFieldBlur}
-              inputRef={getFieldInputRef('endTime')}
-            />
-          </View>
-        </View>
-      </ThemedView>
-
-      <ThemedView
-        type="backgroundElement"
         style={[styles.trackInfoBlock, accentBlockStyle]}>
         <View style={[styles.sectionHeaderBand, sectionHeaderBandStyle]}>
           <ThemedText type="smallBold" style={styles.sectionHeaderText}>
@@ -545,6 +488,63 @@ export function CaptureForm({
           inputRef={getFieldInputRef('genre')}
           suggestions={autocompleteValues.genres}
         />
+      </ThemedView>
+
+      <ThemedView
+        type="backgroundElement"
+        style={[styles.musicalEventBlock, accentBlockStyle]}>
+        <View style={[styles.sectionHeaderBand, sectionHeaderBandStyle]}>
+          <ThemedText type="smallBold" style={styles.sectionHeaderText}>
+            {t('capture.musicalEvent')}
+          </ThemedText>
+        </View>
+
+        <Field
+          fieldId="description"
+          label={t('capture.fields.description')}
+          value={values.description}
+          onChangeText={(next) => setFieldValue('description', next)}
+          placeholder={t('capture.fields.descriptionPlaceholder')}
+          multiline
+          error={displayedErrors.description}
+          labelColor={accentLabelColor}
+          onFieldFocusTarget={onFieldFocusTarget}
+          onFieldBlur={handleFieldBlur}
+          inputRef={getFieldInputRef('description')}
+        />
+
+        <View style={styles.timeRow}>
+          <View style={styles.timeColumn}>
+            <Field
+              fieldId="startTime"
+              label={t('capture.fields.startTime')}
+              value={values.startTime}
+              onChangeText={(next) => setFieldValue('startTime', normalizeTimeInput(next))}
+              placeholder={t('capture.fields.timePlaceholder')}
+              error={displayedErrors.startTime}
+              keyboardType="numbers-and-punctuation"
+              labelColor={accentLabelColor}
+              onFieldFocusTarget={onFieldFocusTarget}
+              onFieldBlur={handleFieldBlur}
+              inputRef={getFieldInputRef('startTime')}
+            />
+          </View>
+          <View style={styles.timeColumn}>
+            <Field
+              fieldId="endTime"
+              label={t('capture.fields.endTime')}
+              value={values.endTime}
+              onChangeText={(next) => setFieldValue('endTime', normalizeTimeInput(next))}
+              placeholder={t('capture.fields.timePlaceholder')}
+              error={displayedErrors.endTime}
+              keyboardType="numbers-and-punctuation"
+              labelColor={accentLabelColor}
+              onFieldFocusTarget={onFieldFocusTarget}
+              onFieldBlur={handleFieldBlur}
+              inputRef={getFieldInputRef('endTime')}
+            />
+          </View>
+        </View>
       </ThemedView>
 
       <Collapsible

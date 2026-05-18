@@ -83,7 +83,7 @@ const TAG_ALIASES: Record<string, SearchTagField> = {
   m: 'isMix',
   mix: 'isMix',
   com: 'comments',
-  comments: 'comments',
+  comment: 'comments',
 };
 
 function normalizeText(value: string) {

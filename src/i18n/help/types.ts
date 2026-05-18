@@ -75,12 +75,12 @@ export type HelpContent = {
     };
     readonly searchForNotes: {
       readonly title: string;
-      readonly intro: string;
+      readonly intro: HelpRichParagraphs;
       readonly subsections: {
         readonly operators: { readonly title: string; readonly bullets: readonly HelpBulletItem[] };
         readonly filters: {
           readonly title: string;
-          readonly introParagraphs: readonly string[];
+          readonly introParagraphs: HelpRichParagraphs;
           readonly tagGroups: readonly HelpSearchTagGroup[];
         };
         readonly examples: { readonly title: string };
