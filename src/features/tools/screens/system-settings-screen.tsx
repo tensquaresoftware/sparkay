@@ -15,8 +15,9 @@ import {
   type MainColorPaletteId,
 } from '@/constants/main-color-palettes';
 import { BottomTabInset, Spacing, UIColors } from '@/constants/theme';
+import { MainColorRandomControls } from '@/features/settings/components/main-color-random-controls';
 import {
-  setMainColorPaletteId,
+  selectMainColorPaletteId,
   useMainColorPaletteId,
 } from '@/features/settings/store/main-color-preference-store';
 import {
@@ -67,21 +68,42 @@ function SettingsSectionBlock({
   title,
   borderColor,
   backgroundColor,
+  titleBarTrailing,
+  titleBarStacksAboveBody,
+  titleBarPaddingRight,
   children,
 }: {
   title: string;
   borderColor: string;
   backgroundColor: string;
+  titleBarTrailing?: ReactNode;
+  /** When true, title bar (and overlays like interval menus) paint above section body content. */
+  titleBarStacksAboveBody?: boolean;
+  titleBarPaddingRight?: number;
   children: ReactNode;
 }) {
   return (
     <ThemedView
       type="backgroundElement"
       style={[styles.sectionCard, { borderColor, backgroundColor }]}>
-      <View style={[styles.sectionTitleBar, { backgroundColor: borderColor }]}>
-        <ThemedText type="smallBold" style={styles.sectionTitleBarText}>
+      <View
+        style={[
+          styles.sectionTitleBar,
+          {
+            backgroundColor: borderColor,
+            paddingRight: titleBarPaddingRight ?? Spacing.two,
+          },
+          titleBarStacksAboveBody ? styles.sectionTitleBarAboveBody : null,
+        ]}>
+        <ThemedText
+          type="smallBold"
+          style={styles.sectionTitleBarText}
+          numberOfLines={1}
+          adjustsFontSizeToFit
+          minimumFontScale={0.8}>
           {title}
         </ThemedText>
+        {titleBarTrailing ? <View style={styles.sectionTitleTrailing}>{titleBarTrailing}</View> : null}
       </View>
       <View style={styles.sectionBody}>{children}</View>
     </ThemedView>
@@ -219,7 +241,10 @@ export function SystemSettingsScreen() {
           <SettingsSectionBlock
             title={t('system.settings.mainColorSection')}
             borderColor={sectionAccentColor}
-            backgroundColor={blockBackground}>
+            backgroundColor={blockBackground}
+            titleBarStacksAboveBody
+            titleBarPaddingRight={Spacing.one}
+            titleBarTrailing={<MainColorRandomControls />}>
               <View style={styles.swatchGrid}>
                 {MAIN_COLOR_SETTINGS_SWATCH_COLUMNS.map((column, columnIndex) => (
                   <View key={columnIndex} style={styles.swatchColumn}>
@@ -230,7 +255,7 @@ export function SystemSettingsScreen() {
                       return (
                         <Pressable
                           key={paletteId}
-                          onPress={() => setMainColorPaletteId(paletteId)}
+                          onPress={() => selectMainColorPaletteId(paletteId)}
                           accessibilityRole="button"
                           accessibilityLabel={`${swatchLabel}${isSelected ? t('common.selectedSuffix') : ''}`}
                           accessibilityState={{ selected: isSelected }}
@@ -300,14 +325,28 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   sectionTitleBar: {
-    paddingHorizontal: Spacing.two,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: Spacing.two,
+    paddingLeft: Spacing.two,
     paddingVertical: Spacing.one,
   },
+  sectionTitleBarAboveBody: {
+    position: 'relative',
+    zIndex: 10,
+    elevation: 10,
+  },
   sectionTitleBarText: {
+    flex: 1,
     color: UIColors.neutral.white,
     letterSpacing: 0.6,
   },
+  sectionTitleTrailing: {
+    flexShrink: 0,
+  },
   sectionBody: {
+    zIndex: 0,
     paddingHorizontal: SECTION_BODY_PADDING,
     paddingTop: SECTION_BODY_PADDING,
     paddingBottom: SECTION_BODY_PADDING,

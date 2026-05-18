@@ -88,6 +88,12 @@ export const UIColors = {
      */
     inactiveFilledCapsuleBackgroundDark: '#3E434A',
     inactiveFilledCapsuleLabelDark: '#C6CBD3',
+    /**
+     * Inactive label on dark gray filled capsules (e.g. Settings random off).
+     * Between `inactiveFilledCapsuleLabelDark` and `textSecondary` — pending broader color refactor.
+     */
+    inactiveCapsuleLabelOnGrayFillLight: '#9CA3AD',
+    inactiveCapsuleLabelOnGrayFillDark: '#B5BAC1',
   },
   splash: {
     gradientStart: '#3C9FFE',

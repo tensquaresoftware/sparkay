@@ -16,6 +16,9 @@ type CollapsibleProps = PropsWithChildren & {
   contentDensity?: 'normal' | 'compact';
   /** `inset` indents content under the heading; `full` matches sibling section card width (e.g. Capture). */
   contentWidth?: 'inset' | 'full';
+  open?: boolean;
+  defaultOpen?: boolean;
+  onOpenChange?: (open: boolean) => void;
 };
 
 export function Collapsible({
@@ -25,8 +28,20 @@ export function Collapsible({
   contentVariant = 'default',
   contentDensity = 'normal',
   contentWidth = 'inset',
+  open: openProp,
+  defaultOpen = false,
+  onOpenChange,
 }: CollapsibleProps) {
-  const [isOpen, setIsOpen] = useState(false);
+  const [uncontrolledOpen, setUncontrolledOpen] = useState(defaultOpen);
+  const isControlled = openProp !== undefined;
+  const isOpen = isControlled ? openProp : uncontrolledOpen;
+
+  function setOpen(next: boolean) {
+    if (!isControlled) {
+      setUncontrolledOpen(next);
+    }
+    onOpenChange?.(next);
+  }
   const theme = useTheme();
   const mainColor = useMainColor();
   const accentBackground =
@@ -36,7 +51,7 @@ export function Collapsible({
     <ThemedView>
       <Pressable
         style={({ pressed }) => [styles.heading, pressed && styles.pressedHeading]}
-        onPress={() => setIsOpen((value) => !value)}>
+        onPress={() => setOpen(!isOpen)}>
         {indicator === 'radio' ? (
           <View style={[styles.radioOuter, { borderColor: mainColor.mainColor }]}>
             {isOpen ? <View style={[styles.radioInner, { backgroundColor: mainColor.mainColor }]} /> : null}

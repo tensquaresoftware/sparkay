@@ -73,6 +73,18 @@ export const MAIN_COLOR_SETTINGS_SWATCH_COLUMNS: MainColorPaletteId[][] = [
 export const MAIN_COLOR_PALETTE_CYCLE_ORDER: MainColorPaletteId[] =
   MAIN_COLOR_SETTINGS_SWATCH_COLUMNS.flat();
 
+/** Picks a random palette from the Settings swatch pool, optionally avoiding `excludeId`. */
+export function pickRandomMainColorPaletteId(
+  excludeId?: MainColorPaletteId
+): MainColorPaletteId {
+  const pool =
+    excludeId && MAIN_COLOR_PALETTE_CYCLE_ORDER.length > 1
+      ? MAIN_COLOR_PALETTE_CYCLE_ORDER.filter((id) => id !== excludeId)
+      : MAIN_COLOR_PALETTE_CYCLE_ORDER;
+  const index = Math.floor(Math.random() * pool.length);
+  return pool[index] ?? MAIN_COLOR_PALETTE_CYCLE_ORDER[0] ?? DEFAULT_MAIN_COLOR_PALETTE_ID;
+}
+
 export const MAIN_COLOR_PALETTES: Record<MainColorPaletteId, MainColorPalette> = {
   orange: ORANGE_MAIN_COLOR_PALETTE,
   blue: buildPaletteFromMainColor('blue', MAIN_COLOR_PRIMARY_HEX.blue),

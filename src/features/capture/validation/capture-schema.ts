@@ -79,6 +79,19 @@ function toSeconds(raw: string) {
   return parsed.hh * 3600 + parsed.mm * 60 + parsed.ss;
 }
 
+export function hasOptionalCaptureDetails(values: CaptureFormValues): boolean {
+  return (
+    values.year.trim() !== '' ||
+    values.duration.trim() !== '' ||
+    values.trackNumber.trim() !== '' ||
+    values.tempo.trim() !== '' ||
+    values.label.trim() !== '' ||
+    values.isCompilation ||
+    values.isMix ||
+    values.comments.trim() !== ''
+  );
+}
+
 export function validateCaptureForm(values: CaptureFormValues): CaptureFormErrors {
   const errors: CaptureFormErrors = {};
 

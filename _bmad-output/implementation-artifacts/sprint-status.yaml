@@ -1,5 +1,5 @@
 # generated: 2026-04-29T19:13:53Z
-# last_updated: 2026-05-16T20:00:00Z
+# last_updated: 2026-05-18T14:00:00Z
 # project: Sparkae
 # project_key: NOKEY
 # tracking_system: file-system
@@ -36,7 +36,7 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 
 generated: 2026-04-29T19:13:53Z
-last_updated: 2026-05-16T20:00:00Z
+last_updated: 2026-05-18T14:00:00Z
 project: Sparkae
 project_key: NOKEY
 tracking_system: file-system
@@ -121,4 +121,6 @@ development_status:
   v1-39-add-primary-color-customization-in-settings: done
   v1-42-home-capture-header-help-shortcuts-to-help-sections: done
   v1-43-help-capture-accordion-documentation: done
+  v1-44-settings-random-main-color-header-capsule: done
+  v1-45-help-navigation-and-ui-accordions: ready-for-dev
   epic-v1-retrospective: optional

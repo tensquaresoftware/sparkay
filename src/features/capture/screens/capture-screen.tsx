@@ -16,7 +16,10 @@ import {
   clearCaptureFormGuard,
   setCaptureFormGuard,
 } from '@/features/capture/store/capture-form-guard-store';
-import { INITIAL_CAPTURE_VALUES } from '@/features/capture/validation/capture-schema';
+import {
+  hasOptionalCaptureDetails,
+  INITIAL_CAPTURE_VALUES,
+} from '@/features/capture/validation/capture-schema';
 import { addRecentNote, refreshRecentNotes } from '@/features/home/store/recent-notes-store';
 import { refreshSearchNotesSafely } from '@/features/search/store/search-notes-store';
 import { APP_ROUTES } from '@/shared/constants/app-routes';
@@ -54,6 +57,7 @@ export function CaptureScreen() {
   const [showSavedBanner, setShowSavedBanner] = useState(false);
   const [isEditMode, setIsEditMode] = useState(false);
   const [resolvedEditNoteId, setResolvedEditNoteId] = useState<string | null>(null);
+  const [optionalDetailsInitiallyOpen, setOptionalDetailsInitiallyOpen] = useState(false);
   const redirectTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
@@ -66,6 +70,7 @@ export function CaptureScreen() {
       if (!editNoteId) {
         setIsEditMode(false);
         setResolvedEditNoteId(null);
+        setOptionalDetailsInitiallyOpen(false);
         setInitialFormValuesRef.current(INITIAL_CAPTURE_VALUES);
         return () => {
           isActive = false;
@@ -79,12 +84,11 @@ export function CaptureScreen() {
           if (!note) {
             setIsEditMode(false);
             setResolvedEditNoteId(null);
+            setOptionalDetailsInitiallyOpen(false);
             setInitialFormValuesRef.current(INITIAL_CAPTURE_VALUES);
             return;
           }
-          setIsEditMode(true);
-          setResolvedEditNoteId(note.id);
-          setInitialFormValuesRef.current({
+          const loadedValues = {
             artist: note.artist,
             album: note.album,
             title: note.title,
@@ -100,7 +104,11 @@ export function CaptureScreen() {
             isCompilation: note.isCompilation,
             isMix: note.isMix,
             comments: note.comments,
-          });
+          };
+          setIsEditMode(true);
+          setResolvedEditNoteId(note.id);
+          setOptionalDetailsInitiallyOpen(hasOptionalCaptureDetails(loadedValues));
+          setInitialFormValuesRef.current(loadedValues);
         })
         .catch(() => {
           if (!isActive) {
@@ -108,6 +116,7 @@ export function CaptureScreen() {
           }
           setIsEditMode(false);
           setResolvedEditNoteId(null);
+          setOptionalDetailsInitiallyOpen(false);
           setInitialFormValuesRef.current(INITIAL_CAPTURE_VALUES);
           Alert.alert(t('noteDetail.loadErrorTitle'), t('capture.alerts.loadEditFailedMessage'));
         });
@@ -270,6 +279,7 @@ export function CaptureScreen() {
               form={form}
               onSave={handleSave}
               onFieldFocusTarget={handleFieldFocusTarget}
+              optionalDetailsInitiallyOpen={optionalDetailsInitiallyOpen}
             />
           </DismissKeyboardPressable>
         </ThemedView>

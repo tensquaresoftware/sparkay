@@ -188,7 +188,7 @@ export const appFr = {
       title: 'Réglages',
       languageSection: 'LANGUE',
       themeSection: 'THÈME',
-      mainColorSection: 'COULEUR PRINCIPALE',
+      mainColorSection: 'COULEUR',
       languageSystem: 'Système',
       languageEnglish: 'Anglais',
       languageFrench: 'Français',
@@ -196,6 +196,17 @@ export const appFr = {
       themeLight: 'Clair',
       themeDark: 'Sombre',
       themeAccessibility: 'Thème {{label}}',
+      randomColorRandom: 'Aléatoire',
+      randomColorRandomPlus: 'Aléatoire+',
+      randomColorOffAccessibility:
+        'Couleur aléatoire désactivée. Appuyez pour activer une couleur aléatoire au lancement.',
+      randomColorRandomAccessibility:
+        'Couleur aléatoire au lancement. Appuyez pour activer aussi un changement toutes les heures.',
+      randomColorRandomPlusAccessibility:
+        'Couleur aléatoire au lancement et à intervalle régulier tant que l’app est ouverte. Appuyez pour désactiver.',
+      randomPlusIntervalOption: '{{minutes}} min',
+      randomPlusIntervalMenuAccessibility:
+        'Intervalle entre deux changements automatiques de couleur, {{minutes}} minutes. Appuyez pour choisir un autre intervalle.',
     },
     database: {
       title: 'BASE',

@@ -214,6 +214,7 @@ type CaptureFormProps = {
   form: CaptureFormController;
   onSave: () => void;
   onFieldFocusTarget?: (fieldId: string, target: number) => void;
+  optionalDetailsInitiallyOpen?: boolean;
 };
 
 const EMPTY_AUTOCOMPLETE_VALUES: CaptureAutocompleteValues = {
@@ -258,6 +259,7 @@ export function CaptureForm({
   form,
   onSave,
   onFieldFocusTarget,
+  optionalDetailsInitiallyOpen = false,
 }: CaptureFormProps) {
   const { t } = useTranslation();
   const theme = useTheme();
@@ -297,7 +299,12 @@ export function CaptureForm({
   );
   const [autocompleteValues, setAutocompleteValues] =
     useState<CaptureAutocompleteValues>(EMPTY_AUTOCOMPLETE_VALUES);
+  const [optionalDetailsOpen, setOptionalDetailsOpen] = useState(optionalDetailsInitiallyOpen);
   const fieldInputRefs = useRef<Partial<Record<string, RefObject<TextInput | null>>>>({});
+
+  useEffect(() => {
+    setOptionalDetailsOpen(optionalDetailsInitiallyOpen);
+  }, [optionalDetailsInitiallyOpen]);
 
   const getFieldInputRef = useCallback((fieldId: string): RefObject<TextInput | null> => {
     if (!fieldInputRefs.current[fieldId]) {
@@ -426,6 +433,63 @@ export function CaptureForm({
     <View style={styles.form}>
       <ThemedView
         type="backgroundElement"
+        style={[styles.musicalEventBlock, accentBlockStyle]}>
+        <View style={[styles.sectionHeaderBand, sectionHeaderBandStyle]}>
+          <ThemedText type="smallBold" style={styles.sectionHeaderText}>
+            {t('capture.musicalEvent')}
+          </ThemedText>
+        </View>
+
+        <Field
+          fieldId="description"
+          label={t('capture.fields.description')}
+          value={values.description}
+          onChangeText={(next) => setFieldValue('description', next)}
+          placeholder={t('capture.fields.descriptionPlaceholder')}
+          multiline
+          error={displayedErrors.description}
+          labelColor={accentLabelColor}
+          onFieldFocusTarget={onFieldFocusTarget}
+          onFieldBlur={handleFieldBlur}
+          inputRef={getFieldInputRef('description')}
+        />
+
+        <View style={styles.timeRow}>
+          <View style={styles.timeColumn}>
+            <Field
+              fieldId="startTime"
+              label={t('capture.fields.startTime')}
+              value={values.startTime}
+              onChangeText={(next) => setFieldValue('startTime', normalizeTimeInput(next))}
+              placeholder={t('capture.fields.timePlaceholder')}
+              error={displayedErrors.startTime}
+              keyboardType="numbers-and-punctuation"
+              labelColor={accentLabelColor}
+              onFieldFocusTarget={onFieldFocusTarget}
+              onFieldBlur={handleFieldBlur}
+              inputRef={getFieldInputRef('startTime')}
+            />
+          </View>
+          <View style={styles.timeColumn}>
+            <Field
+              fieldId="endTime"
+              label={t('capture.fields.endTime')}
+              value={values.endTime}
+              onChangeText={(next) => setFieldValue('endTime', normalizeTimeInput(next))}
+              placeholder={t('capture.fields.timePlaceholder')}
+              error={displayedErrors.endTime}
+              keyboardType="numbers-and-punctuation"
+              labelColor={accentLabelColor}
+              onFieldFocusTarget={onFieldFocusTarget}
+              onFieldBlur={handleFieldBlur}
+              inputRef={getFieldInputRef('endTime')}
+            />
+          </View>
+        </View>
+      </ThemedView>
+
+      <ThemedView
+        type="backgroundElement"
         style={[styles.trackInfoBlock, accentBlockStyle]}>
         <View style={[styles.sectionHeaderBand, sectionHeaderBandStyle]}>
           <ThemedText type="smallBold" style={styles.sectionHeaderText}>
@@ -490,69 +554,14 @@ export function CaptureForm({
         />
       </ThemedView>
 
-      <ThemedView
-        type="backgroundElement"
-        style={[styles.musicalEventBlock, accentBlockStyle]}>
-        <View style={[styles.sectionHeaderBand, sectionHeaderBandStyle]}>
-          <ThemedText type="smallBold" style={styles.sectionHeaderText}>
-            {t('capture.musicalEvent')}
-          </ThemedText>
-        </View>
-
-        <Field
-          fieldId="description"
-          label={t('capture.fields.description')}
-          value={values.description}
-          onChangeText={(next) => setFieldValue('description', next)}
-          placeholder={t('capture.fields.descriptionPlaceholder')}
-          multiline
-          error={displayedErrors.description}
-          labelColor={accentLabelColor}
-          onFieldFocusTarget={onFieldFocusTarget}
-          onFieldBlur={handleFieldBlur}
-          inputRef={getFieldInputRef('description')}
-        />
-
-        <View style={styles.timeRow}>
-          <View style={styles.timeColumn}>
-            <Field
-              fieldId="startTime"
-              label={t('capture.fields.startTime')}
-              value={values.startTime}
-              onChangeText={(next) => setFieldValue('startTime', normalizeTimeInput(next))}
-              placeholder={t('capture.fields.timePlaceholder')}
-              error={displayedErrors.startTime}
-              keyboardType="numbers-and-punctuation"
-              labelColor={accentLabelColor}
-              onFieldFocusTarget={onFieldFocusTarget}
-              onFieldBlur={handleFieldBlur}
-              inputRef={getFieldInputRef('startTime')}
-            />
-          </View>
-          <View style={styles.timeColumn}>
-            <Field
-              fieldId="endTime"
-              label={t('capture.fields.endTime')}
-              value={values.endTime}
-              onChangeText={(next) => setFieldValue('endTime', normalizeTimeInput(next))}
-              placeholder={t('capture.fields.timePlaceholder')}
-              error={displayedErrors.endTime}
-              keyboardType="numbers-and-punctuation"
-              labelColor={accentLabelColor}
-              onFieldFocusTarget={onFieldFocusTarget}
-              onFieldBlur={handleFieldBlur}
-              inputRef={getFieldInputRef('endTime')}
-            />
-          </View>
-        </View>
-      </ThemedView>
-
       <Collapsible
         title={t('capture.optionalDetails')}
         indicator="radio"
         contentVariant="accent"
         contentDensity="compact"
-        contentWidth="full">
+        contentWidth="full"
+        open={optionalDetailsOpen}
+        onOpenChange={setOptionalDetailsOpen}>
         <View style={styles.optionalContent}>
           <Field
             fieldId="trackNumber"

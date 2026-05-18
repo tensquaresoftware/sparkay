@@ -187,7 +187,7 @@ export const appEn = {
       title: 'Settings',
       languageSection: 'LANGUAGE',
       themeSection: 'THEME',
-      mainColorSection: 'MAIN COLOR',
+      mainColorSection: 'COLOR',
       languageSystem: 'System',
       languageEnglish: 'English',
       languageFrench: 'French',
@@ -195,6 +195,17 @@ export const appEn = {
       themeLight: 'Light',
       themeDark: 'Dark',
       themeAccessibility: '{{label}} theme',
+      randomColorRandom: 'Random',
+      randomColorRandomPlus: 'Random+',
+      randomColorOffAccessibility:
+        'Random main color off. Tap to enable random color on app launch.',
+      randomColorRandomAccessibility:
+        'Random main color on app launch. Tap to enable hourly random color.',
+      randomColorRandomPlusAccessibility:
+        'Random main color on app launch and on a repeating interval while the app is open. Tap to turn off.',
+      randomPlusIntervalOption: '{{minutes}} min',
+      randomPlusIntervalMenuAccessibility:
+        'Interval between automatic color changes, {{minutes}} minutes. Tap to choose another interval.',
     },
     database: {
       title: 'DATABASE',
