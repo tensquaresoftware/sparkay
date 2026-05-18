@@ -27,6 +27,8 @@ import { ScreenHeaderTitle } from '@/shared/styles/screen-header-title';
 const FIRST_BUTTON_X_OFFSET = -4;
 const LAST_BUTTON_X_OFFSET = 4;
 const FAVORITE_BUTTON_X_OFFSET = -6;
+/** Gap between header nav icons (was Spacing.two; doubled for easier taps). */
+const NOTE_HEADER_NAV_GAP = Spacing.three;
 /** Long comments: block without waiting for column width measurement. */
 const COMMENT_INLINE_MAX_LENGTH = 44;
 
@@ -724,7 +726,7 @@ const styles = StyleSheet.create({
     height: 24,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: Spacing.two,
+    gap: NOTE_HEADER_NAV_GAP,
     zIndex: 2,
   },
   rightActions: {
@@ -733,7 +735,7 @@ const styles = StyleSheet.create({
     height: 24,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: Spacing.two,
+    gap: NOTE_HEADER_NAV_GAP,
     zIndex: 2,
   },
   listButton: {
