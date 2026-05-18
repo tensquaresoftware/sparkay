@@ -2,7 +2,7 @@
 
 ## Status
 
-in-progress
+done
 
 ## Why this story now
 
