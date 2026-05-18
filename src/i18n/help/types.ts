@@ -60,7 +60,7 @@ export type HelpBulletItem = {
   readonly body: string | readonly HelpRichTextSegment[];
 };
 
-export type HelpRichParagraphs = readonly (readonly RichTextSegment[])[];
+export type HelpRichParagraphs = readonly (readonly HelpRichTextSegment[])[];
 
 export type HelpScreenSubsection = {
   readonly title: string;

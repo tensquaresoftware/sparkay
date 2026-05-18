@@ -23,7 +23,6 @@ import { getSearchTagAliasesByField, type SearchTagField } from '@/features/sear
 import { HelpInlineIconRow } from '@/features/help/components/help-inline-icon';
 import { HelpMatchCountBadge } from '@/features/help/components/help-match-count-badge';
 import { HelpRichTextBody } from '@/features/help/components/help-rich-text-body';
-import { RichTextParagraph } from '@/i18n/components/rich-text-paragraph';
 import { useHelpContent } from '@/i18n/help';
 import type { HelpBulletItem, HelpContent, HelpRichParagraphs } from '@/i18n/help';
 import { useTranslation } from '@/i18n/use-translation';
@@ -316,23 +315,27 @@ function parseRouteParam(value: string | string[] | undefined): string | undefin
 function HelpRichBody({
   paragraphs,
   color,
+  iconColor,
   introStyle,
   paragraphStyle,
 }: {
   paragraphs: HelpRichParagraphs;
   color: string;
+  iconColor?: string;
   introStyle?: object;
   paragraphStyle?: object;
 }) {
+  const inlineIconColor = iconColor ?? color;
+
   return (
     <>
       {paragraphs.map((segments, index) => (
-        <RichTextParagraph
+        <HelpRichTextBody
           key={index}
           segments={segments}
           color={color}
-          style={paragraphStyle}
-          introStyle={index === 0 ? introStyle : undefined}
+          iconColor={inlineIconColor}
+          style={[paragraphStyle, index === 0 ? introStyle : undefined]}
         />
       ))}
     </>
@@ -975,7 +978,11 @@ export function HelpScreen() {
             </Pressable>
             {aboutSparkaeExpanded ? (
               <View style={[styles.sectionBody, { backgroundColor: matchingCard.background }]}>
-                <HelpRichBody paragraphs={help.sections.aboutSparkae.paragraphs} color={matchingCard.captionText} />
+                <HelpRichBody
+                  paragraphs={help.sections.aboutSparkae.paragraphs}
+                  color={matchingCard.captionText}
+                  iconColor={mainColor.mainColor}
+                />
               </View>
             ) : null}
           </ThemedView>
