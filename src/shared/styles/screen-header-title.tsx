@@ -1,5 +1,5 @@
 import { type ComponentProps, useContext, useRef } from 'react';
-import { Pressable, StyleSheet } from 'react-native';
+import { Pressable, StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
 
 import {
   MAIN_COLOR_PALETTE_CYCLE_ORDER,
@@ -16,16 +16,17 @@ import {
   useMainColorPaletteId,
 } from '@/features/settings/store/main-color-preference-store';
 import { setThemePreferenceMode } from '@/features/settings/store/theme-preference-store';
+import { useTranslation } from '@/i18n/use-translation';
 import {
-  setPendingLocaleScrollRestoreY,
-  TempScreenScrollOffsetContext,
-} from '@/shared/dev/temp-locale-scroll-offset';
+  ScreenScrollOffsetContext,
+  setPendingScrollRestoreY,
+} from '@/shared/context/screen-scroll-offset-context';
 import {
-  TEMP_CYCLE_MAIN_COLOR_ON_HEADER_TITLE_DOUBLE_PRESS,
-  TEMP_HEADER_TITLE_DOUBLE_PRESS_DELAY_MS,
-  TEMP_TOGGLE_LOCALE_ON_HEADER_TITLE_LONG_PRESS,
-  TEMP_TOGGLE_THEME_ON_HEADER_TITLE_PRESS,
-} from '@/shared/dev/temp-locale-toggle';
+  HEADER_TITLE_CYCLE_MAIN_COLOR_ON_DOUBLE_PRESS,
+  HEADER_TITLE_DOUBLE_PRESS_DELAY_MS,
+  HEADER_TITLE_TOGGLE_LOCALE_ON_LONG_PRESS,
+  HEADER_TITLE_TOGGLE_THEME_ON_PRESS,
+} from '@/shared/constants/header-title-shortcuts';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 
 import { screenHeaderBarStyles } from '@/shared/styles/screen-header-bar';
@@ -36,23 +37,28 @@ type ScreenHeaderTitleProps = ComponentProps<typeof ThemedText>;
 export function ScreenHeaderTitle({
   style,
   pointerEvents: pointerEventsProp,
+  accessibilityLabel: accessibilityLabelProp,
+  accessibilityRole: accessibilityRoleProp,
+  accessibilityHint: accessibilityHintProp,
   ...rest
 }: ScreenHeaderTitleProps) {
+  const { t } = useTranslation();
   const locale = useActiveAppLocale();
   const colorScheme = useColorScheme();
   const paletteId = useMainColorPaletteId();
-  const scrollOffsetRef = useContext(TempScreenScrollOffsetContext);
+  const scrollOffsetRef = useContext(ScreenScrollOffsetContext);
   const lastTapAtRef = useRef(0);
   const singleTapTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const titleStyle = [screenHeaderBarStyles.title, style];
-  const hasThemeToggle = TEMP_TOGGLE_THEME_ON_HEADER_TITLE_PRESS;
-  const hasLocaleToggle = TEMP_TOGGLE_LOCALE_ON_HEADER_TITLE_LONG_PRESS;
-  const hasColorCycle = TEMP_CYCLE_MAIN_COLOR_ON_HEADER_TITLE_DOUBLE_PRESS;
-  const hasQaShortcuts = hasThemeToggle || hasLocaleToggle || hasColorCycle;
+  const wrapperStyle: StyleProp<ViewStyle> = [styles.headerTitlePressable, style as StyleProp<ViewStyle>];
+  const titleStyle = screenHeaderBarStyles.title;
+  const hasThemeToggle = HEADER_TITLE_TOGGLE_THEME_ON_PRESS;
+  const hasLocaleToggle = HEADER_TITLE_TOGGLE_LOCALE_ON_LONG_PRESS;
+  const hasColorCycle = HEADER_TITLE_CYCLE_MAIN_COLOR_ON_DOUBLE_PRESS;
+  const hasShortcuts = hasThemeToggle || hasLocaleToggle || hasColorCycle;
 
   function rememberScrollOffset() {
     if (scrollOffsetRef) {
-      setPendingLocaleScrollRestoreY(scrollOffsetRef.current);
+      setPendingScrollRestoreY(scrollOffsetRef.current);
     }
   }
 
@@ -77,7 +83,7 @@ export function ScreenHeaderTitle({
     const sinceLastTap = now - lastTapAtRef.current;
     lastTapAtRef.current = now;
 
-    if (hasColorCycle && sinceLastTap < TEMP_HEADER_TITLE_DOUBLE_PRESS_DELAY_MS) {
+    if (hasColorCycle && sinceLastTap < HEADER_TITLE_DOUBLE_PRESS_DELAY_MS) {
       clearSingleTapTimer();
       rememberScrollOffset();
       cycleMainColorPalette();
@@ -93,10 +99,10 @@ export function ScreenHeaderTitle({
       singleTapTimerRef.current = null;
       rememberScrollOffset();
       setThemePreferenceMode(colorScheme === 'dark' ? 'light' : 'dark');
-    }, TEMP_HEADER_TITLE_DOUBLE_PRESS_DELAY_MS);
+    }, HEADER_TITLE_DOUBLE_PRESS_DELAY_MS);
   }
 
-  if (!hasQaShortcuts) {
+  if (!hasShortcuts) {
     return (
       <ThemedText
         numberOfLines={1}
@@ -104,10 +110,17 @@ export function ScreenHeaderTitle({
         minimumFontScale={0.75}
         style={titleStyle}
         pointerEvents={pointerEventsProp}
+        accessibilityLabel={accessibilityLabelProp}
+        accessibilityRole={accessibilityRoleProp}
+        accessibilityHint={accessibilityHintProp}
         {...rest}
       />
     );
   }
+
+  const pressableRole = accessibilityRoleProp === 'header' ? 'header' : 'button';
+  const pressableHint =
+    accessibilityHintProp ?? t('headerTitleShortcuts.accessibilityHint');
 
   return (
     <Pressable
@@ -123,15 +136,18 @@ export function ScreenHeaderTitle({
       }
       delayLongPress={400}
       hitSlop={8}
-      accessibilityRole="button"
-      accessibilityLabel={`QA header: tap theme (${colorScheme}), double-tap main color (${paletteId}), long-press language (${locale})`}
-      style={[styles.tempLocaleTogglePressable, style]}>
+      accessibilityRole={pressableRole}
+      accessibilityLabel={accessibilityLabelProp}
+      accessibilityHint={pressableHint}
+      style={wrapperStyle}>
       <ThemedText
         numberOfLines={1}
         adjustsFontSizeToFit
         minimumFontScale={0.75}
         style={titleStyle}
         pointerEvents="none"
+        importantForAccessibility="no-hide-descendants"
+        accessibilityElementsHidden
         {...rest}
       />
     </Pressable>
@@ -139,7 +155,7 @@ export function ScreenHeaderTitle({
 }
 
 const styles = StyleSheet.create({
-  tempLocaleTogglePressable: {
+  headerTitlePressable: {
     justifyContent: 'center',
     alignItems: 'center',
   },

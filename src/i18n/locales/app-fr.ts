@@ -7,6 +7,10 @@ export const appFr = {
     help: 'AIDE',
     system: 'SYSTÈME',
   },
+  headerTitleShortcuts: {
+    accessibilityHint:
+      'Appui simple : thème clair ou sombre. Double appui : couleur principale. Appui long : langue.',
+  },
   common: {
     back: 'Retour',
     cancel: 'Annuler',

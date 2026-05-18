@@ -25,12 +25,48 @@ export type HelpSearchTagGroup = {
   readonly introAfterTable?: boolean;
 };
 
+/** Ionicons used in help copy; must match glyphs shown in the app header and tabs. */
+export type HelpInlineIconName =
+  | 'chevron-back'
+  | 'home'
+  | 'create'
+  | 'sparkles'
+  | 'help-circle'
+  | 'cog'
+  | 'swap-vertical-outline'
+  | 'grid'
+  | 'help'
+  | 'bookmark'
+  | 'play-skip-back'
+  | 'caret-back'
+  | 'caret-forward'
+  | 'play-skip-forward'
+  | 'reorder-four'
+  | 'hand-left'
+  | 'heart';
+
+export type HelpInlineIconSpec = {
+  readonly name: HelpInlineIconName;
+  readonly size?: number;
+};
+
+export type HelpRichTextSegment = RichTextSegment | { readonly i: HelpInlineIconSpec };
+
 export type HelpBulletItem = {
-  readonly lead: string;
-  readonly body: string | readonly RichTextSegment[];
+  readonly lead: string | readonly HelpRichTextSegment[];
+  readonly leadIcons?: readonly HelpInlineIconSpec[];
+  /** Example match count shown after `leadIcons` (e.g. Search header badge). */
+  readonly leadMatchCount?: string;
+  readonly body: string | readonly HelpRichTextSegment[];
 };
 
 export type HelpRichParagraphs = readonly (readonly RichTextSegment[])[];
+
+export type HelpScreenSubsection = {
+  readonly title: string;
+  readonly intro?: HelpRichParagraphs;
+  readonly bullets: readonly HelpBulletItem[];
+};
 
 export type HelpContent = {
   readonly fieldLabels: Record<SearchTagField, string>;
@@ -49,6 +85,8 @@ export type HelpContent = {
     readonly captureNotesHelp: string;
     readonly searchNotesHelp: string;
     readonly backupTransferHelp: string;
+    readonly backupExportCsv: string;
+    readonly backupImportCsv: string;
     readonly requiredFields: string;
     readonly optionalDetails: string;
     readonly editNote: string;
@@ -57,11 +95,47 @@ export type HelpContent = {
     readonly filters: string;
     readonly examples: string;
     readonly troubleshooting: string;
+    readonly navigationHelp: string;
+    readonly userInterfaceHelp: string;
+    readonly navigationBottomTabs: string;
+    readonly navigationPages: string;
+    readonly navigationContextualHelp: string;
+    readonly navigationHome: string;
+    readonly navigationCapture: string;
+    readonly navigationSearch: string;
+    readonly navigationNoteDetail: string;
+    readonly navigationQuickFunctions: string;
+    readonly userInterfaceLanguage: string;
+    readonly userInterfaceTheme: string;
+    readonly userInterfaceColor: string;
   };
   readonly sections: {
     readonly aboutSparkae: {
       readonly title: string;
       readonly paragraphs: HelpRichParagraphs;
+    };
+    readonly navigation: {
+      readonly title: string;
+      readonly intro: HelpRichParagraphs;
+      readonly subsections: {
+        readonly bottomTabs: HelpScreenSubsection;
+        readonly pages: HelpScreenSubsection;
+        readonly quickFunctions: HelpScreenSubsection;
+        readonly home: HelpScreenSubsection;
+        readonly capture: HelpScreenSubsection;
+        readonly search: HelpScreenSubsection;
+        readonly noteDetail: HelpScreenSubsection;
+        readonly contextualHelp: HelpScreenSubsection;
+      };
+    };
+    readonly userInterface: {
+      readonly title: string;
+      readonly intro: HelpRichParagraphs;
+      readonly subsections: {
+        readonly language: HelpScreenSubsection;
+        readonly theme: HelpScreenSubsection;
+        readonly color: HelpScreenSubsection;
+      };
     };
     readonly captureNotes: {
       readonly title: string;
@@ -89,7 +163,11 @@ export type HelpContent = {
     };
     readonly backupTransfer: {
       readonly title: string;
-      readonly paragraphs: HelpRichParagraphs;
+      readonly intro: HelpRichParagraphs;
+      readonly subsections: {
+        readonly exportCsv: { readonly title: string; readonly paragraphs: HelpRichParagraphs };
+        readonly importCsv: { readonly title: string; readonly paragraphs: HelpRichParagraphs };
+      };
     };
   };
 };

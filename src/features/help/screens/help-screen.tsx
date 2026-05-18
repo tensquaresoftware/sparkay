@@ -20,6 +20,9 @@ import { ThemedView } from '@/components/themed-view';
 import { resolveHelpBackHref } from '@/features/help/constants/help-navigation';
 import { getSearchHelpTagGroups } from '@/features/search/constants/search-help-tag-groups';
 import { getSearchTagAliasesByField, type SearchTagField } from '@/features/search/services/query-parser';
+import { HelpInlineIconRow } from '@/features/help/components/help-inline-icon';
+import { HelpMatchCountBadge } from '@/features/help/components/help-match-count-badge';
+import { HelpRichTextBody } from '@/features/help/components/help-rich-text-body';
 import { RichTextParagraph } from '@/i18n/components/rich-text-paragraph';
 import { useHelpContent } from '@/i18n/help';
 import type { HelpBulletItem, HelpContent, HelpRichParagraphs } from '@/i18n/help';
@@ -28,7 +31,7 @@ import { BottomTabInset, Colors, Spacing, UIColors } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useMainColor, useMatchingNoteCardColors } from '@/hooks/use-main-color';
 import { useTheme } from '@/hooks/use-theme';
-import { SystemChevronDisc } from '@/features/tools/components/system-chevron-disc';
+import { SystemChevron } from '@/features/tools/components/system-chevron';
 import { getHeaderBarShadowStyle } from '@/shared/styles/header-bar-shadow';
 import { screenHeaderBarStyles } from '@/shared/styles/screen-header-bar';
 import { ScreenHeaderTitle } from '@/shared/styles/screen-header-title';
@@ -40,11 +43,16 @@ const SUBSECTION_SCROLL_TOP_GAP = Spacing.two;
 
 type HelpScrollTarget =
   | { kind: 'aboutSparkae' }
+  | { kind: 'navigationHelp' }
+  | { kind: 'userInterfaceHelp' }
   | { kind: 'searchHelp' }
   | { kind: 'captureHelp' }
   | { kind: 'backupTransfer' }
+  | { kind: 'backupTransferSubsection'; key: BackupTransferSubsectionKey }
   | { kind: 'subsection'; key: SearchSubsectionKey }
-  | { kind: 'captureSubsection'; key: CaptureSubsectionKey };
+  | { kind: 'captureSubsection'; key: CaptureSubsectionKey }
+  | { kind: 'navigationSubsection'; key: NavigationSubsectionKey }
+  | { kind: 'userInterfaceSubsection'; key: UserInterfaceSubsectionKey };
 
 /** Matches table row inner padding so copy lines up with the FILTER column. */
 const FILTER_TABLE_ROW_PADDING = Spacing.one + 2;
@@ -57,6 +65,20 @@ type CaptureSubsectionKey =
   | 'optionalDetails'
   | 'editMode'
   | 'tips';
+
+type NavigationSubsectionKey =
+  | 'bottomTabs'
+  | 'pages'
+  | 'home'
+  | 'capture'
+  | 'search'
+  | 'noteDetail'
+  | 'quickFunctions'
+  | 'contextualHelp';
+
+type UserInterfaceSubsectionKey = 'language' | 'theme' | 'color';
+
+type BackupTransferSubsectionKey = 'exportCsv' | 'importCsv';
 
 function splitShortLongAliases(aliases: readonly string[]): { short: string; long: string } {
   if (aliases.length === 0) {
@@ -255,6 +277,38 @@ const ALL_CAPTURE_SUBSECTIONS_COLLAPSED: Record<CaptureSubsectionKey, boolean> =
   tips: false,
 };
 
+const ALL_NAVIGATION_SUBSECTIONS_COLLAPSED: Record<NavigationSubsectionKey, boolean> = {
+  bottomTabs: false,
+  pages: false,
+  home: false,
+  capture: false,
+  search: false,
+  noteDetail: false,
+  quickFunctions: false,
+  contextualHelp: false,
+};
+
+const ALL_USER_INTERFACE_SUBSECTIONS_COLLAPSED: Record<UserInterfaceSubsectionKey, boolean> = {
+  language: false,
+  theme: false,
+  color: false,
+};
+
+const ALL_BACKUP_TRANSFER_SUBSECTIONS_COLLAPSED: Record<BackupTransferSubsectionKey, boolean> = {
+  exportCsv: false,
+  importCsv: false,
+};
+
+const BACKUP_TRANSFER_SUBSECTION_ORDER: readonly BackupTransferSubsectionKey[] = ['exportCsv', 'importCsv'];
+
+const BACKUP_TRANSFER_SUBSECTION_A11Y: Record<
+  BackupTransferSubsectionKey,
+  keyof HelpContent['accessibility']
+> = {
+  exportCsv: 'backupExportCsv',
+  importCsv: 'backupImportCsv',
+};
+
 function parseRouteParam(value: string | string[] | undefined): string | undefined {
   return Array.isArray(value) ? value[0] : value;
 }
@@ -289,26 +343,54 @@ function HelpBulletList({
   bullets,
   leadColor,
   bodyColor,
+  iconColor,
+  panelBackgroundColor,
 }: {
   bullets: readonly HelpBulletItem[];
   leadColor: string;
   bodyColor: string;
+  iconColor: string;
+  /** Accordion body background — used for the example match-count digit color. */
+  panelBackgroundColor: string;
 }) {
   return (
     <>
-      {bullets.map((bullet) => (
-        <View key={bullet.lead}>
-          <ThemedText type="smallBold" style={[styles.bulletLead, { color: leadColor }]}>
-            {bullet.lead}
-          </ThemedText>
+      {bullets.map((bullet, bulletIndex) => (
+        <View key={typeof bullet.lead === 'string' ? bullet.lead : `bullet-${bulletIndex}`}>
+          <View style={styles.bulletLeadRow}>
+            {bullet.leadIcons?.length ? (
+              <HelpInlineIconRow icons={bullet.leadIcons} color={iconColor} />
+            ) : null}
+            {bullet.leadMatchCount ? (
+              <HelpMatchCountBadge
+                count={bullet.leadMatchCount}
+                fillColor={iconColor}
+                labelColor={panelBackgroundColor}
+              />
+            ) : null}
+            {typeof bullet.lead === 'string' ? (
+              <ThemedText type="smallBold" style={[styles.bulletLead, { color: leadColor }]}>
+                {bullet.lead}
+              </ThemedText>
+            ) : (
+              <HelpRichTextBody
+                segments={bullet.lead}
+                color={leadColor}
+                iconColor={iconColor}
+                boldColor={iconColor}
+                style={styles.bulletLead}
+              />
+            )}
+          </View>
           {typeof bullet.body === 'string' ? (
             <ThemedText type="small" style={[styles.bulletBody, { color: bodyColor }]}>
               {bullet.body}
             </ThemedText>
           ) : (
-            <RichTextParagraph
+            <HelpRichTextBody
               segments={bullet.body}
               color={bodyColor}
+              iconColor={iconColor}
               style={styles.bulletBody}
             />
           )}
@@ -317,6 +399,43 @@ function HelpBulletList({
     </>
   );
 }
+
+const NAVIGATION_SUBSECTION_ORDER: readonly NavigationSubsectionKey[] = [
+  'bottomTabs',
+  'pages',
+  'quickFunctions',
+  'home',
+  'capture',
+  'search',
+  'noteDetail',
+  'contextualHelp',
+];
+
+const NAVIGATION_SUBSECTION_A11Y: Record<NavigationSubsectionKey, keyof HelpContent['accessibility']> = {
+  bottomTabs: 'navigationBottomTabs',
+  pages: 'navigationPages',
+  home: 'navigationHome',
+  capture: 'navigationCapture',
+  search: 'navigationSearch',
+  noteDetail: 'navigationNoteDetail',
+  quickFunctions: 'navigationQuickFunctions',
+  contextualHelp: 'navigationContextualHelp',
+};
+
+const USER_INTERFACE_SUBSECTION_ORDER: readonly UserInterfaceSubsectionKey[] = [
+  'language',
+  'theme',
+  'color',
+];
+
+const USER_INTERFACE_SUBSECTION_A11Y: Record<
+  UserInterfaceSubsectionKey,
+  keyof HelpContent['accessibility']
+> = {
+  language: 'userInterfaceLanguage',
+  theme: 'userInterfaceTheme',
+  color: 'userInterfaceColor',
+};
 
 export function HelpScreen() {
   const { t } = useTranslation();
@@ -350,76 +469,125 @@ export function HelpScreen() {
   const aboutSparkaeHeaderRef = useRef<View>(null);
   const searchHelpHeaderRef = useRef<View>(null);
   const captureHelpHeaderRef = useRef<View>(null);
+  const navigationHeaderRef = useRef<View>(null);
+  const userInterfaceHeaderRef = useRef<View>(null);
   const backupTransferHeaderRef = useRef<View>(null);
   const subsectionHeaderRefs = useRef<Partial<Record<SearchSubsectionKey, View | null>>>({});
   const captureSubsectionHeaderRefs = useRef<Partial<Record<CaptureSubsectionKey, View | null>>>({});
+  const navigationSubsectionHeaderRefs = useRef<Partial<Record<NavigationSubsectionKey, View | null>>>({});
+  const userInterfaceSubsectionHeaderRefs = useRef<Partial<Record<UserInterfaceSubsectionKey, View | null>>>({});
+  const backupTransferSubsectionHeaderRefs = useRef<Partial<Record<BackupTransferSubsectionKey, View | null>>>({});
   const pendingScrollTargetRef = useRef<HelpScrollTarget | null>(null);
   const searchHelpExpandedRef = useRef(false);
   const captureExpandedRef = useRef(false);
+  const navigationExpandedRef = useRef(false);
+  const userInterfaceExpandedRef = useRef(false);
   const backupTransferExpandedRef = useRef(false);
   const subsectionOpenRef = useRef(ALL_SUBSECTIONS_COLLAPSED);
   const captureSubsectionOpenRef = useRef(ALL_CAPTURE_SUBSECTIONS_COLLAPSED);
+  const navigationSubsectionOpenRef = useRef(ALL_NAVIGATION_SUBSECTIONS_COLLAPSED);
+  const userInterfaceSubsectionOpenRef = useRef(ALL_USER_INTERFACE_SUBSECTIONS_COLLAPSED);
+  const backupTransferSubsectionOpenRef = useRef(ALL_BACKUP_TRANSFER_SUBSECTIONS_COLLAPSED);
   const [aboutSparkaeExpanded, setAboutSparkaeExpanded] = useState(true);
+  const [navigationExpanded, setNavigationExpanded] = useState(false);
+  const [userInterfaceExpanded, setUserInterfaceExpanded] = useState(false);
   const [searchHelpExpanded, setSearchHelpExpanded] = useState(false);
   const [captureExpanded, setCaptureExpanded] = useState(false);
   const [backupTransferExpanded, setBackupTransferExpanded] = useState(false);
   const [subsectionOpen, setSubsectionOpen] = useState(ALL_SUBSECTIONS_COLLAPSED);
   const [captureSubsectionOpen, setCaptureSubsectionOpen] = useState(ALL_CAPTURE_SUBSECTIONS_COLLAPSED);
+  const [navigationSubsectionOpen, setNavigationSubsectionOpen] = useState(ALL_NAVIGATION_SUBSECTIONS_COLLAPSED);
+  const [userInterfaceSubsectionOpen, setUserInterfaceSubsectionOpen] = useState(
+    ALL_USER_INTERFACE_SUBSECTIONS_COLLAPSED,
+  );
+  const [backupTransferSubsectionOpen, setBackupTransferSubsectionOpen] = useState(
+    ALL_BACKUP_TRANSFER_SUBSECTIONS_COLLAPSED,
+  );
   searchHelpExpandedRef.current = searchHelpExpanded;
+  navigationExpandedRef.current = navigationExpanded;
+  userInterfaceExpandedRef.current = userInterfaceExpanded;
   captureExpandedRef.current = captureExpanded;
   backupTransferExpandedRef.current = backupTransferExpanded;
   subsectionOpenRef.current = subsectionOpen;
   captureSubsectionOpenRef.current = captureSubsectionOpen;
+  navigationSubsectionOpenRef.current = navigationSubsectionOpen;
+  userInterfaceSubsectionOpenRef.current = userInterfaceSubsectionOpen;
+  backupTransferSubsectionOpenRef.current = backupTransferSubsectionOpen;
 
   const aliasMap = getSearchTagAliasesByField();
 
   const syncAccordionStateFromRoute = useCallback(() => {
     if (section === 'search') {
       setAboutSparkaeExpanded(false);
+      setNavigationExpanded(false);
+      setUserInterfaceExpanded(false);
       setSearchHelpExpanded(true);
       setCaptureExpanded(false);
       setBackupTransferExpanded(false);
       setSubsectionOpen({ ...ALL_SUBSECTIONS_COLLAPSED });
       setCaptureSubsectionOpen({ ...ALL_CAPTURE_SUBSECTIONS_COLLAPSED });
+      setBackupTransferSubsectionOpen({ ...ALL_BACKUP_TRANSFER_SUBSECTIONS_COLLAPSED });
+      setNavigationSubsectionOpen({ ...ALL_NAVIGATION_SUBSECTIONS_COLLAPSED });
+      setUserInterfaceSubsectionOpen({ ...ALL_USER_INTERFACE_SUBSECTIONS_COLLAPSED });
       pendingScrollTargetRef.current = { kind: 'searchHelp' };
       return;
     }
     if (section === 'capture') {
       setAboutSparkaeExpanded(false);
+      setNavigationExpanded(false);
+      setUserInterfaceExpanded(false);
       setSearchHelpExpanded(false);
       setCaptureExpanded(true);
       setBackupTransferExpanded(false);
       setSubsectionOpen({ ...ALL_SUBSECTIONS_COLLAPSED });
       setCaptureSubsectionOpen({ ...ALL_CAPTURE_SUBSECTIONS_COLLAPSED });
+      setBackupTransferSubsectionOpen({ ...ALL_BACKUP_TRANSFER_SUBSECTIONS_COLLAPSED });
+      setNavigationSubsectionOpen({ ...ALL_NAVIGATION_SUBSECTIONS_COLLAPSED });
+      setUserInterfaceSubsectionOpen({ ...ALL_USER_INTERFACE_SUBSECTIONS_COLLAPSED });
       pendingScrollTargetRef.current = { kind: 'captureHelp' };
       return;
     }
     if (section === 'backup') {
       setAboutSparkaeExpanded(false);
+      setNavigationExpanded(false);
+      setUserInterfaceExpanded(false);
       setSearchHelpExpanded(false);
       setCaptureExpanded(false);
       setBackupTransferExpanded(true);
       setSubsectionOpen({ ...ALL_SUBSECTIONS_COLLAPSED });
       setCaptureSubsectionOpen({ ...ALL_CAPTURE_SUBSECTIONS_COLLAPSED });
+      setBackupTransferSubsectionOpen({ ...ALL_BACKUP_TRANSFER_SUBSECTIONS_COLLAPSED });
+      setNavigationSubsectionOpen({ ...ALL_NAVIGATION_SUBSECTIONS_COLLAPSED });
+      setUserInterfaceSubsectionOpen({ ...ALL_USER_INTERFACE_SUBSECTIONS_COLLAPSED });
       pendingScrollTargetRef.current = { kind: 'backupTransfer' };
       return;
     }
     if (section === 'about') {
       setAboutSparkaeExpanded(true);
+      setNavigationExpanded(false);
+      setUserInterfaceExpanded(false);
       setSearchHelpExpanded(false);
       setCaptureExpanded(false);
       setBackupTransferExpanded(false);
       setSubsectionOpen({ ...ALL_SUBSECTIONS_COLLAPSED });
       setCaptureSubsectionOpen({ ...ALL_CAPTURE_SUBSECTIONS_COLLAPSED });
+      setBackupTransferSubsectionOpen({ ...ALL_BACKUP_TRANSFER_SUBSECTIONS_COLLAPSED });
+      setNavigationSubsectionOpen({ ...ALL_NAVIGATION_SUBSECTIONS_COLLAPSED });
+      setUserInterfaceSubsectionOpen({ ...ALL_USER_INTERFACE_SUBSECTIONS_COLLAPSED });
       pendingScrollTargetRef.current = { kind: 'aboutSparkae' };
       return;
     }
     setAboutSparkaeExpanded(true);
+    setNavigationExpanded(false);
+    setUserInterfaceExpanded(false);
     setSearchHelpExpanded(false);
     setCaptureExpanded(false);
     setBackupTransferExpanded(false);
     setSubsectionOpen({ ...ALL_SUBSECTIONS_COLLAPSED });
     setCaptureSubsectionOpen({ ...ALL_CAPTURE_SUBSECTIONS_COLLAPSED });
+    setBackupTransferSubsectionOpen({ ...ALL_BACKUP_TRANSFER_SUBSECTIONS_COLLAPSED });
+    setNavigationSubsectionOpen({ ...ALL_NAVIGATION_SUBSECTIONS_COLLAPSED });
+    setUserInterfaceSubsectionOpen({ ...ALL_USER_INTERFACE_SUBSECTIONS_COLLAPSED });
     pendingScrollTargetRef.current = null;
   }, [section]);
 
@@ -462,15 +630,25 @@ export function HelpScreen() {
     const isReady =
       pending.kind === 'aboutSparkae'
         ? aboutSparkaeExpanded
-        : pending.kind === 'searchHelp'
-          ? searchHelpExpanded
-          : pending.kind === 'captureHelp'
-            ? captureExpanded
-            : pending.kind === 'backupTransfer'
-              ? backupTransferExpanded
-              : pending.kind === 'captureSubsection'
-              ? captureExpanded && captureSubsectionOpen[pending.key]
-              : subsectionOpen[pending.key];
+        : pending.kind === 'navigationHelp'
+          ? navigationExpanded
+          : pending.kind === 'userInterfaceHelp'
+            ? userInterfaceExpanded
+            : pending.kind === 'searchHelp'
+              ? searchHelpExpanded
+              : pending.kind === 'captureHelp'
+                ? captureExpanded
+                : pending.kind === 'backupTransfer'
+                  ? backupTransferExpanded
+                  : pending.kind === 'backupTransferSubsection'
+                    ? backupTransferExpanded && backupTransferSubsectionOpen[pending.key]
+                    : pending.kind === 'captureSubsection'
+                      ? captureExpanded && captureSubsectionOpen[pending.key]
+                      : pending.kind === 'navigationSubsection'
+                        ? navigationExpanded && navigationSubsectionOpen[pending.key]
+                        : pending.kind === 'userInterfaceSubsection'
+                          ? userInterfaceExpanded && userInterfaceSubsectionOpen[pending.key]
+                          : subsectionOpen[pending.key];
     if (!isReady) {
       return;
     }
@@ -479,22 +657,37 @@ export function HelpScreen() {
     const target =
       pending.kind === 'aboutSparkae'
         ? aboutSparkaeHeaderRef.current
-        : pending.kind === 'searchHelp'
-          ? searchHelpHeaderRef.current
-          : pending.kind === 'captureHelp'
-            ? captureHelpHeaderRef.current
-            : pending.kind === 'backupTransfer'
-              ? backupTransferHeaderRef.current
-              : pending.kind === 'captureSubsection'
-              ? (captureSubsectionHeaderRefs.current[pending.key] ?? null)
-              : (subsectionHeaderRefs.current[pending.key] ?? null);
+        : pending.kind === 'navigationHelp'
+          ? navigationHeaderRef.current
+          : pending.kind === 'userInterfaceHelp'
+            ? userInterfaceHeaderRef.current
+            : pending.kind === 'searchHelp'
+              ? searchHelpHeaderRef.current
+              : pending.kind === 'captureHelp'
+                ? captureHelpHeaderRef.current
+                : pending.kind === 'backupTransfer'
+                  ? backupTransferHeaderRef.current
+                  : pending.kind === 'backupTransferSubsection'
+                    ? (backupTransferSubsectionHeaderRefs.current[pending.key] ?? null)
+                    : pending.kind === 'captureSubsection'
+                      ? (captureSubsectionHeaderRefs.current[pending.key] ?? null)
+                      : pending.kind === 'navigationSubsection'
+                        ? (navigationSubsectionHeaderRefs.current[pending.key] ?? null)
+                        : pending.kind === 'userInterfaceSubsection'
+                          ? (userInterfaceSubsectionHeaderRefs.current[pending.key] ?? null)
+                          : (subsectionHeaderRefs.current[pending.key] ?? null);
     scrollContentChildBelowHeader(target);
   }, [
     aboutSparkaeExpanded,
+    navigationExpanded,
+    userInterfaceExpanded,
     searchHelpExpanded,
     captureExpanded,
     backupTransferExpanded,
+    backupTransferSubsectionOpen,
     captureSubsectionOpen,
+    navigationSubsectionOpen,
+    userInterfaceSubsectionOpen,
     subsectionOpen,
     scrollContentChildBelowHeader,
   ]);
@@ -509,10 +702,15 @@ export function HelpScreen() {
     return () => task.cancel();
   }, [
     aboutSparkaeExpanded,
+    navigationExpanded,
+    userInterfaceExpanded,
     searchHelpExpanded,
     captureExpanded,
     backupTransferExpanded,
+    backupTransferSubsectionOpen,
     captureSubsectionOpen,
+    navigationSubsectionOpen,
+    userInterfaceSubsectionOpen,
     subsectionOpen,
     runPendingHelpScroll,
   ]);
@@ -522,6 +720,8 @@ export function HelpScreen() {
     setAboutSparkaeExpanded((wasOpen) => {
       const willOpen = !wasOpen;
       if (willOpen) {
+        setNavigationExpanded(false);
+        setUserInterfaceExpanded(false);
         setSearchHelpExpanded(false);
         setCaptureExpanded(false);
         setBackupTransferExpanded(false);
@@ -530,12 +730,52 @@ export function HelpScreen() {
     });
   }, []);
 
+  const toggleNavigation = useCallback(() => {
+    runAccordionLayoutAnimation();
+    const opening = !navigationExpandedRef.current;
+    setNavigationExpanded((wasOpen) => {
+      const willOpen = !wasOpen;
+      if (willOpen) {
+        setAboutSparkaeExpanded(false);
+        setUserInterfaceExpanded(false);
+        setSearchHelpExpanded(false);
+        setCaptureExpanded(false);
+        setBackupTransferExpanded(false);
+      }
+      return willOpen;
+    });
+    if (opening) {
+      pendingScrollTargetRef.current = { kind: 'navigationHelp' };
+    }
+  }, []);
+
+  const toggleUserInterface = useCallback(() => {
+    runAccordionLayoutAnimation();
+    const opening = !userInterfaceExpandedRef.current;
+    setUserInterfaceExpanded((wasOpen) => {
+      const willOpen = !wasOpen;
+      if (willOpen) {
+        setAboutSparkaeExpanded(false);
+        setNavigationExpanded(false);
+        setSearchHelpExpanded(false);
+        setCaptureExpanded(false);
+        setBackupTransferExpanded(false);
+      }
+      return willOpen;
+    });
+    if (opening) {
+      pendingScrollTargetRef.current = { kind: 'userInterfaceHelp' };
+    }
+  }, []);
+
   const toggleSearchHelp = useCallback(() => {
     runAccordionLayoutAnimation();
     const opening = !searchHelpExpandedRef.current;
     setSearchHelpExpanded((wasOpen) => {
       const willOpen = !wasOpen;
       if (willOpen) {
+        setNavigationExpanded(false);
+        setUserInterfaceExpanded(false);
         setCaptureExpanded(false);
         setAboutSparkaeExpanded(false);
         setBackupTransferExpanded(false);
@@ -553,6 +793,8 @@ export function HelpScreen() {
     setCaptureExpanded((wasOpen) => {
       const willOpen = !wasOpen;
       if (willOpen) {
+        setNavigationExpanded(false);
+        setUserInterfaceExpanded(false);
         setSearchHelpExpanded(false);
         setAboutSparkaeExpanded(false);
         setBackupTransferExpanded(false);
@@ -570,6 +812,8 @@ export function HelpScreen() {
     setBackupTransferExpanded((wasOpen) => {
       const willOpen = !wasOpen;
       if (willOpen) {
+        setNavigationExpanded(false);
+        setUserInterfaceExpanded(false);
         setSearchHelpExpanded(false);
         setCaptureExpanded(false);
         setAboutSparkaeExpanded(false);
@@ -578,6 +822,34 @@ export function HelpScreen() {
     });
     if (opening) {
       pendingScrollTargetRef.current = { kind: 'backupTransfer' };
+    }
+  }, []);
+
+  const toggleNavigationSubsection = useCallback((key: NavigationSubsectionKey) => {
+    runAccordionLayoutAnimation();
+    const opening = !navigationSubsectionOpenRef.current[key];
+    setNavigationSubsectionOpen((prev) => {
+      if (prev[key]) {
+        return { ...ALL_NAVIGATION_SUBSECTIONS_COLLAPSED };
+      }
+      return { ...ALL_NAVIGATION_SUBSECTIONS_COLLAPSED, [key]: true };
+    });
+    if (opening) {
+      pendingScrollTargetRef.current = { kind: 'navigationSubsection', key };
+    }
+  }, []);
+
+  const toggleUserInterfaceSubsection = useCallback((key: UserInterfaceSubsectionKey) => {
+    runAccordionLayoutAnimation();
+    const opening = !userInterfaceSubsectionOpenRef.current[key];
+    setUserInterfaceSubsectionOpen((prev) => {
+      if (prev[key]) {
+        return { ...ALL_USER_INTERFACE_SUBSECTIONS_COLLAPSED };
+      }
+      return { ...ALL_USER_INTERFACE_SUBSECTIONS_COLLAPSED, [key]: true };
+    });
+    if (opening) {
+      pendingScrollTargetRef.current = { kind: 'userInterfaceSubsection', key };
     }
   }, []);
 
@@ -606,6 +878,20 @@ export function HelpScreen() {
     });
     if (opening) {
       pendingScrollTargetRef.current = { kind: 'captureSubsection', key };
+    }
+  }, []);
+
+  const toggleBackupTransferSubsection = useCallback((key: BackupTransferSubsectionKey) => {
+    runAccordionLayoutAnimation();
+    const opening = !backupTransferSubsectionOpenRef.current[key];
+    setBackupTransferSubsectionOpen((prev) => {
+      if (prev[key]) {
+        return { ...ALL_BACKUP_TRANSFER_SUBSECTIONS_COLLAPSED };
+      }
+      return { ...ALL_BACKUP_TRANSFER_SUBSECTIONS_COLLAPSED, [key]: true };
+    });
+    if (opening) {
+      pendingScrollTargetRef.current = { kind: 'backupTransferSubsection', key };
     }
   }, []);
 
@@ -643,12 +929,18 @@ export function HelpScreen() {
                 accessibilityRole="button"
                 accessibilityLabel={t('common.back')}
                 hitSlop={12}
-                style={({ pressed }) => [styles.headerBack, pressed ? styles.headerBackPressed : null]}>
-                <SystemChevronDisc direction="back" mainColor={mainColor.mainColor} appearance="subPage" />
-                <ThemedText style={styles.headerBackLabel}>{t('common.back')}</ThemedText>
+                style={({ pressed }) => [
+                  screenHeaderBarStyles.headerBackButton,
+                  pressed ? styles.headerBackPressed : null,
+                ]}>
+                <SystemChevron direction="back" color={UIColors.neutral.white} />
+                <ThemedText style={screenHeaderBarStyles.headerBackLabel}>{t('common.back')}</ThemedText>
               </Pressable>
             ) : null}
-            <ScreenHeaderTitle style={screenHeaderBarStyles.titleOverlay} pointerEvents="none">
+            <ScreenHeaderTitle
+              style={screenHeaderBarStyles.titleOverlay}
+              accessibilityRole="header"
+              accessibilityLabel={t('help.title')}>
               {t('help.title')}
             </ScreenHeaderTitle>
           </View>
@@ -947,6 +1239,8 @@ export function HelpScreen() {
                         bullets={help.sections.searchForNotes.subsections.operators.bullets}
                         leadColor={recentCard.valueText}
                         bodyColor={recentCaptionColor}
+                        iconColor={mainColor.mainColor}
+                        panelBackgroundColor={nestedAccordionBodyBg}
                       />
                     </View>
                   ) : null}
@@ -1131,6 +1425,8 @@ export function HelpScreen() {
                         bullets={help.sections.searchForNotes.subsections.troubleshooting.bullets}
                         leadColor={recentCard.valueText}
                         bodyColor={recentCaptionColor}
+                        iconColor={mainColor.mainColor}
+                        panelBackgroundColor={nestedAccordionBodyBg}
                       />
                     </View>
                   ) : null}
@@ -1165,8 +1461,242 @@ export function HelpScreen() {
               </View>
             </Pressable>
             {backupTransferExpanded ? (
-              <View style={[styles.sectionBody, { backgroundColor: matchingCard.background }]}>
-                <HelpRichBody paragraphs={help.sections.backupTransfer.paragraphs} color={matchingCard.captionText} />
+              <View style={[styles.searchHelpInner, { backgroundColor: matchingCard.background }]}>
+                <HelpRichBody
+                  paragraphs={help.sections.backupTransfer.intro}
+                  color={matchingCard.captionText}
+                  introStyle={styles.searchHelpIntro}
+                />
+                {BACKUP_TRANSFER_SUBSECTION_ORDER.map((key) => {
+                  const isOpen = backupTransferSubsectionOpen[key];
+                  const subsection = help.sections.backupTransfer.subsections[key];
+                  return (
+                    <View
+                      key={key}
+                      style={[styles.nestedAccordion, { borderColor: mainColor.mainColorBorder }]}>
+                      <Pressable
+                        onPress={() => toggleBackupTransferSubsection(key)}
+                        accessibilityRole="button"
+                        accessibilityState={{ expanded: isOpen }}
+                        accessibilityLabel={help.accessibility[BACKUP_TRANSFER_SUBSECTION_A11Y[key]]}>
+                        <View
+                          ref={(node) => {
+                            backupTransferSubsectionHeaderRefs.current[key] = node;
+                          }}
+                          style={[styles.nestedAccordionHeader, { backgroundColor: mainColor.mainColor }]}>
+                          <ThemedText
+                            type="smallBold"
+                            style={[styles.nestedAccordionTitle, { color: matchingCard.artistText }]}>
+                            {subsection.title}
+                          </ThemedText>
+                          <Ionicons
+                            name={isOpen ? 'chevron-down' : 'chevron-forward'}
+                            size={18}
+                            color={matchingCard.artistText}
+                            accessibilityElementsHidden
+                            importantForAccessibility="no-hide-descendants"
+                          />
+                        </View>
+                      </Pressable>
+                      {isOpen ? (
+                        <View
+                          style={[
+                            styles.nestedAccordionBody,
+                            styles.searchHelpSubsectionBody,
+                            { backgroundColor: nestedAccordionBodyBg },
+                          ]}>
+                          <HelpRichBody paragraphs={subsection.paragraphs} color={recentCaptionColor} />
+                        </View>
+                      ) : null}
+                    </View>
+                  );
+                })}
+              </View>
+            ) : null}
+          </ThemedView>
+
+          <ThemedView
+            type="backgroundElement"
+            style={[styles.sectionCard, { borderColor: matchingCard.band, backgroundColor: matchingCard.background }]}>
+            <Pressable
+              onPress={toggleNavigation}
+              accessibilityRole="button"
+              accessibilityState={{ expanded: navigationExpanded }}
+              accessibilityLabel={help.accessibility.navigationHelp}>
+              <View
+                ref={navigationHeaderRef}
+                style={[styles.accordionParentHeader, { backgroundColor: matchingCard.band }]}>
+                <ThemedText
+                  type="smallBold"
+                  style={[styles.parentBlockTitle, { color: matchingCard.artistText }]}>
+                  {help.sections.navigation.title}
+                </ThemedText>
+                <Ionicons
+                  name={navigationExpanded ? 'chevron-down' : 'chevron-forward'}
+                  size={20}
+                  color={matchingCard.artistText}
+                  accessibilityElementsHidden
+                  importantForAccessibility="no-hide-descendants"
+                />
+              </View>
+            </Pressable>
+            {navigationExpanded ? (
+              <View style={[styles.searchHelpInner, { backgroundColor: matchingCard.background }]}>
+                <HelpRichBody
+                  paragraphs={help.sections.navigation.intro}
+                  color={matchingCard.captionText}
+                  introStyle={styles.searchHelpIntro}
+                />
+                {NAVIGATION_SUBSECTION_ORDER.map((key) => {
+                  const subsection = help.sections.navigation.subsections[key];
+                  const isOpen = navigationSubsectionOpen[key];
+                  return (
+                    <View
+                      key={key}
+                      style={[styles.nestedAccordion, { borderColor: mainColor.mainColorBorder }]}>
+                      <Pressable
+                        onPress={() => toggleNavigationSubsection(key)}
+                        accessibilityRole="button"
+                        accessibilityState={{ expanded: isOpen }}
+                        accessibilityLabel={help.accessibility[NAVIGATION_SUBSECTION_A11Y[key]]}>
+                        <View
+                          ref={(node) => {
+                            navigationSubsectionHeaderRefs.current[key] = node;
+                          }}
+                          style={[styles.nestedAccordionHeader, { backgroundColor: mainColor.mainColor }]}>
+                          <ThemedText
+                            type="smallBold"
+                            style={[styles.nestedAccordionTitle, { color: matchingCard.artistText }]}>
+                            {subsection.title}
+                          </ThemedText>
+                          <Ionicons
+                            name={isOpen ? 'chevron-down' : 'chevron-forward'}
+                            size={18}
+                            color={matchingCard.artistText}
+                            accessibilityElementsHidden
+                            importantForAccessibility="no-hide-descendants"
+                          />
+                        </View>
+                      </Pressable>
+                      {isOpen ? (
+                        <View
+                          style={[
+                            styles.nestedAccordionBody,
+                            styles.searchHelpSubsectionBody,
+                            { backgroundColor: nestedAccordionBodyBg },
+                          ]}>
+                          {subsection.intro ? (
+                            <HelpRichBody
+                              paragraphs={subsection.intro}
+                              color={recentCaptionColor}
+                              introStyle={styles.searchHelpIntro}
+                            />
+                          ) : null}
+                          <HelpBulletList
+                            bullets={subsection.bullets}
+                            leadColor={recentCard.valueText}
+                            bodyColor={recentCaptionColor}
+                            iconColor={mainColor.mainColor}
+                            panelBackgroundColor={nestedAccordionBodyBg}
+                          />
+                        </View>
+                      ) : null}
+                    </View>
+                  );
+                })}
+              </View>
+            ) : null}
+          </ThemedView>
+
+          <ThemedView
+            type="backgroundElement"
+            style={[styles.sectionCard, { borderColor: matchingCard.band, backgroundColor: matchingCard.background }]}>
+            <Pressable
+              onPress={toggleUserInterface}
+              accessibilityRole="button"
+              accessibilityState={{ expanded: userInterfaceExpanded }}
+              accessibilityLabel={help.accessibility.userInterfaceHelp}>
+              <View
+                ref={userInterfaceHeaderRef}
+                style={[styles.accordionParentHeader, { backgroundColor: matchingCard.band }]}>
+                <ThemedText
+                  type="smallBold"
+                  style={[styles.parentBlockTitle, { color: matchingCard.artistText }]}>
+                  {help.sections.userInterface.title}
+                </ThemedText>
+                <Ionicons
+                  name={userInterfaceExpanded ? 'chevron-down' : 'chevron-forward'}
+                  size={20}
+                  color={matchingCard.artistText}
+                  accessibilityElementsHidden
+                  importantForAccessibility="no-hide-descendants"
+                />
+              </View>
+            </Pressable>
+            {userInterfaceExpanded ? (
+              <View style={[styles.searchHelpInner, { backgroundColor: matchingCard.background }]}>
+                <HelpRichBody
+                  paragraphs={help.sections.userInterface.intro}
+                  color={matchingCard.captionText}
+                  introStyle={styles.searchHelpIntro}
+                />
+                {USER_INTERFACE_SUBSECTION_ORDER.map((key) => {
+                  const isOpen = userInterfaceSubsectionOpen[key];
+                  const subsection = help.sections.userInterface.subsections[key];
+                  return (
+                    <View
+                      key={key}
+                      style={[styles.nestedAccordion, { borderColor: mainColor.mainColorBorder }]}>
+                      <Pressable
+                        onPress={() => toggleUserInterfaceSubsection(key)}
+                        accessibilityRole="button"
+                        accessibilityState={{ expanded: isOpen }}
+                        accessibilityLabel={help.accessibility[USER_INTERFACE_SUBSECTION_A11Y[key]]}>
+                        <View
+                          ref={(node) => {
+                            userInterfaceSubsectionHeaderRefs.current[key] = node;
+                          }}
+                          style={[styles.nestedAccordionHeader, { backgroundColor: mainColor.mainColor }]}>
+                          <ThemedText
+                            type="smallBold"
+                            style={[styles.nestedAccordionTitle, { color: matchingCard.artistText }]}>
+                            {subsection.title}
+                          </ThemedText>
+                          <Ionicons
+                            name={isOpen ? 'chevron-down' : 'chevron-forward'}
+                            size={18}
+                            color={matchingCard.artistText}
+                            accessibilityElementsHidden
+                            importantForAccessibility="no-hide-descendants"
+                          />
+                        </View>
+                      </Pressable>
+                      {isOpen ? (
+                        <View
+                          style={[
+                            styles.nestedAccordionBody,
+                            styles.searchHelpSubsectionBody,
+                            { backgroundColor: nestedAccordionBodyBg },
+                          ]}>
+                          {subsection.intro ? (
+                            <HelpRichBody
+                              paragraphs={subsection.intro}
+                              color={recentCaptionColor}
+                              introStyle={styles.searchHelpIntro}
+                            />
+                          ) : null}
+                          <HelpBulletList
+                            bullets={subsection.bullets}
+                            leadColor={recentCard.valueText}
+                            bodyColor={recentCaptionColor}
+                            iconColor={mainColor.mainColor}
+                            panelBackgroundColor={nestedAccordionBodyBg}
+                          />
+                        </View>
+                      ) : null}
+                    </View>
+                  );
+                })}
               </View>
             ) : null}
           </ThemedView>
@@ -1186,22 +1716,8 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-start',
     alignItems: 'stretch',
   },
-  headerBack: {
-    position: 'absolute',
-    left: 0,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.one,
-    paddingVertical: Spacing.half,
-    paddingRight: Spacing.one,
-  },
   headerBackPressed: {
     opacity: 0.85,
-  },
-  headerBackLabel: {
-    color: UIColors.neutral.white,
-    fontSize: 16,
-    fontWeight: '600',
   },
   content: {
     width: '100%',
@@ -1292,8 +1808,15 @@ const styles = StyleSheet.create({
   sectionIntro: {
     marginBottom: Spacing.one,
   },
-  bulletLead: {
+  bulletLeadRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flexWrap: 'wrap',
+    gap: Spacing.one,
     marginTop: Spacing.one,
+  },
+  bulletLead: {
+    flexShrink: 1,
   },
   bulletBody: {
     marginTop: Spacing.half,

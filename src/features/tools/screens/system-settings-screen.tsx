@@ -7,7 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ScreenScrollLayout } from '@/components/screen-scroll-layout';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
-import { SystemChevronDisc } from '@/features/tools/components/system-chevron-disc';
+import { SystemChevron } from '@/features/tools/components/system-chevron';
 import {
   MAIN_COLOR_PRIMARY_HEX,
   MAIN_COLOR_SETTINGS_SWATCH_COLUMNS,
@@ -166,11 +166,17 @@ export function SystemSettingsScreen() {
               accessibilityRole="button"
               accessibilityLabel={t('common.back')}
               hitSlop={12}
-              style={({ pressed }) => [styles.headerBack, pressed ? styles.headerBackPressed : null]}>
-              <SystemChevronDisc direction="back" mainColor={mainColor.mainColor} appearance="subPage" />
-              <ThemedText style={styles.headerBackLabel}>{t('common.back')}</ThemedText>
+              style={({ pressed }) => [
+                screenHeaderBarStyles.headerBackButton,
+                pressed ? styles.headerBackPressed : null,
+              ]}>
+              <SystemChevron direction="back" color={UIColors.neutral.white} />
+              <ThemedText style={screenHeaderBarStyles.headerBackLabel}>{t('common.back')}</ThemedText>
             </Pressable>
-            <ScreenHeaderTitle style={screenHeaderBarStyles.titleOverlay} pointerEvents="none">
+            <ScreenHeaderTitle
+              style={screenHeaderBarStyles.titleOverlay}
+              accessibilityRole="header"
+              accessibilityLabel={t('system.settings.title')}>
               {t('system.settings.title')}
             </ScreenHeaderTitle>
           </View>
@@ -293,22 +299,8 @@ const styles = StyleSheet.create({
   container: {
     alignItems: 'stretch',
   },
-  headerBack: {
-    position: 'absolute',
-    left: 0,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.one,
-    paddingVertical: Spacing.half,
-    paddingRight: Spacing.one,
-  },
   headerBackPressed: {
     opacity: 0.85,
-  },
-  headerBackLabel: {
-    color: UIColors.neutral.white,
-    fontSize: 16,
-    fontWeight: '600',
   },
   content: {
     width: '100%',

@@ -257,7 +257,8 @@ export function CaptureScreen() {
             <View style={screenHeaderBarStyles.content}>
               <ScreenHeaderTitle
                 style={screenHeaderBarStyles.titleOverlay}
-                pointerEvents="none">
+                accessibilityRole="header"
+                accessibilityLabel={isEditMode ? t('capture.editTitle') : t('capture.title')}>
                 {isEditMode ? t('capture.editTitle') : t('capture.title')}
               </ScreenHeaderTitle>
               <View style={screenHeaderBarStyles.helpSlot}>

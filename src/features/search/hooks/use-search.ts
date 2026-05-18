@@ -4,9 +4,11 @@ import { translateSearchWarnings } from '@/i18n/utils/translate-search-warnings'
 import { useTranslation } from '@/i18n/use-translation';
 
 import type { RecentNote } from '@/features/home/store/recent-notes-store';
+import { useFavoriteNoteIds } from '@/features/notes/store/favorite-notes-store';
 import { normalizeSearchableText, parseQuery, type SearchTagFilter } from '@/features/search/services/query-parser';
 
 const EXACT_MATCH_TAG_FIELDS = new Set<SearchTagFilter['field']>([
+  'isFavorite',
   'noteYear',
   'noteMonth',
   'noteDate',
@@ -40,10 +42,12 @@ function getCreatedAtParts(timestamp: number) {
   };
 }
 
-function getFilterValue(note: RecentNote, filter: SearchTagFilter) {
+function getFilterValue(note: RecentNote, filter: SearchTagFilter, favoriteNoteIds: ReadonlySet<string>) {
   const createdAt = getCreatedAtParts(note.createdAt);
 
   switch (filter.field) {
+    case 'isFavorite':
+      return favoriteNoteIds.has(note.id) ? 'y' : 'n';
     case 'noteYear':
       return createdAt.year;
     case 'noteMonth':
@@ -85,8 +89,12 @@ function getFilterValue(note: RecentNote, filter: SearchTagFilter) {
   }
 }
 
-function noteMatchesTagFilter(note: RecentNote, filter: SearchTagFilter) {
-  const rawValue = getFilterValue(note, filter);
+function noteMatchesTagFilter(
+  note: RecentNote,
+  filter: SearchTagFilter,
+  favoriteNoteIds: ReadonlySet<string>,
+) {
+  const rawValue = getFilterValue(note, filter, favoriteNoteIds);
   const values = Array.isArray(rawValue) ? rawValue : [rawValue];
   const normalizedValues = values.map((value) => normalizeSearchableText(value));
   const matches = EXACT_MATCH_TAG_FIELDS.has(filter.field)
@@ -98,6 +106,7 @@ function noteMatchesTagFilter(note: RecentNote, filter: SearchTagFilter) {
 
 export function useSearch(notes: RecentNote[]) {
   const { t } = useTranslation();
+  const favoriteNoteIds = useFavoriteNoteIds();
   const [query, setQuery] = useState('');
   const parsed = useMemo(() => parseQuery(query), [query]);
 
@@ -125,7 +134,9 @@ export function useSearch(notes: RecentNote[]) {
         return false;
       }
 
-      const hasAllTagFilters = parsed.tagFilters.every((filter) => noteMatchesTagFilter(note, filter));
+      const hasAllTagFilters = parsed.tagFilters.every((filter) =>
+        noteMatchesTagFilter(note, filter, favoriteNoteIds),
+      );
       if (!hasAllTagFilters) {
         return false;
       }
@@ -136,7 +147,7 @@ export function useSearch(notes: RecentNote[]) {
 
       return parsed.optionalTerms.some((term) => haystack.includes(term));
     });
-  }, [notes, parsed]);
+  }, [favoriteNoteIds, notes, parsed]);
 
   const hasQuery = query.trim().length > 0;
   const hasResults = filteredNotes.length > 0;

@@ -19,14 +19,14 @@ import {
 import { useActiveAppLocale } from '@/features/settings/store/language-preference-store';
 import { useTheme } from '@/hooks/use-theme';
 import {
-  consumePendingLocaleScrollRestoreY,
-  TempScreenScrollOffsetContext,
-} from '@/shared/dev/temp-locale-scroll-offset';
+  consumePendingScrollRestoreY,
+  ScreenScrollOffsetContext,
+} from '@/shared/context/screen-scroll-offset-context';
 import {
-  TEMP_CYCLE_MAIN_COLOR_ON_HEADER_TITLE_DOUBLE_PRESS,
-  TEMP_TOGGLE_LOCALE_ON_HEADER_TITLE_LONG_PRESS,
-  TEMP_TOGGLE_THEME_ON_HEADER_TITLE_PRESS,
-} from '@/shared/dev/temp-locale-toggle';
+  HEADER_TITLE_CYCLE_MAIN_COLOR_ON_DOUBLE_PRESS,
+  HEADER_TITLE_TOGGLE_LOCALE_ON_LONG_PRESS,
+  HEADER_TITLE_TOGGLE_THEME_ON_PRESS,
+} from '@/shared/constants/header-title-shortcuts';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useMainColorPaletteId } from '@/features/settings/store/main-color-preference-store';
 
@@ -58,10 +58,10 @@ export const ScreenScrollLayout = forwardRef<ScrollView, ScreenScrollLayoutProps
     const locale = useActiveAppLocale();
     const colorScheme = useColorScheme();
     const paletteId = useMainColorPaletteId();
-    const preserveScrollOnHeaderQaChange =
-      TEMP_TOGGLE_THEME_ON_HEADER_TITLE_PRESS ||
-      TEMP_TOGGLE_LOCALE_ON_HEADER_TITLE_LONG_PRESS ||
-      TEMP_CYCLE_MAIN_COLOR_ON_HEADER_TITLE_DOUBLE_PRESS;
+    const preserveScrollOnHeaderShortcutChange =
+      HEADER_TITLE_TOGGLE_THEME_ON_PRESS ||
+      HEADER_TITLE_TOGGLE_LOCALE_ON_LONG_PRESS ||
+      HEADER_TITLE_CYCLE_MAIN_COLOR_ON_DOUBLE_PRESS;
     const scrollOffsetYRef = useRef(0);
     const scrollRestorePendingRef = useRef(false);
     const internalScrollRef = useRef<ScrollView>(null);
@@ -87,10 +87,10 @@ export const ScreenScrollLayout = forwardRef<ScrollView, ScreenScrollLayoutProps
     }, []);
 
     useLayoutEffect(() => {
-      if (!preserveScrollOnHeaderQaChange) {
+      if (!preserveScrollOnHeaderShortcutChange) {
         return;
       }
-      const savedY = consumePendingLocaleScrollRestoreY() ?? scrollOffsetYRef.current;
+      const savedY = consumePendingScrollRestoreY() ?? scrollOffsetYRef.current;
       scrollRestorePendingRef.current = true;
       restoreScrollPosition(savedY);
       const frameId = requestAnimationFrame(() => {
@@ -98,7 +98,7 @@ export const ScreenScrollLayout = forwardRef<ScrollView, ScreenScrollLayoutProps
         requestAnimationFrame(() => restoreScrollPosition(savedY));
       });
       return () => cancelAnimationFrame(frameId);
-    }, [locale, colorScheme, paletteId, preserveScrollOnHeaderQaChange, restoreScrollPosition]);
+    }, [locale, colorScheme, paletteId, preserveScrollOnHeaderShortcutChange, restoreScrollPosition]);
 
     const handleScroll = useCallback(
       (event: NativeSyntheticEvent<NativeScrollEvent>) => {
@@ -122,7 +122,7 @@ export const ScreenScrollLayout = forwardRef<ScrollView, ScreenScrollLayoutProps
     );
 
     return (
-      <TempScreenScrollOffsetContext.Provider value={scrollOffsetYRef}>
+      <ScreenScrollOffsetContext.Provider value={scrollOffsetYRef}>
         <View style={[styles.root, rootStyle]}>
           {header}
           <ScrollView
@@ -130,17 +130,17 @@ export const ScreenScrollLayout = forwardRef<ScrollView, ScreenScrollLayoutProps
           style={[styles.scroll, { backgroundColor: theme.background }, style]}
           contentContainerStyle={[styles.scrollContent, contentContainerStyle]}
           scrollEventThrottle={
-            scrollProps.scrollEventThrottle ?? (preserveScrollOnHeaderQaChange ? 16 : undefined)
+            scrollProps.scrollEventThrottle ?? (preserveScrollOnHeaderShortcutChange ? 16 : undefined)
           }
-          onScroll={preserveScrollOnHeaderQaChange ? handleScroll : onScroll}
+          onScroll={preserveScrollOnHeaderShortcutChange ? handleScroll : onScroll}
           onContentSizeChange={
-            preserveScrollOnHeaderQaChange ? handleContentSizeChange : onContentSizeChange
+            preserveScrollOnHeaderShortcutChange ? handleContentSizeChange : onContentSizeChange
           }
           {...scrollProps}>
             {children}
           </ScrollView>
         </View>
-      </TempScreenScrollOffsetContext.Provider>
+      </ScreenScrollOffsetContext.Provider>
     );
   }
 );

@@ -13,7 +13,7 @@ import { useTheme } from '@/hooks/use-theme';
 import { getHeaderBarShadowStyle } from '@/shared/styles/header-bar-shadow';
 import { screenHeaderBarStyles } from '@/shared/styles/screen-header-bar';
 import { ScreenHeaderTitle } from '@/shared/styles/screen-header-title';
-import { SystemChevronDisc } from '@/features/tools/components/system-chevron-disc';
+import { SystemChevron } from '@/features/tools/components/system-chevron';
 import { useTranslation } from '@/i18n/use-translation';
 
 const appDisplayVersion = Constants.expoConfig?.version ?? '—';
@@ -108,11 +108,9 @@ export function SystemHubScreen() {
                     {t(row.subtitleKey)}
                   </ThemedText>
                 </View>
-                <SystemChevronDisc
+                <SystemChevron
                   direction="forward"
-                  mainColor={mainColor.mainColor}
-                  appearance="hub"
-                  discColor={row.id === 'debug' ? UIColors.feedback.error : undefined}
+                  color={row.id === 'debug' ? UIColors.feedback.error : mainColor.mainColor}
                 />
               </Pressable>
             );

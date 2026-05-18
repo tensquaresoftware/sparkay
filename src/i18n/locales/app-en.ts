@@ -7,6 +7,10 @@ export const appEn = {
     help: 'HELP',
     system: 'SYSTEM',
   },
+  headerTitleShortcuts: {
+    accessibilityHint:
+      'Tap for light or dark theme. Double tap to cycle main color. Long press to switch language.',
+  },
   common: {
     back: 'Back',
     cancel: 'Cancel',

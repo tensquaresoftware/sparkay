@@ -35,7 +35,7 @@ import { useMainColor, useMainColorFeedback, useMatchingNoteCardColors } from '@
 import { useTheme } from '@/hooks/use-theme';
 import { HeaderHelpButton } from '@/features/help/components/header-help-button';
 import { DatabaseBusyGear } from '@/features/tools/components/database-busy-gear';
-import { SystemChevronDisc } from '@/features/tools/components/system-chevron-disc';
+import { SystemChevron } from '@/features/tools/components/system-chevron';
 import { setDatabaseBusyState } from '@/features/tools/store/database-busy-store';
 import { getHeaderBarShadowStyle } from '@/shared/styles/header-bar-shadow';
 import { screenHeaderBarStyles } from '@/shared/styles/screen-header-bar';
@@ -416,17 +416,20 @@ export function SystemDatabaseScreen() {
               accessibilityRole="button"
               accessibilityLabel={t('common.back')}
               style={({ pressed }) => [
-                styles.headerBack,
+                screenHeaderBarStyles.headerBackButton,
                 isDatabaseBusy ? styles.headerBackDisabled : null,
                 pressed && !isDatabaseBusy ? styles.headerBackPressed : null,
               ]}>
-              <SystemChevronDisc direction="back" mainColor={mainColor.mainColor} appearance="subPage" />
-              <ThemedText style={styles.headerBackLabel}>{t('common.back')}</ThemedText>
+              <SystemChevron direction="back" color={UIColors.neutral.white} />
+              <ThemedText style={screenHeaderBarStyles.headerBackLabel}>{t('common.back')}</ThemedText>
             </Pressable>
-            <ScreenHeaderTitle style={screenHeaderBarStyles.titleOverlay} pointerEvents="none">
+            <ScreenHeaderTitle
+              style={screenHeaderBarStyles.titleOverlay}
+              accessibilityRole="header"
+              accessibilityLabel={t('system.database.title')}>
               {t('system.database.title')}
             </ScreenHeaderTitle>
-            <View style={[screenHeaderBarStyles.helpSlot, styles.headerHelpSlot]}>
+            <View style={screenHeaderBarStyles.helpSlot}>
               <HeaderHelpButton
                 section="backup"
                 accessibilityLabel={t('system.database.openBackupHelp')}
@@ -852,29 +855,11 @@ const styles = StyleSheet.create({
   headerRow: {
     position: 'relative',
   },
-  headerBack: {
-    position: 'absolute',
-    left: 0,
-    zIndex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.one,
-    paddingVertical: 2,
-    paddingRight: Spacing.two,
-  },
   headerBackPressed: {
     opacity: 0.75,
   },
   headerBackDisabled: {
     opacity: 0.45,
-  },
-  headerBackLabel: {
-    color: UIColors.neutral.white,
-    fontSize: 16,
-    fontWeight: 600,
-  },
-  headerHelpSlot: {
-    zIndex: 1,
   },
   content: {
     width: '100%',

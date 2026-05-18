@@ -2,6 +2,7 @@ import type { HelpContent } from '@/i18n/help/types';
 
 export const helpEn: HelpContent = {
   fieldLabels: {
+    isFavorite: 'Favorite',
     noteYear: 'Year',
     noteMonth: 'Month',
     noteDate: 'Date',
@@ -87,6 +88,8 @@ export const helpEn: HelpContent = {
     captureNotesHelp: 'Capture/edit notes help',
     searchNotesHelp: 'Search for notes help',
     backupTransferHelp: 'Import/export notes help',
+    backupExportCsv: 'Export CSV',
+    backupImportCsv: 'Import CSV',
     requiredFields: 'Required fields',
     optionalDetails: 'Optional info',
     editNote: 'Edit a note',
@@ -95,6 +98,19 @@ export const helpEn: HelpContent = {
     filters: 'Filters',
     examples: 'Examples',
     troubleshooting: 'Good to know',
+    navigationHelp: 'Navigation help',
+    userInterfaceHelp: 'User interface help',
+    navigationBottomTabs: 'Tabs',
+    navigationPages: 'Pages',
+    navigationContextualHelp: 'Contextual help',
+    navigationHome: 'Home screen',
+    navigationCapture: 'Capture screen',
+    navigationSearch: 'Search screen',
+    navigationNoteDetail: 'Detailed note screen',
+    navigationQuickFunctions: 'Back to the previous screen',
+    userInterfaceLanguage: 'Language',
+    userInterfaceTheme: 'Theme',
+    userInterfaceColor: 'Color',
   },
   sections: {
     aboutSparkae: {
@@ -121,6 +137,343 @@ export const helpEn: HelpContent = {
           { t: ' allow you to quickly find relevant notes. Reviewing these notes can reignite your creative spark.' },
         ],
       ],
+    },
+    navigation: {
+      title: 'NAVIGATION',
+      intro: [
+        [
+          { t: 'Sparkae is built around ' },
+          { b: 'five tabs' },
+          { t: ' at the bottom of the screen: ' },
+          { b: 'Home' },
+          { t: ', ' },
+          { b: 'Capture' },
+          { t: ', ' },
+          { b: 'Search' },
+          { t: ', ' },
+          { b: 'Help' },
+          { t: ', and ' },
+          { b: 'System' },
+          { t: '.' },
+        ],
+        [
+          { b: 'Capture' },
+          { t: ' and ' },
+          { b: 'Search' },
+          { t: ' are the heart of the app: record notes when inspiration strikes, then find them again and draw inspiration from them.' },
+        ],
+      ],
+      subsections: {
+        bottomTabs: {
+          title: 'Tabs',
+          bullets: [
+            {
+              leadIcons: [{ name: 'home' }],
+              lead: 'Home',
+              body: 'Your recent notes at a glance: relive recent ideas and jump into Capture or Search.',
+            },
+            {
+              leadIcons: [{ name: 'create' }],
+              lead: 'Capture',
+              body: 'Turn a musical moment that caught your attention into a structured note.',
+            },
+            {
+              leadIcons: [{ name: 'sparkles' }],
+              lead: 'Search',
+              body: 'Find notes by keywords and filters when you need inspiration in the studio.',
+            },
+            {
+              leadIcons: [{ name: 'help-circle' }],
+              lead: 'Help',
+              body: 'This guide.',
+            },
+            {
+              leadIcons: [{ name: 'cog' }],
+              lead: 'System',
+              body: 'Preferences, backups, and advanced tools.',
+            },
+          ],
+        },
+        pages: {
+          title: 'Pages',
+          intro: [
+            [
+              { t: 'Each screen shows a ' },
+              { b: 'title bar' },
+              { t: ' at the top on a colored background. It names the page and usually offers ' },
+              { b: 'icon buttons' },
+              { t: ' for actions. A ' },
+              { b: 'white' },
+              { t: ' icon is active; a ' },
+              { b: 'subdued' },
+              { t: ' icon is inactive for now. The page title is tappable—see ' },
+              { b: 'User Interface' },
+              { t: ' in this Help page.' },
+            ],
+          ],
+          bullets: [],
+        },
+        quickFunctions: {
+          title: 'Back to the previous screen',
+          bullets: [
+            {
+              leadIcons: [{ name: 'chevron-back', size: 16 }],
+              lead: 'Back',
+              body: 'When available, this Back button appears in the top-left of the page title bar and returns you to the previous screen.',
+            },
+          ],
+        },
+        home: {
+          title: 'Home',
+          intro: [
+            [
+              { t: 'Home focuses on your ' },
+              { b: 'recent notes' },
+              { t: ' with nothing extra in the way: a quick way back into your ideas before a session.' },
+            ],
+          ],
+          bullets: [
+            {
+              leadIcons: [{ name: 'swap-vertical-outline', size: 17 }, { name: 'grid', size: 15 }],
+              lead: 'Note display mode',
+              body: 'Browse recent notes as a continuous scroll or as a paged grid.',
+            },
+          ],
+        },
+        capture: {
+          title: 'Capture',
+          bullets: [
+            {
+              lead: 'Musical event first',
+              body: [
+                { t: 'Start with the ' },
+                { b: 'musical event' },
+                { t: ': describe what caught your ear and mark the ' },
+                { b: 'start' },
+                { t: ' and ' },
+                { b: 'end' },
+                { t: ' points in the track. That is the heart of the note.' },
+              ],
+            },
+            {
+              lead: 'Required track info',
+              body: [
+                { t: 'Artist, album, title, and genre are required so you can find this passage again in your usual ' },
+                { b: 'MP3 player or streaming app' },
+                { t: '.' },
+              ],
+            },
+            {
+              lead: 'Optional details',
+              body: [
+                { t: 'Open ' },
+                { b: 'Optional info' },
+                { t: ' at the bottom of the form to add tempo, label, comments, and more. They are not required to save, but they ' },
+                { b: 'refine Search' },
+                { t: ' and filters.' },
+              ],
+            },
+          ],
+        },
+        search: {
+          title: 'Search',
+          bullets: [
+            {
+              leadIcons: [{ name: 'sparkles' }],
+              leadMatchCount: '7',
+              lead: 'Match indicator',
+              body: 'When your query finds notes, the sparkles and count light up and show how many notes matched.',
+            },
+            {
+              leadIcons: [{ name: 'swap-vertical-outline', size: 17 }, { name: 'grid', size: 15 }],
+              lead: 'Note display mode',
+              body: 'Browse the list of notes from your search as a continuous scroll or as a paged grid.',
+            },
+            {
+              leadIcons: [{ name: 'bookmark', size: 14 }],
+              lead: 'Save query',
+              body: [
+                { t: 'Adds the current search to ' },
+                { b: 'Recent queries' },
+                { t: ' so you can reuse a successful inspiration search later.' },
+              ],
+            },
+          ],
+        },
+        noteDetail: {
+          title: 'Detailed note',
+          bullets: [
+            {
+              leadIcons: [{ name: 'play-skip-back' }],
+              lead: 'First note',
+              body: 'Jump to the first note in the list.',
+            },
+            {
+              leadIcons: [{ name: 'caret-back' }],
+              lead: 'Previous note',
+              body: 'Show the previous note in that list.',
+            },
+            {
+              leadIcons: [{ name: 'caret-forward' }],
+              lead: 'Next note',
+              body: 'Show the next note in that list.',
+            },
+            {
+              leadIcons: [{ name: 'play-skip-forward' }],
+              lead: 'Last note',
+              body: 'Jump to the last note in the list.',
+            },
+            {
+              leadIcons: [{ name: 'reorder-four' }],
+              lead: 'Back to the note list',
+              body: [
+                { t: 'Return to Search or Home with your place in the list preserved. A small ' },
+                { i: { name: 'hand-left', size: 13 } },
+                { t: ' icon marks the note you opened from the list: when you go back, you see which one first caught your attention.' },
+              ],
+            },
+            {
+              leadIcons: [{ name: 'heart' }],
+              lead: 'Favorite',
+              body: [
+                { t: 'Mark a note you want to find quickly. On the ' },
+                { b: 'Search' },
+                { t: ' page, filters ' },
+                { b: 'f:' },
+                { t: ' or ' },
+                { b: 'favorite:' },
+                { t: ' list only notes marked as favorites.' },
+              ],
+            },
+          ],
+        },
+        contextualHelp: {
+          title: 'Contextual help',
+          bullets: [
+            {
+              leadIcons: [{ name: 'help', size: 16 }],
+              lead: 'Help icon',
+              body: [
+                { t: 'This icon appears in the title bar and sometimes elsewhere (for example in the search field). A tap opens this ' },
+                { b: 'Help' },
+                { t: ' page, directly in the matching section.' },
+              ],
+            },
+          ],
+        },
+      },
+    },
+    userInterface: {
+      title: 'USER INTERFACE',
+      intro: [
+        [
+          { t: 'You can adjust language, theme, and colors in the ' },
+          { b: 'System > Settings' },
+          { t: ' tab. You can also change these quickly by tapping page titles, as described in the sections below (see ' },
+          { b: 'Quick functions' },
+          { t: ').' },
+        ],
+      ],
+      subsections: {
+        language: {
+          title: 'Language',
+          bullets: [
+            {
+              lead: 'Language choice',
+              body: [
+                { t: 'Sparkae is available in ' },
+                { b: 'English' },
+                { t: ' and ' },
+                { b: 'French' },
+                { t: '. On the ' },
+                { b: 'System > Settings' },
+                { t: ' page, select ' },
+                { b: 'System' },
+                {
+                  t: ' language to match your smartphone. You can also set a fixed language by choosing ',
+                },
+                { b: 'English' },
+                { t: ' or ' },
+                { b: 'French' },
+                { t: '.' },
+              ],
+            },
+            {
+              lead: 'Quick function',
+              body: [
+                { t: 'On the page title, a ' },
+                { b: 'long press' },
+                { t: ' switches immediately between English and French.' },
+              ],
+            },
+          ],
+        },
+        theme: {
+          title: 'Theme',
+          bullets: [
+            {
+              lead: 'Theme choice',
+              body: [
+                { t: 'On the ' },
+                { b: 'System > Settings' },
+                { t: ' page, select the ' },
+                { b: 'System' },
+                {
+                  t: ' theme to match your smartphone. You can also set a fixed theme by choosing ',
+                },
+                { b: 'Light' },
+                { t: ' or ' },
+                { b: 'Dark' },
+                { t: '.' },
+              ],
+            },
+            {
+              lead: 'Quick function',
+              body: [
+                { t: 'A ' },
+                { b: 'short tap' },
+                { t: ' on the page title toggles between light and dark appearance right away.' },
+              ],
+            },
+          ],
+        },
+        color: {
+          title: 'Color',
+          bullets: [
+            {
+              lead: 'Main color',
+              body: [
+                {
+                  t: 'Tap a color swatch to set the app’s main color. An icon ',
+                },
+                { i: { name: 'sparkles', size: 14 } },
+                { t: ' appears in the center of the swatch to show the current color.\n\n' },
+                { t: 'Tap the ' },
+                { b: 'Random' },
+                { t: ' button to change the color at random each time the app launches.\n\n' },
+                { t: 'Tap a second time to enable ' },
+                { b: 'Random+' },
+                {
+                  t: ' mode: the color still changes at launch, and also on a regular interval based on the duration you set in minutes in the dropdown.\n\n',
+                },
+                { t: 'When ' },
+                { b: 'Random/Random+' },
+                { t: ' mode is on, tapping a swatch turns the mode off and fixes the color.' },
+              ],
+            },
+            {
+              lead: 'Quick function',
+              body: [
+                { t: 'A ' },
+                { b: 'double tap' },
+                { t: ' on the page title changes the app color by cycling through the palette on the ' },
+                { b: 'Settings' },
+                { t: ' page. This also turns off any random mode that is currently active.' },
+              ],
+            },
+          ],
+        },
+      },
     },
     captureNotes: {
       title: 'CAPTURE & EDIT NOTES',
@@ -304,9 +657,9 @@ export const helpEn: HelpContent = {
             },
             {
               category: 'NOTE INFO',
-              intro: 'These filters apply to each note’s creation date.',
+              intro: 'Date-type filters apply to each note’s creation date.',
               introAfterTable: true,
-              fields: ['noteDate', 'noteYear', 'noteMonth', 'noteDay'],
+              fields: ['isFavorite', 'noteDate', 'noteYear', 'noteMonth', 'noteDay'],
             },
           ],
         },
@@ -362,7 +715,7 @@ export const helpEn: HelpContent = {
     },
     backupTransfer: {
       title: 'IMPORT & EXPORT NOTES',
-      paragraphs: [
+      intro: [
         [
           { t: 'Your notes are stored ' },
           { b: 'locally' },
@@ -374,17 +727,29 @@ export const helpEn: HelpContent = {
           { b: 'System > Database' },
           { t: ' page let you back up, move, or share your library as a CSV file.' },
         ],
-        [
-          { t: 'Use ' },
-          { b: 'Export CSV' },
-          { t: ' to save all your notes to a file you can archive, send to another device, or share with another Sparkae user.' },
-        ],
-        [
-          { t: 'Use ' },
-          { b: 'Import CSV' },
-          { t: ' to load notes from a file - for example after switching phones or receiving a library from another Sparkae user. The file must match Sparkae\'s CSV format; invalid rows are rejected and nothing is written to the database until validation succeeds.' },
-        ],
       ],
+      subsections: {
+        exportCsv: {
+          title: 'EXPORT CSV',
+          paragraphs: [
+            [
+              { t: 'Use ' },
+              { b: 'Export CSV' },
+              { t: ' to save all your notes to a file you can archive, send to another device, or share with another Sparkae user.' },
+            ],
+          ],
+        },
+        importCsv: {
+          title: 'IMPORT CSV',
+          paragraphs: [
+            [
+              { t: 'Use ' },
+              { b: 'Import CSV' },
+              { t: ' to load notes from a file - for example after switching phones or receiving a library from another Sparkae user. The file must match Sparkae\'s CSV format; invalid rows are rejected and nothing is written to the database until validation succeeds.' },
+            ],
+          ],
+        },
+      },
     },
   },
 };

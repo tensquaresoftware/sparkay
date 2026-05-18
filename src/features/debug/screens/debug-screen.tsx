@@ -9,10 +9,9 @@ import { ThemedView } from '@/components/themed-view';
 import { Spacing, UIColors } from '@/constants/theme';
 import { listNotes } from '@/data/db/notes-db';
 import { useColorScheme } from '@/hooks/use-color-scheme';
-import { useMainColor } from '@/hooks/use-main-color';
 import { useTheme } from '@/hooks/use-theme';
 import { APP_ROUTES } from '@/shared/constants/app-routes';
-import { SystemChevronDisc } from '@/features/tools/components/system-chevron-disc';
+import { SystemChevron } from '@/features/tools/components/system-chevron';
 import { getHeaderBarShadowStyle } from '@/shared/styles/header-bar-shadow';
 import { screenHeaderBarStyles } from '@/shared/styles/screen-header-bar';
 import { ScreenHeaderTitle } from '@/shared/styles/screen-header-title';
@@ -28,7 +27,6 @@ export function DebugScreen({ nestedInSystemHub = false }: DebugScreenProps) {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const theme = useTheme();
-  const mainColor = useMainColor();
   const isDark = useColorScheme() === 'dark';
   const [isOpeningDirectNote, setIsOpeningDirectNote] = useState(false);
 
@@ -81,16 +79,17 @@ export function DebugScreen({ nestedInSystemHub = false }: DebugScreenProps) {
                 hitSlop={12}
                 accessibilityRole="button"
                 accessibilityLabel={t('common.back')}
-                style={({ pressed }) => [styles.headerBack, pressed ? styles.headerBackPressed : null]}>
-                <SystemChevronDisc
-                  direction="back"
-                  mainColor={mainColor.mainColor}
-                  appearance="subPage"
-                  symbolColor={UIColors.feedback.error}
-                />
-                <ThemedText style={styles.headerBackLabel}>{t('common.back')}</ThemedText>
+                style={({ pressed }) => [
+                  screenHeaderBarStyles.headerBackButton,
+                  pressed ? styles.headerBackPressed : null,
+                ]}>
+                <SystemChevron direction="back" color={UIColors.neutral.white} />
+                <ThemedText style={screenHeaderBarStyles.headerBackLabel}>{t('common.back')}</ThemedText>
               </Pressable>
-              <ScreenHeaderTitle style={screenHeaderBarStyles.titleOverlay} pointerEvents="none">
+              <ScreenHeaderTitle
+                style={screenHeaderBarStyles.titleOverlay}
+                accessibilityRole="header"
+                accessibilityLabel={t('system.debug.title')}>
                 {t('system.debug.title')}
               </ScreenHeaderTitle>
             </View>
@@ -152,22 +151,8 @@ const styles = StyleSheet.create({
   headerBarDanger: {
     backgroundColor: UIColors.feedback.error,
   },
-  headerBack: {
-    position: 'absolute',
-    left: 0,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.one,
-    paddingVertical: Spacing.half,
-    paddingRight: Spacing.one,
-  },
   headerBackPressed: {
     opacity: 0.85,
-  },
-  headerBackLabel: {
-    color: UIColors.neutral.white,
-    fontSize: 16,
-    fontWeight: '600',
   },
   content: {
     width: '100%',

@@ -2,6 +2,7 @@ import type { HelpContent } from '@/i18n/help/types';
 
 export const helpFr: HelpContent = {
   fieldLabels: {
+    isFavorite: 'Favori',
     noteYear: 'Année',
     noteMonth: 'Mois',
     noteDate: 'Date',
@@ -87,6 +88,8 @@ export const helpFr: HelpContent = {
     captureNotesHelp: 'Aide sur la capture et la modification de notes',
     searchNotesHelp: 'Aide sur la recherche de notes',
     backupTransferHelp: 'Aide sur la sauvegarde et le transfert',
+    backupExportCsv: 'Export CSV',
+    backupImportCsv: 'Import CSV',
     requiredFields: 'Champs obligatoires',
     optionalDetails: 'Infos optionnelles',
     editNote: 'Éditer une note',
@@ -95,6 +98,19 @@ export const helpFr: HelpContent = {
     filters: 'Filtres',
     examples: 'Exemples',
     troubleshooting: 'Bon à savoir',
+    navigationHelp: 'Aide navigation',
+    userInterfaceHelp: 'Aide interface utilisateur',
+    navigationBottomTabs: 'Onglets',
+    navigationPages: 'Pages',
+    navigationContextualHelp: 'Aide contextuelle',
+    navigationHome: 'Écran Accueil',
+    navigationCapture: 'Écran Capture',
+    navigationSearch: 'Écran Recherche',
+    navigationNoteDetail: 'Écran note détaillée',
+    navigationQuickFunctions: 'Retour à la page précédente',
+    userInterfaceLanguage: 'Langue',
+    userInterfaceTheme: 'Thème',
+    userInterfaceColor: 'Couleur',
   },
   sections: {
     aboutSparkae: {
@@ -121,6 +137,345 @@ export const helpFr: HelpContent = {
           { t: ' vous permettent de retrouver rapidement les notes pertinentes. Relire ces notes peut raviver votre élan créatif.' },
         ],
       ],
+    },
+    navigation: {
+      title: 'NAVIGATION',
+      intro: [
+        [
+          { t: 'Sparkae s’organise autour de ' },
+          { b: 'cinq onglets' },
+          { t: ' en bas de l’écran : ' },
+          { b: 'Accueil' },
+          { t: ', ' },
+          { b: 'Capture' },
+          { t: ', ' },
+          { b: 'Recherche' },
+          { t: ', ' },
+          { b: 'Aide' },
+          { t: ' et ' },
+          { b: 'Système' },
+          { t: '.' },
+        ],
+        [
+          { b: 'Capture' },
+          { t: ' et ' },
+          { b: 'Recherche' },
+          { t: ' sont au cœur de l’application : capturer des notes, puis les retrouver pour s’en inspirer.' },
+        ],
+      ],
+      subsections: {
+        bottomTabs: {
+          title: 'Onglets',
+          bullets: [
+            {
+              leadIcons: [{ name: 'home' }],
+              lead: 'Accueil',
+              body: 'Vos notes récentes en un coup d’œil : retrouver des idées récentes et passer à Capture ou Recherche.',
+            },
+            {
+              leadIcons: [{ name: 'create' }],
+              lead: 'Capture',
+              body: 'Transformer un moment musical ayant retenu votre attention, en note structurée.',
+            },
+            {
+              leadIcons: [{ name: 'sparkles' }],
+              lead: 'Recherche',
+              body: 'Retrouver des notes par mots-clés et filtres quand vous avez besoin d’inspiration en studio.',
+            },
+            {
+              leadIcons: [{ name: 'help-circle' }],
+              lead: 'Aide',
+              body: 'Ce guide.',
+            },
+            {
+              leadIcons: [{ name: 'cog' }],
+              lead: 'Système',
+              body: 'Préférences, sauvegardes et outils avancés.',
+            },
+          ],
+        },
+        pages: {
+          title: 'Pages',
+          intro: [
+            [
+              { t: 'Chaque page affiche en haut une ' },
+              { b: 'barre de titre' },
+              { t: ' sur fond en couleur. Elle indique la page et propose le plus souvent des ' },
+              { b: 'boutons à icônes' },
+              { t: '. Une icône ' },
+              { b: 'blanche' },
+              { t: ' est active ; une icône ' },
+              { b: 'atténuée' },
+              { t: ' est inactive pour l’instant. Le titre de la page est cliquable : voir ' },
+              { b: 'Interface Utilisateur' },
+              { t: ' dans cette page Aide.' },
+            ],
+          ],
+          bullets: [],
+        },
+        quickFunctions: {
+          title: 'Retour à la page précédente',
+          bullets: [
+            {
+              leadIcons: [{ name: 'chevron-back', size: 16 }],
+              lead: 'Retour',
+              body: 'Lorsqu’il est disponible, ce bouton Retour se trouve en haut à gauche dans la barre de titre des pages et permet de revenir à l’écran précédent.',
+            },
+          ],
+        },
+        home: {
+          title: 'Accueil',
+          intro: [
+            [
+              { t: 'L’accueil met en avant vos ' },
+              { b: 'notes récentes' },
+              { t: ', sans informations superflues : un accès direct à vos idées avant une session.' },
+            ],
+          ],
+          bullets: [
+            {
+              leadIcons: [{ name: 'swap-vertical-outline', size: 17 }, { name: 'grid', size: 15 }],
+              lead: 'Mode d’affichage des notes',
+              body: 'Parcourir les notes récentes en défilement continu ou en grille paginée.',
+            },
+          ],
+        },
+        capture: {
+          title: 'Capture',
+          bullets: [
+            {
+              lead: 'Événement musical d’abord',
+              body: [
+                { t: 'Commencez par l’' },
+                { b: 'événement musical' },
+                { t: ' : décrivez ce qui vous a marqué et indiquez les points de ' },
+                { b: 'début' },
+                { t: ' et de ' },
+                { b: 'fin' },
+                { t: ' dans le morceau. C’est le cœur de la note.' },
+              ],
+            },
+            {
+              lead: 'Infos de piste obligatoires',
+              body: [
+                { t: 'Artiste, album, titre et genre sont requis pour retrouver cet extrait dans votre ' },
+                { b: 'lecteur MP3 ou application de streaming' },
+                { t: ' habituel.' },
+              ],
+            },
+            {
+              lead: 'Infos optionnelles',
+              body: [
+                { t: 'Déployez ' },
+                { b: 'Infos optionnelles' },
+                { t: ' en bas du formulaire pour ajouter tempo, label, commentaires, etc. Elles ne sont pas obligatoires pour enregistrer, mais elles ' },
+                { b: 'affinent la Recherche' },
+                { t: ' et les filtres.' },
+              ],
+            },
+          ],
+        },
+        search: {
+          title: 'Recherche',
+          bullets: [
+            {
+              leadIcons: [{ name: 'sparkles' }],
+              leadMatchCount: '7',
+              lead: 'Indicateur de résultats',
+              body: 'Lorsque la recherche trouve des notes, les étincelles et le compteur s’activent et indiquent combien de notes correspondent.',
+            },
+            {
+              leadIcons: [{ name: 'swap-vertical-outline', size: 17 }, { name: 'grid', size: 15 }],
+              lead: 'Mode d’affichage des notes',
+              body: 'Parcourir la liste de notes issues de la recherche en défilement continu ou en grille paginée.',
+            },
+            {
+              leadIcons: [{ name: 'bookmark', size: 14 }],
+              lead: 'Enregistrer la requête',
+              body: [
+                { t: 'Ajoute la recherche courante aux ' },
+                { b: 'Requêtes récentes' },
+                { t: ' pour réutiliser plus tard une recherche qui vous a inspirée.' },
+              ],
+            },
+          ],
+        },
+        noteDetail: {
+          title: 'Note détaillée',
+          bullets: [
+            {
+              leadIcons: [{ name: 'play-skip-back' }],
+              lead: 'Première note',
+              body: 'Afficher la première note de la liste.',
+            },
+            {
+              leadIcons: [{ name: 'caret-back' }],
+              lead: 'Note précédente',
+              body: 'Afficher la note précédente dans cette liste.',
+            },
+            {
+              leadIcons: [{ name: 'caret-forward' }],
+              lead: 'Note suivante',
+              body: 'Afficher la note suivante dans cette liste.',
+            },
+            {
+              leadIcons: [{ name: 'play-skip-forward' }],
+              lead: 'Dernière note',
+              body: 'Afficher la dernière note de la liste.',
+            },
+            {
+              leadIcons: [{ name: 'reorder-four' }],
+              lead: 'Retour à la liste de notes',
+              body: [
+                { t: 'Revenir à Recherche ou Accueil en conservant votre place dans la liste. Une petite icône ' },
+                { i: { name: 'hand-left', size: 13 } },
+                { t: ' marque la note par laquelle vous êtes entré en vue note détaillée : en revenant à la liste, vous retrouvez celle qui avait retenu votre attention.' },
+              ],
+            },
+            {
+              leadIcons: [{ name: 'heart' }],
+              lead: 'Favori',
+              body: [
+                { t: 'Marquer une note à retrouver rapidement. Dans ' },
+                { b: 'Recherche' },
+                { t: ', les filtres ' },
+                { b: 'f:' },
+                { t: ' ou ' },
+                { b: 'favorite:' },
+                { t: ' permettent de lister uniquement les notes marquées en favori.' },
+              ],
+            },
+          ],
+        },
+        contextualHelp: {
+          title: 'Aide contextuelle',
+          bullets: [
+            {
+              leadIcons: [{ name: 'help', size: 16 }],
+              lead: 'Icône d’aide',
+              body: [
+                { t: 'Cette icône figure dans la barre de titre et parfois ailleurs (par exemple dans le champ de recherche). Un clic ouvre cette page ' },
+                { b: 'Aide' },
+                { t: ', directement dans la section correspondante.' },
+              ],
+            },
+          ],
+        },
+      },
+    },
+    userInterface: {
+      title: 'INTERFACE UTILISATEUR',
+      intro: [
+        [
+          { t: 'Vous pouvez ajuster la langue, le thème et les couleurs dans l’onglet ' },
+          { b: 'Système > Réglages' },
+          { t: '. Ces éléments peuvent aussi être modifiés rapidement en cliquant sur les titres des pages, comme décrit dans les rubriques ci-dessous (voir ' },
+          { b: 'Fonctions rapides' },
+          { t: ').' },
+        ],
+      ],
+      subsections: {
+        language: {
+          title: 'Langue',
+          bullets: [
+            {
+              lead: 'Choix de la langue',
+              body: [
+                { t: 'Sparkae est disponible en ' },
+                { b: 'français' },
+                { t: ' et en ' },
+                { b: 'anglais' },
+                { t: '. Dans la page ' },
+                { b: 'Système > Réglages' },
+                { t: ', sélectionnez la langue ' },
+                { b: 'Système' },
+                {
+                  t: ' pour correspondre au réglage de votre smartphone. Vous pouvez également imposer la langue en sélectionnant ',
+                },
+                { b: 'Anglais' },
+                { t: ' ou ' },
+                { b: 'Français' },
+                { t: '.' },
+              ],
+            },
+            {
+              lead: 'Fonction rapide',
+              body: [
+                { t: 'Sur le titre de page, un ' },
+                { b: 'appui long' },
+                { t: ' bascule immédiatement entre le français et l’anglais.' },
+              ],
+            },
+          ],
+        },
+        theme: {
+          title: 'Thème',
+          bullets: [
+            {
+              lead: 'Choix du thème',
+              body: [
+                { t: 'Dans la page ' },
+                { b: 'Système > Réglages' },
+                { t: ', sélectionnez le thème ' },
+                { b: 'Système' },
+                {
+                  t: ' pour correspondre au réglage de votre smartphone. Vous pouvez également imposer le thème en sélectionnant ',
+                },
+                { b: 'Clair' },
+                { t: ' ou ' },
+                { b: 'Sombre' },
+                { t: '.' },
+              ],
+            },
+            {
+              lead: 'Fonction rapide',
+              body: [
+                { t: 'Un ' },
+                { b: 'appui simple' },
+                { t: ' sur le titre de page bascule tout de suite entre l’apparence claire et sombre.' },
+              ],
+            },
+          ],
+        },
+        color: {
+          title: 'Couleur',
+          bullets: [
+            {
+              lead: 'Couleur principale',
+              body: [
+                {
+                  t: 'Tapez une pastille colorée pour fixer la couleur principale de l’application. Une icône ',
+                },
+                { i: { name: 'sparkles', size: 14 } },
+                {
+                  t: ' apparaît au centre de la pastille pour indiquer la couleur courante.\n\n',
+                },
+                { t: 'Tapez sur le bouton ' },
+                { b: 'Aléatoire' },
+                { t: ' pour un changement aléatoire de la couleur au lancement de l’application.\n\n' },
+                { t: 'Tapez une deuxième fois pour activer le mode ' },
+                { b: 'Aléatoire+' },
+                {
+                  t: ' : la couleur change au lancement de l’application, mais également à intervalle régulier selon la durée programmée en minutes dans le menu déroulant.\n\n',
+                },
+                { t: 'Lorsque le mode ' },
+                { b: 'Aléatoire/Aléatoire+' },
+                { t: ' est actif, taper sur une pastille colorée le désactive et fixe la couleur.' },
+              ],
+            },
+            {
+              lead: 'Fonction rapide',
+              body: [
+                { t: 'Un ' },
+                { b: 'double appui' },
+                { t: ' sur le titre de page change la couleur de l’application, en parcourant cycliquement la palette de couleurs de la page ' },
+                { b: 'Réglages' },
+                { t: '. Cela désactive également tout mode aléatoire actuellement actif.' },
+              ],
+            },
+          ],
+        },
+      },
     },
     captureNotes: {
       title: 'CAPTURE & ÉDITION DE NOTES',
@@ -159,9 +514,7 @@ export const helpFr: HelpContent = {
             [
               { t: 'Validez la capture de votre note avec le ' },
               { b: 'bouton Enregistrer' },
-              { t: '. Un champ présentant une erreur fait apparaître un message rouge en dessous. Le ' },
-              { b: 'bouton Enregistrer' },
-              { t: ' reste inactif tant que chaque valeur obligatoire n’est pas valide.' },
+              { t: '. Un champ présentant une erreur fait apparaître un message rouge en dessous. Le bouton Enregistrer reste inactif tant que chaque valeur obligatoire n’est pas valide.' },
             ],
           ],
         },
@@ -304,9 +657,9 @@ export const helpFr: HelpContent = {
             },
             {
               category: 'INFOS DE NOTE',
-              intro: 'Ces filtres s’appliquent à la date de création de chaque note.',
+              intro: 'Les filtres de type Date s’appliquent à la date de création des notes.',
               introAfterTable: true,
-              fields: ['noteDate', 'noteYear', 'noteMonth', 'noteDay'],
+              fields: ['isFavorite', 'noteDate', 'noteYear', 'noteMonth', 'noteDay'],
             },
           ],
         },
@@ -362,7 +715,7 @@ export const helpFr: HelpContent = {
     },
     backupTransfer: {
       title: 'IMPORT & EXPORT DE NOTES',
-      paragraphs: [
+      intro: [
         [
           { t: 'Vos notes sont stockées ' },
           { b: 'localement' },
@@ -374,17 +727,29 @@ export const helpFr: HelpContent = {
           { b: 'Système > Base de données' },
           { t: ' permettent de sauvegarder, déplacer ou partager votre bibliothèque sous forme de fichier CSV.' },
         ],
-        [
-          { t: 'Utilisez ' },
-          { b: 'Exporter CSV' },
-          { t: ' pour enregistrer toutes vos notes dans un fichier que vous pouvez archiver, envoyer sur un autre appareil ou partager avec un autre utilisateur Sparkae.' },
-        ],
-        [
-          { t: 'Utilisez ' },
-          { b: 'Importer CSV' },
-          { t: ' pour charger des notes depuis un fichier - par exemple après un changement de téléphone ou en recevant une bibliothèque d’un autre utilisateur Sparkae. Le fichier doit respecter le format CSV de Sparkae ; les lignes invalides sont rejetées et rien n’est écrit dans la base de données tant que la validation n’a pas abouti.' },
-        ],
       ],
+      subsections: {
+        exportCsv: {
+          title: 'EXPORT CSV',
+          paragraphs: [
+            [
+              { t: 'Utilisez ' },
+              { b: 'Exporter CSV' },
+              { t: ' pour enregistrer toutes vos notes dans un fichier que vous pouvez archiver, envoyer sur un autre appareil ou partager avec un autre utilisateur Sparkae.' },
+            ],
+          ],
+        },
+        importCsv: {
+          title: 'IMPORT CSV',
+          paragraphs: [
+            [
+              { t: 'Utilisez ' },
+              { b: 'Importer CSV' },
+              { t: ' pour charger des notes depuis un fichier - par exemple après un changement de téléphone ou en recevant une bibliothèque d’un autre utilisateur Sparkae. Le fichier doit respecter le format CSV de Sparkae ; les lignes invalides sont rejetées et rien n’est écrit dans la base de données tant que la validation n’a pas abouti.' },
+            ],
+          ],
+        },
+      },
     },
   },
 };

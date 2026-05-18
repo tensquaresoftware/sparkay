@@ -2,7 +2,7 @@
 
 ## Status
 
-ready-for-dev
+done
 
 ## Why this story now
 
@@ -280,10 +280,10 @@ Utilisez ces gestes sur le **titre** centré de : **Accueil**, **Capture**, **Re
 
 ## Tasks / Subtasks
 
-- [ ] Extend `HelpContent` types + EN/FR bundles with navigation & userInterface sections (AC: 1–2)
-- [ ] Render accordions in `help-screen.tsx` (AC: 1)
-- [ ] Promote title shortcut constants; fix `pointerEvents` on titles (AC: 3–4)
-- [ ] Accessibility / i18n cleanup for title pressable (AC: 4)
+- [x] Extend `HelpContent` types + EN/FR bundles with navigation & userInterface sections (AC: 1–2)
+- [x] Render accordions in `help-screen.tsx` (AC: 1)
+- [x] Promote title shortcut constants; fix `pointerEvents` on titles (AC: 3–4)
+- [x] Accessibility / i18n cleanup for title pressable (AC: 4)
 - [ ] Manual QA EN/FR (AC: 6)
 
 ## Minimum Test Plan

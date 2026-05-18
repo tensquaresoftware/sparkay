@@ -19,6 +19,7 @@ export type ParsedQuery = {
 };
 
 export type SearchTagField =
+  | 'isFavorite'
   | 'noteYear'
   | 'noteMonth'
   | 'noteDate'
@@ -46,6 +47,8 @@ export type SearchTagFilter = {
 };
 
 const TAG_ALIASES: Record<string, SearchTagField> = {
+  f: 'isFavorite',
+  favorite: 'isFavorite',
   ny: 'noteYear',
   noteyear: 'noteYear',
   nm: 'noteMonth',
@@ -177,9 +180,10 @@ export function parseQuery(rawQuery: string): ParsedQuery {
         continue;
       }
 
-      if (field === 'isCompilation' || field === 'isMix') {
-        const shortAlias = tagToken.alias === 'c' || tagToken.alias === 'm';
-        const longAlias = tagToken.alias === 'compilation' || tagToken.alias === 'mix';
+      if (field === 'isCompilation' || field === 'isMix' || field === 'isFavorite') {
+        const shortAlias = tagToken.alias === 'c' || tagToken.alias === 'm' || tagToken.alias === 'f';
+        const longAlias =
+          tagToken.alias === 'compilation' || tagToken.alias === 'mix' || tagToken.alias === 'favorite';
         let boolToken: 'y' | 'n' | null = null;
         if (shortAlias) {
           if (value === 'y' || value === 'n') {

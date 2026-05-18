@@ -37,11 +37,31 @@ export const screenHeaderBarStyles = StyleSheet.create({
     position: 'absolute',
     left: 0,
     right: 0,
+    zIndex: 1,
+  },
+  /** Above `titleOverlay` so back navigation does not trigger title shortcuts. */
+  headerBackButton: {
+    position: 'absolute',
+    left: 0,
+    zIndex: 2,
+    elevation: 2,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.one,
+    paddingVertical: Spacing.half,
+    paddingRight: Spacing.one,
+  },
+  headerBackLabel: {
+    color: UIColors.neutral.white,
+    fontSize: 16,
+    fontWeight: '600',
   },
   helpSlot: {
     position: 'absolute',
     right: 0,
     height: SCREEN_HEADER_CONTENT_MIN_HEIGHT,
     justifyContent: 'center',
+    zIndex: 2,
+    elevation: 2,
   },
 });
