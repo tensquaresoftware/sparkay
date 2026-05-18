@@ -1,7 +1,7 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useFocusEffect } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Alert, Linking, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -27,6 +27,20 @@ import { ScreenHeaderTitle } from '@/shared/styles/screen-header-title';
 const FIRST_BUTTON_X_OFFSET = -4;
 const LAST_BUTTON_X_OFFSET = 4;
 const FAVORITE_BUTTON_X_OFFSET = -6;
+/** Long comments: block without waiting for column width measurement. */
+const COMMENT_INLINE_MAX_LENGTH = 44;
+
+type CommentsLayoutMode = 'inline' | 'block';
+
+function resolveCommentsLayoutMode(trimmed: string): CommentsLayoutMode {
+  if (trimmed.includes('\n')) {
+    return 'block';
+  }
+  if (trimmed.length > COMMENT_INLINE_MAX_LENGTH) {
+    return 'block';
+  }
+  return 'inline';
+}
 
 export function NoteDetailScreen() {
   const { t, locale } = useTranslation();
@@ -450,7 +464,12 @@ export function NoteDetailScreen() {
                   formattedEmpty={formatValue('')}
                   linkColor={mainColor.mainColor}
                 />
-                <LabeledValue label={t('noteDetail.fields.comments')} value={formatValue(note.comments)} />
+                <CommentsLabeledValue
+                  label={t('noteDetail.fields.comments')}
+                  rawValue={note.comments}
+                  formattedEmpty={formatValue('')}
+                  pageBackgroundColor={isDark ? Colors.dark.background : Colors.light.background}
+                />
               </ThemedView>
 
               <ThemedView
@@ -503,6 +522,86 @@ export function NoteDetailScreen() {
         </View>
       </ThemedView>
     </ScreenScrollLayout>
+  );
+}
+
+function CommentsLabeledValue({
+  label,
+  rawValue,
+  formattedEmpty,
+  pageBackgroundColor,
+}: {
+  label: string;
+  rawValue: string;
+  formattedEmpty: string;
+  pageBackgroundColor: string;
+}) {
+  const trimmed = rawValue.trim();
+  const [valueColumnWidth, setValueColumnWidth] = useState(0);
+  const [forceBlockFromLineCount, setForceBlockFromLineCount] = useState(false);
+
+  useEffect(() => {
+    setForceBlockFromLineCount(false);
+  }, [trimmed]);
+
+  const layoutMode = useMemo((): CommentsLayoutMode => {
+    if (forceBlockFromLineCount) {
+      return 'block';
+    }
+    return resolveCommentsLayoutMode(trimmed);
+  }, [forceBlockFromLineCount, trimmed]);
+
+  function handleValueColumnLayout(width: number) {
+    if (width > 0) {
+      setValueColumnWidth((current) => (current === width ? current : width));
+    }
+  }
+
+  function handleInlineTextLayout(lineCount: number) {
+    if (lineCount > 1) {
+      setForceBlockFromLineCount(true);
+    }
+  }
+
+  if (!trimmed) {
+    return <LabeledValue label={label} value={formattedEmpty} />;
+  }
+
+  if (layoutMode === 'block') {
+    return (
+      <View style={styles.commentsBlockSection}>
+        <ThemedText type="small" themeColor="textSecondary" style={styles.commentsBlockLabel}>
+          {label}
+        </ThemedText>
+        <View style={[styles.commentsPane, { backgroundColor: pageBackgroundColor }]}>
+          <ThemedText type="small" style={styles.commentsPaneText}>
+            {trimmed}
+          </ThemedText>
+        </View>
+      </View>
+    );
+  }
+
+  return (
+    <View style={styles.row}>
+      <ThemedText type="small" themeColor="textSecondary" style={styles.label}>
+        {label}
+      </ThemedText>
+      <View
+        style={styles.commentsValueColumn}
+        onLayout={(event) => handleValueColumnLayout(Math.round(event.nativeEvent.layout.width))}>
+        <ThemedText
+          key={valueColumnWidth > 0 ? `w${valueColumnWidth}` : 'w0'}
+          type="small"
+          style={[
+            styles.commentsInlineValueText,
+            valueColumnWidth > 0 ? { width: valueColumnWidth } : styles.commentsInlineValueFlex,
+          ]}
+          onTextLayout={(event) => handleInlineTextLayout(event.nativeEvent.lines.length)}>
+          {trimmed}
+        </ThemedText>
+      </View>
+    </View>
   );
 }
 
@@ -740,6 +839,36 @@ const styles = StyleSheet.create({
     color: UIColors.neutral.white,
     fontSize: 13,
     lineHeight: 16,
+  },
+  commentsBlockSection: {
+    gap: Spacing.one,
+    paddingBottom: Spacing.half,
+  },
+  commentsBlockLabel: {
+    paddingHorizontal: Spacing.two,
+  },
+  commentsPane: {
+    marginHorizontal: Spacing.two,
+    borderRadius: 8,
+    paddingHorizontal: Spacing.two,
+    paddingVertical: Spacing.two,
+  },
+  commentsPaneText: {
+    fontWeight: '500',
+    lineHeight: 20,
+  },
+  commentsValueColumn: {
+    flex: 1,
+    minWidth: 0,
+  },
+  commentsInlineValueText: {
+    flexGrow: 0,
+    flexShrink: 1,
+    fontWeight: 700,
+  },
+  commentsInlineValueFlex: {
+    flex: 1,
+    fontWeight: 700,
   },
   actionsRow: {
     flexDirection: 'row',
