@@ -234,7 +234,7 @@ export function selectMainColorPaletteId(paletteId: MainColorPaletteId) {
   persistPreferences();
 }
 
-/** Sets palette only (e.g. QA double-tap); does not change random mode. */
+/** Sets palette only (internal: random rolls); does not change random mode. */
 export function setMainColorPaletteId(paletteId: MainColorPaletteId) {
   if (state.paletteId === paletteId) {
     return;

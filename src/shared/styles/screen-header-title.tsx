@@ -12,7 +12,7 @@ import {
   useActiveAppLocale,
 } from '@/features/settings/store/language-preference-store';
 import {
-  setMainColorPaletteId,
+  selectMainColorPaletteId,
   useMainColorPaletteId,
 } from '@/features/settings/store/main-color-preference-store';
 import { setThemePreferenceMode } from '@/features/settings/store/theme-preference-store';
@@ -68,7 +68,7 @@ export function ScreenHeaderTitle({
     const nextId: MainColorPaletteId =
       MAIN_COLOR_PALETTE_CYCLE_ORDER[(safeIndex + 1) % MAIN_COLOR_PALETTE_CYCLE_ORDER.length] ??
       MAIN_COLOR_PALETTE_CYCLE_ORDER[0];
-    setMainColorPaletteId(nextId);
+    selectMainColorPaletteId(nextId);
   }
 
   function clearSingleTapTimer() {
