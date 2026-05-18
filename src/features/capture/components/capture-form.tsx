@@ -433,6 +433,44 @@ export function CaptureForm({
     <View style={styles.form}>
       <ThemedView
         type="backgroundElement"
+        style={[styles.trackInfoBlock, accentBlockStyle]}>
+        <View style={[styles.sectionHeaderBand, sectionHeaderBandStyle]}>
+          <ThemedText type="smallBold" style={styles.sectionHeaderText}>
+            {t('capture.trackInfo')}
+          </ThemedText>
+        </View>
+
+        <Field
+          fieldId="artist"
+          label={t('capture.fields.artist')}
+          value={values.artist}
+          onChangeText={(next) => setFieldValue('artist', next)}
+          placeholder=""
+          error={displayedErrors.artist}
+          labelColor={accentLabelColor}
+          onFieldFocusTarget={onFieldFocusTarget}
+          onFieldBlur={handleFieldBlur}
+          inputRef={getFieldInputRef('artist')}
+          suggestions={autocompleteValues.artists}
+        />
+
+        <Field
+          fieldId="title"
+          label={t('capture.fields.title')}
+          value={values.title}
+          onChangeText={(next) => setFieldValue('title', next)}
+          placeholder=""
+          error={displayedErrors.title}
+          labelColor={accentLabelColor}
+          onFieldFocusTarget={onFieldFocusTarget}
+          onFieldBlur={handleFieldBlur}
+          inputRef={getFieldInputRef('title')}
+          suggestions={autocompleteValues.titles}
+        />
+      </ThemedView>
+
+      <ThemedView
+        type="backgroundElement"
         style={[styles.musicalEventBlock, accentBlockStyle]}>
         <View style={[styles.sectionHeaderBand, sectionHeaderBandStyle]}>
           <ThemedText type="smallBold" style={styles.sectionHeaderText}>
@@ -486,44 +524,6 @@ export function CaptureForm({
             />
           </View>
         </View>
-      </ThemedView>
-
-      <ThemedView
-        type="backgroundElement"
-        style={[styles.trackInfoBlock, accentBlockStyle]}>
-        <View style={[styles.sectionHeaderBand, sectionHeaderBandStyle]}>
-          <ThemedText type="smallBold" style={styles.sectionHeaderText}>
-            {t('capture.trackInfo')}
-          </ThemedText>
-        </View>
-
-        <Field
-          fieldId="artist"
-          label={t('capture.fields.artist')}
-          value={values.artist}
-          onChangeText={(next) => setFieldValue('artist', next)}
-          placeholder=""
-          error={displayedErrors.artist}
-          labelColor={accentLabelColor}
-          onFieldFocusTarget={onFieldFocusTarget}
-          onFieldBlur={handleFieldBlur}
-          inputRef={getFieldInputRef('artist')}
-          suggestions={autocompleteValues.artists}
-        />
-
-        <Field
-          fieldId="title"
-          label={t('capture.fields.title')}
-          value={values.title}
-          onChangeText={(next) => setFieldValue('title', next)}
-          placeholder=""
-          error={displayedErrors.title}
-          labelColor={accentLabelColor}
-          onFieldFocusTarget={onFieldFocusTarget}
-          onFieldBlur={handleFieldBlur}
-          inputRef={getFieldInputRef('title')}
-          suggestions={autocompleteValues.titles}
-        />
       </ThemedView>
 
       <Collapsible

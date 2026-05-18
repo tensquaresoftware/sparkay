@@ -67,11 +67,11 @@ export function NoteDetailScreen() {
   const mainColor = useMainColor();
   const optionalSectionAccent = isDark ? UIColors.noteCards.recent.dark.band : UIColors.neutral.black;
   /**
-   * Musical event card: always the light-theme palette (tuned in light mode).
+   * Track info and musical event cards: always the light-theme palette (tuned in light mode).
    * `surfacePressed` is darker than `surface`; `surfaceDark` is a separate dark-UI token and must not be used here.
    */
-  const musicalEventDescriptionBackground = mainColor.mainColorSurface;
-  const musicalEventTimingsBackground = mainColor.mainColorSurfacePressed;
+  const accentPaneSurface = mainColor.mainColorSurface;
+  const accentPaneSurfacePressed = mainColor.mainColorSurfacePressed;
   const [note, setNote] = useState<PersistedNote | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isDeleting, setIsDeleting] = useState(false);
@@ -387,26 +387,39 @@ export function NoteDetailScreen() {
           ) : (
             <>
               <View
-                style={[styles.sectionCard, styles.musicalEventCard, { borderColor: mainColor.mainColor }]}>
+                style={[styles.sectionCard, styles.accentSectionCard, { borderColor: mainColor.mainColor }]}>
+                <View style={[styles.sectionTitleBar, { backgroundColor: mainColor.mainColor }]}>
+                  <ThemedText type="smallBold" style={styles.sectionTitleBarText}>
+                    {t('noteDetail.trackInfo')}
+                  </ThemedText>
+                </View>
+                <View style={[styles.accentFieldsPane, { backgroundColor: accentPaneSurface }]}>
+                  <LabeledValue
+                    label={t('noteDetail.fields.artist')}
+                    value={note.artist}
+                    useLightThemeText
+                  />
+                  <LabeledValue
+                    label={t('noteDetail.fields.title')}
+                    value={note.title}
+                    useLightThemeText
+                  />
+                </View>
+              </View>
+
+              <View
+                style={[styles.sectionCard, styles.accentSectionCard, { borderColor: mainColor.mainColor }]}>
                 <View style={[styles.sectionTitleBar, { backgroundColor: mainColor.mainColor }]}>
                   <ThemedText type="smallBold" style={styles.sectionTitleBarText}>
                     {t('noteDetail.musicalEvent')}
                   </ThemedText>
                 </View>
-                <View
-                  style={[
-                    styles.musicalEventDescriptionPane,
-                    { backgroundColor: musicalEventDescriptionBackground },
-                  ]}>
-                  <ThemedText type="small" style={styles.musicalEventDescriptionText}>
+                <View style={[styles.accentPane, { backgroundColor: accentPaneSurface }]}>
+                  <ThemedText type="small" style={styles.accentPaneBodyText}>
                     {note.description}
                   </ThemedText>
                 </View>
-                <View
-                  style={[
-                    styles.musicalEventTimingsPane,
-                    { backgroundColor: musicalEventTimingsBackground },
-                  ]}>
+                <View style={[styles.accentFieldsPane, { backgroundColor: accentPaneSurfacePressed }]}>
                   <LabeledValue
                     label={t('noteDetail.fields.startTime')}
                     value={note.startTime}
@@ -419,18 +432,6 @@ export function NoteDetailScreen() {
                   />
                 </View>
               </View>
-
-              <ThemedView
-                type="backgroundElement"
-                style={[styles.sectionCard, { borderColor: optionalSectionAccent }]}>
-                <View style={[styles.sectionTitleBar, { backgroundColor: optionalSectionAccent }]}>
-                  <ThemedText type="smallBold" style={styles.sectionTitleBarText}>
-                    {t('noteDetail.trackInfo')}
-                  </ThemedText>
-                </View>
-                <LabeledValue label={t('noteDetail.fields.artist')} value={note.artist} />
-                <LabeledValue label={t('noteDetail.fields.title')} value={note.title} />
-              </ThemedView>
 
               <ThemedView
                 type="backgroundElement"
@@ -771,19 +772,19 @@ const styles = StyleSheet.create({
     paddingBottom: Spacing.two,
     gap: Spacing.two,
   },
-  musicalEventCard: {
+  accentSectionCard: {
     paddingBottom: 0,
     gap: 0,
   },
-  musicalEventDescriptionPane: {
+  accentPane: {
     paddingHorizontal: Spacing.two,
     paddingTop: Spacing.two,
     paddingBottom: Spacing.two,
   },
-  musicalEventDescriptionText: {
+  accentPaneBodyText: {
     color: UIColors.neutral.black,
   },
-  musicalEventTimingsPane: {
+  accentFieldsPane: {
     paddingTop: Spacing.two,
     paddingBottom: Spacing.two,
     gap: Spacing.two,

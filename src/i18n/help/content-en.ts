@@ -246,25 +246,27 @@ export const helpEn: HelpContent = {
           title: 'Capture',
           bullets: [
             {
-              lead: 'Musical event first',
+              lead: 'Track info first',
               body: [
-                { t: 'Start with the ' },
-                { b: 'musical event' },
-                { t: ': describe what caught your ear and mark the ' },
-                { b: 'start' },
-                { t: ' and ' },
-                { b: 'end' },
-                { t: ' points in the track. That is the heart of the note.' },
-              ],
-            },
-            {
-              lead: 'Required track info',
-              body: [
-                { t: 'Only ' },
+                { t: 'Start with ' },
+                { b: 'track info' },
+                { t: ': only ' },
                 { b: 'Artist' },
                 { t: ' and ' },
                 { b: 'Title' },
                 { t: ' are required — like a web radio or car display (e.g. “Michael Jackson — Billie Jean”). That is often enough to find the track again later.' },
+              ],
+            },
+            {
+              lead: 'Musical event',
+              body: [
+                { t: 'The ' },
+                { b: 'musical event' },
+                { t: ' is the heart of the note: describe what caught your ear and mark the ' },
+                { b: 'start' },
+                { t: ' and ' },
+                { b: 'end' },
+                { t: ' points in the track.' },
               ],
             },
             {
@@ -666,8 +668,8 @@ export const helpEn: HelpContent = {
             ],
           ],
           tagGroups: [
-            { category: 'MUSICAL EVENT', fields: ['description', 'startTime', 'endTime'] },
             { category: 'TRACK INFO', fields: ['artist', 'title'] },
+            { category: 'MUSICAL EVENT', fields: ['description', 'startTime', 'endTime'] },
             {
               category: 'OPTIONAL INFO',
               fields: [

@@ -246,25 +246,27 @@ export const helpFr: HelpContent = {
           title: 'Capture',
           bullets: [
             {
-              lead: 'Événement musical d’abord',
+              lead: 'Infos de piste en premier',
               body: [
-                { t: 'Commencez par l’' },
-                { b: 'événement musical' },
-                { t: ' : décrivez ce qui vous a marqué et indiquez les points de ' },
-                { b: 'début' },
-                { t: ' et de ' },
-                { b: 'fin' },
-                { t: ' dans le morceau. C’est le cœur de la note.' },
-              ],
-            },
-            {
-              lead: 'Infos de piste obligatoires',
-              body: [
-                { t: 'Seuls ' },
+                { t: 'Commencez par les ' },
+                { b: 'infos de piste' },
+                { t: ' : seuls ' },
                 { b: 'Artiste' },
                 { t: ' et ' },
                 { b: 'Titre' },
                 { t: ' sont obligatoires — comme sur une radio web ou un autoroute (ex. « Michael Jackson — Billie Jean »). Cela suffit souvent pour retrouver le morceau plus tard.' },
+              ],
+            },
+            {
+              lead: 'Événement musical',
+              body: [
+                { t: 'L’' },
+                { b: 'événement musical' },
+                { t: ' est le cœur de la note : décrivez ce qui vous a marqué et indiquez les points de ' },
+                { b: 'début' },
+                { t: ' et de ' },
+                { b: 'fin' },
+                { t: ' dans le morceau.' },
               ],
             },
             {
@@ -674,8 +676,8 @@ export const helpFr: HelpContent = {
             ],
           ],
           tagGroups: [
-            { category: 'ÉVÈNEMENT MUSICAL', fields: ['description', 'startTime', 'endTime'] },
             { category: 'INFOS DE PISTE', fields: ['artist', 'title'] },
+            { category: 'ÉVÈNEMENT MUSICAL', fields: ['description', 'startTime', 'endTime'] },
             {
               category: 'INFOS OPTIONNELLES',
               fields: [
