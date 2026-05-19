@@ -41,7 +41,7 @@ const SEARCH_SECTION_ID = 'search-reference';
 const SUBSECTION_SCROLL_TOP_GAP = Spacing.two;
 
 type HelpScrollTarget =
-  | { kind: 'aboutSparkae' }
+  | { kind: 'aboutSparkay' }
   | { kind: 'navigationHelp' }
   | { kind: 'userInterfaceHelp' }
   | { kind: 'searchHelp' }
@@ -469,7 +469,7 @@ export function HelpScreen() {
   }, [returnTo, router]);
   const scrollRef = useRef<ScrollView>(null);
   const contentRef = useRef<View>(null);
-  const aboutSparkaeHeaderRef = useRef<View>(null);
+  const aboutSparkayHeaderRef = useRef<View>(null);
   const searchHelpHeaderRef = useRef<View>(null);
   const captureHelpHeaderRef = useRef<View>(null);
   const navigationHeaderRef = useRef<View>(null);
@@ -491,7 +491,7 @@ export function HelpScreen() {
   const navigationSubsectionOpenRef = useRef(ALL_NAVIGATION_SUBSECTIONS_COLLAPSED);
   const userInterfaceSubsectionOpenRef = useRef(ALL_USER_INTERFACE_SUBSECTIONS_COLLAPSED);
   const backupTransferSubsectionOpenRef = useRef(ALL_BACKUP_TRANSFER_SUBSECTIONS_COLLAPSED);
-  const [aboutSparkaeExpanded, setAboutSparkaeExpanded] = useState(true);
+  const [aboutSparkayExpanded, setAboutSparkayExpanded] = useState(true);
   const [navigationExpanded, setNavigationExpanded] = useState(false);
   const [userInterfaceExpanded, setUserInterfaceExpanded] = useState(false);
   const [searchHelpExpanded, setSearchHelpExpanded] = useState(false);
@@ -521,7 +521,7 @@ export function HelpScreen() {
 
   const syncAccordionStateFromRoute = useCallback(() => {
     if (section === 'search') {
-      setAboutSparkaeExpanded(false);
+      setAboutSparkayExpanded(false);
       setNavigationExpanded(false);
       setUserInterfaceExpanded(false);
       setSearchHelpExpanded(true);
@@ -536,7 +536,7 @@ export function HelpScreen() {
       return;
     }
     if (section === 'capture') {
-      setAboutSparkaeExpanded(false);
+      setAboutSparkayExpanded(false);
       setNavigationExpanded(false);
       setUserInterfaceExpanded(false);
       setSearchHelpExpanded(false);
@@ -551,7 +551,7 @@ export function HelpScreen() {
       return;
     }
     if (section === 'backup') {
-      setAboutSparkaeExpanded(false);
+      setAboutSparkayExpanded(false);
       setNavigationExpanded(false);
       setUserInterfaceExpanded(false);
       setSearchHelpExpanded(false);
@@ -566,7 +566,7 @@ export function HelpScreen() {
       return;
     }
     if (section === 'about') {
-      setAboutSparkaeExpanded(true);
+      setAboutSparkayExpanded(true);
       setNavigationExpanded(false);
       setUserInterfaceExpanded(false);
       setSearchHelpExpanded(false);
@@ -577,10 +577,10 @@ export function HelpScreen() {
       setBackupTransferSubsectionOpen({ ...ALL_BACKUP_TRANSFER_SUBSECTIONS_COLLAPSED });
       setNavigationSubsectionOpen({ ...ALL_NAVIGATION_SUBSECTIONS_COLLAPSED });
       setUserInterfaceSubsectionOpen({ ...ALL_USER_INTERFACE_SUBSECTIONS_COLLAPSED });
-      pendingScrollTargetRef.current = { kind: 'aboutSparkae' };
+      pendingScrollTargetRef.current = { kind: 'aboutSparkay' };
       return;
     }
-    setAboutSparkaeExpanded(true);
+    setAboutSparkayExpanded(true);
     setNavigationExpanded(false);
     setUserInterfaceExpanded(false);
     setSearchHelpExpanded(false);
@@ -631,8 +631,8 @@ export function HelpScreen() {
     }
 
     const isReady =
-      pending.kind === 'aboutSparkae'
-        ? aboutSparkaeExpanded
+      pending.kind === 'aboutSparkay'
+        ? aboutSparkayExpanded
         : pending.kind === 'navigationHelp'
           ? navigationExpanded
           : pending.kind === 'userInterfaceHelp'
@@ -658,8 +658,8 @@ export function HelpScreen() {
 
     pendingScrollTargetRef.current = null;
     const target =
-      pending.kind === 'aboutSparkae'
-        ? aboutSparkaeHeaderRef.current
+      pending.kind === 'aboutSparkay'
+        ? aboutSparkayHeaderRef.current
         : pending.kind === 'navigationHelp'
           ? navigationHeaderRef.current
           : pending.kind === 'userInterfaceHelp'
@@ -681,7 +681,7 @@ export function HelpScreen() {
                           : (subsectionHeaderRefs.current[pending.key] ?? null);
     scrollContentChildBelowHeader(target);
   }, [
-    aboutSparkaeExpanded,
+    aboutSparkayExpanded,
     navigationExpanded,
     userInterfaceExpanded,
     searchHelpExpanded,
@@ -704,7 +704,7 @@ export function HelpScreen() {
     });
     return () => task.cancel();
   }, [
-    aboutSparkaeExpanded,
+    aboutSparkayExpanded,
     navigationExpanded,
     userInterfaceExpanded,
     searchHelpExpanded,
@@ -718,9 +718,9 @@ export function HelpScreen() {
     runPendingHelpScroll,
   ]);
 
-  const toggleAboutSparkae = useCallback(() => {
+  const toggleAboutSparkay = useCallback(() => {
     runAccordionLayoutAnimation();
-    setAboutSparkaeExpanded((wasOpen) => {
+    setAboutSparkayExpanded((wasOpen) => {
       const willOpen = !wasOpen;
       if (willOpen) {
         setNavigationExpanded(false);
@@ -739,7 +739,7 @@ export function HelpScreen() {
     setNavigationExpanded((wasOpen) => {
       const willOpen = !wasOpen;
       if (willOpen) {
-        setAboutSparkaeExpanded(false);
+        setAboutSparkayExpanded(false);
         setUserInterfaceExpanded(false);
         setSearchHelpExpanded(false);
         setCaptureExpanded(false);
@@ -758,7 +758,7 @@ export function HelpScreen() {
     setUserInterfaceExpanded((wasOpen) => {
       const willOpen = !wasOpen;
       if (willOpen) {
-        setAboutSparkaeExpanded(false);
+        setAboutSparkayExpanded(false);
         setNavigationExpanded(false);
         setSearchHelpExpanded(false);
         setCaptureExpanded(false);
@@ -780,7 +780,7 @@ export function HelpScreen() {
         setNavigationExpanded(false);
         setUserInterfaceExpanded(false);
         setCaptureExpanded(false);
-        setAboutSparkaeExpanded(false);
+        setAboutSparkayExpanded(false);
         setBackupTransferExpanded(false);
       }
       return willOpen;
@@ -799,7 +799,7 @@ export function HelpScreen() {
         setNavigationExpanded(false);
         setUserInterfaceExpanded(false);
         setSearchHelpExpanded(false);
-        setAboutSparkaeExpanded(false);
+        setAboutSparkayExpanded(false);
         setBackupTransferExpanded(false);
       }
       return willOpen;
@@ -819,7 +819,7 @@ export function HelpScreen() {
         setUserInterfaceExpanded(false);
         setSearchHelpExpanded(false);
         setCaptureExpanded(false);
-        setAboutSparkaeExpanded(false);
+        setAboutSparkayExpanded(false);
       }
       return willOpen;
     });
@@ -955,20 +955,20 @@ export function HelpScreen() {
             type="backgroundElement"
             style={[styles.sectionCard, { borderColor: matchingCard.band, backgroundColor: matchingCard.background }]}>
             <Pressable
-              onPress={toggleAboutSparkae}
+              onPress={toggleAboutSparkay}
               accessibilityRole="button"
-              accessibilityState={{ expanded: aboutSparkaeExpanded }}
-              accessibilityLabel={help.accessibility.aboutSparkae}>
+              accessibilityState={{ expanded: aboutSparkayExpanded }}
+              accessibilityLabel={help.accessibility.aboutSparkay}>
               <View
-                ref={aboutSparkaeHeaderRef}
+                ref={aboutSparkayHeaderRef}
                 style={[styles.accordionParentHeader, { backgroundColor: matchingCard.band }]}>
                 <ThemedText
                   type="smallBold"
                   style={[styles.parentBlockTitle, { color: matchingCard.artistText }]}>
-                  {help.sections.aboutSparkae.title}
+                  {help.sections.aboutSparkay.title}
                 </ThemedText>
                 <Ionicons
-                  name={aboutSparkaeExpanded ? 'chevron-down' : 'chevron-forward'}
+                  name={aboutSparkayExpanded ? 'chevron-down' : 'chevron-forward'}
                   size={20}
                   color={matchingCard.artistText}
                   accessibilityElementsHidden
@@ -976,10 +976,10 @@ export function HelpScreen() {
                 />
               </View>
             </Pressable>
-            {aboutSparkaeExpanded ? (
+            {aboutSparkayExpanded ? (
               <View style={[styles.sectionBody, { backgroundColor: matchingCard.background }]}>
                 <HelpRichBody
-                  paragraphs={help.sections.aboutSparkae.paragraphs}
+                  paragraphs={help.sections.aboutSparkay.paragraphs}
                   color={matchingCard.captionText}
                   iconColor={mainColor.mainColor}
                 />

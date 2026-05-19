@@ -30,7 +30,7 @@ Replace the placeholder under **CAPTURE NOTES** (renamed from CAPTURE HELP) with
 
 ### UX / consistency
 
-- Match **About Sparkae** and **Search for Notes** typography, colors (`matchingCard` bands), and parent/nested accordion behavior.
+- Match **About Sparkay** and **Search for Notes** typography, colors (`matchingCard` bands), and parent/nested accordion behavior.
 - Keep mutual exclusion with other parent accordions when opened via toggle.
 - `?section=capture` from **V1.42** scrolls/focuses this block.
 - **V1.42 follow-up:** focus and scroll restore on Capture when returning from Help via Back.
@@ -66,5 +66,5 @@ Replace the placeholder under **CAPTURE NOTES** (renamed from CAPTURE HELP) with
 - `src/features/help/screens/help-screen.tsx` — Capture Notes accordion and nested bodies.
 - `src/features/capture/components/capture-form.tsx`, `src/features/capture/screens/capture-screen.tsx`.
 - `src/features/capture/constants/capture-focus-restore.ts` — focus restore when returning from Help.
-- `v1-38-help-screen-about-sparkae-and-search-accordions.md` — Help layout patterns.
+- `v1-38-help-screen-about-sparkay-and-search-accordions.md` — Help layout patterns.
 - `v1-42-home-capture-header-help-shortcuts-to-help-sections.md` — navigation entry points.

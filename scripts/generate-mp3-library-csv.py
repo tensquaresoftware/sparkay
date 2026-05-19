@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Generate a strict Sparkae notes CSV from a local iTunes-style MP3 tree (read-only).
+Generate a strict Sparkay notes CSV from a local iTunes-style MP3 tree (read-only).
 
 Requires: pip install mutagen
 

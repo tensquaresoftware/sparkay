@@ -27,8 +27,8 @@ export const appEn = {
     clearField: 'Clear {{label}}',
   },
   home: {
-    brandAccessibility: 'Sparkae, home',
-    openAboutHelp: 'Open About Sparkae help',
+    brandAccessibility: 'Sparkay, home',
+    openAboutHelp: 'Open About Sparkay help',
     slogan: 'Fan your creative spark !',
     captureNote: 'Capture',
     searchNotes: 'Search',

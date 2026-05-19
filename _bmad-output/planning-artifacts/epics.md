@@ -6,11 +6,11 @@ inputDocuments:
   - "_bmad-output/planning-artifacts/prd.md"
 ---
 
-# Sparkae - Epic Breakdown
+# Sparkay - Epic Breakdown
 
 ## Overview
 
-This document provides the complète epic and story breakdown for Sparkae, decomposing the requirements from the PRD into implementable stories.
+This document provides the complète epic and story breakdown for Sparkay, decomposing the requirements from the PRD into implementable stories.
 
 **Définition:** EMI = Evenement Musical d'Intérêt.
 

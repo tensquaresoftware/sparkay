@@ -22,7 +22,7 @@ so I can store a web link to the source material (video or audio platform) and o
    - `CaptureFormValues` / `INITIAL_CAPTURE_VALUES` / `hasOptionalCaptureDetails`
    - `PersistedNote`, `NewNoteInput`, insert/update/select in `notes-db.ts`
    - SQLite column `url TEXT NOT NULL DEFAULT ''` on `notes` table
-2. **Schema bump (pre-release policy):** increment local DB file name (e.g. `sparkae-notes-v2.db` → `sparkae-notes-v3.db`). **No legacy migration or backward-compatibility code** — app not yet distributed; abandoning the previous DB file is acceptable.
+2. **Schema bump (pre-release policy):** increment local DB file name (e.g. `sparkay-notes-v2.db` → `sparkay-notes-v3.db`). **No legacy migration or backward-compatibility code** — app not yet distributed; abandoning the previous DB file is acceptable.
 3. **CSV round-trip:** add `url` column to strict headers and import/export; position **before** `comments` in header order. Update all fixtures under `tests/fixtures/csv/`.
 4. Wire through capture save/edit paths (`capture-screen.tsx`, edit flow if separate), `recent-notes-store` free-text index, and any note mapping helpers.
 
@@ -45,7 +45,7 @@ so I can store a web link to the source material (video or audio platform) and o
 
 1. Display **Link** / **Lien** in **Optional details** section, **before Comment**, same order as capture.
 2. **Empty value (locked):** always show the row with **`—`** (same as other optional fields via `formatValue`).
-3. **Non-empty value (locked):** show as a **tappable link**; on press call `Linking.openURL` (after trim). The OS resolves the target: mobile browser and/or **installed native app** (e.g. YouTube, Spotify) when the URL supports universal links / app links — **no custom per-platform SDK or URL rewriting** in Sparkae.
+3. **Non-empty value (locked):** show as a **tappable link**; on press call `Linking.openURL` (after trim). The OS resolves the target: mobile browser and/or **installed native app** (e.g. YouTube, Spotify) when the URL supports universal links / app links — **no custom per-platform SDK or URL rewriting** in Sparkay.
 4. Do **not** embed in-app WebView or media players in this story.
 5. **Edit mode:** same field and validation as capture (label Link / Lien).
 
@@ -64,7 +64,7 @@ Update `src/i18n/help/content-en.ts` and `content-fr.ts` (and `types.ts` only if
    - Short paragraph: **web links** to reference material — examples: YouTube, Vimeo, Dailymotion; Spotify, Deezer, Bandcamp, SoundCloud (illustrative).
    - Clarify **Link vs Comment**: link = external reference (open from detail); comment = free context (gear, session notes) — not the musical event description.
    - Mention that tapping the link on the note detail screen opens the system browser or the relevant app if installed.
-2. **About Sparkae → Capture intro** optional-details bullet: mention **Link** / **Lien** where optional fields are summarized.
+2. **About Sparkay → Capture intro** optional-details bullet: mention **Link** / **Lien** where optional fields are summarized.
 3. **Search → Filters → OPTIONAL INFO** `tagGroups`: insert `url` before `comments`; glossary labels **Link** (EN) / **Lien** (FR).
 4. Help filter docs: document aliases **`w:`** and **`web:`** (via filter reference table).
 
@@ -141,7 +141,7 @@ Update `_bmad-output/planning-artifacts/implementation-contract-v1-capture.md` o
 | Search filter aliases | **`w:`** and **`web:`** |
 | Open link | Tappable on detail; **`Linking.openURL`** → OS picks browser or installed app (YouTube, Spotify, etc.) |
 | Legacy data | **No** migration / backward-compat code (app not distributed) |
-| DB file | `sparkae-notes-v3.db` (increment from current) |
+| DB file | `sparkay-notes-v3.db` (increment from current) |
 
 ### Product copy hints
 

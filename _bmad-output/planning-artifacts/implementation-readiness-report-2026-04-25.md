@@ -7,14 +7,14 @@ inputDocuments:
   - "_bmad-output/planning-artifacts/epics.md"
   - "_bmad-output/planning-artifacts/ux-design-specification.md"
 workflowType: "implementation-readiness"
-project_name: "Sparkae"
+project_name: "Sparkay"
 date: "2026-04-25"
 ---
 
 # Implementation Readiness Assessment Report
 
 **Date:** 2026-04-25  
-**Project:** Sparkae
+**Project:** Sparkay
 
 ## Step 1 - Document Discovery Inventory
 

@@ -14,7 +14,7 @@ workflowType: "implémentation-readiness"
 # Implémentation Readiness Assessment Report
 
 **Date:** 2026-04-22
-**Project:** Sparkae
+**Project:** Sparkay
 
 ## PRD Analysis
 

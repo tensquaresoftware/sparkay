@@ -1,11 +1,11 @@
 {
   "expo": {
-    "name": "Sparkae",
-    "slug": "sparkae",
+    "name": "Sparkay",
+    "slug": "sparkay",
     "version": "0.7.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "sparkae",
+    "scheme": "sparkay",
     "userInterfaceStyle": "automatic",
     "ios": {
       "icon": "./assets/expo.icon"

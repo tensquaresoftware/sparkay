@@ -249,7 +249,7 @@ export function SystemDatabaseScreen() {
 
       const csvContent = buildNotesCsv(notes, favoriteIds);
       const exportedAt = formatExportTimestamp(new Date());
-      const fileName = `sparkae-notes-export-${exportedAt}.csv`;
+      const fileName = `sparkay-notes-export-${exportedAt}.csv`;
       const targetFile = new File(Paths.cache, fileName);
       targetFile.write(csvContent);
 

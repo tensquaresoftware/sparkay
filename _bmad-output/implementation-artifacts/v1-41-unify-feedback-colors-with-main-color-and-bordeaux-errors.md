@@ -12,7 +12,7 @@ Après V1.40, les tokens `mainColor*` existent mais les **feedbacks** utilisent 
 
 ## User Story
 
-En tant qu’utilisateur de Sparkae,  
+En tant qu’utilisateur de Sparkay,  
 je veux que les messages de succès suivent la couleur principale de l’app et que les erreurs soient clairement signalées en bordeaux,  
 afin d’éviter un mélange de vert, orange et rouge incohérent.
 

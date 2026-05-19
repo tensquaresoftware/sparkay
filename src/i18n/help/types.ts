@@ -81,7 +81,7 @@ export type HelpContent = {
     readonly longFilter: string;
   };
   readonly accessibility: {
-    readonly aboutSparkae: string;
+    readonly aboutSparkay: string;
     readonly captureNotesHelp: string;
     readonly searchNotesHelp: string;
     readonly backupTransferHelp: string;
@@ -110,7 +110,7 @@ export type HelpContent = {
     readonly userInterfaceColor: string;
   };
   readonly sections: {
-    readonly aboutSparkae: {
+    readonly aboutSparkay: {
       readonly title: string;
       readonly paragraphs: HelpRichParagraphs;
     };

@@ -1,4 +1,4 @@
-# Story V1.38 - Help screen: About Sparkae, SEARCH HELP accordions, and copy refresh
+# Story V1.38 - Help screen: About Sparkay, SEARCH HELP accordions, and copy refresh
 
 ## Status
 
@@ -11,7 +11,7 @@ The Help tab (see **V1.37**) will surface long search documentation. **Accordion
 ## User Story
 
 As a first-time producer,  
-I want a **brief “what is Sparkae” block** at the top of Help,  
+I want a **brief “what is Sparkay” block** at the top of Help,  
 so I understand the app’s purpose before reading technical search docs.
 
 As a producer learning search,  
@@ -20,7 +20,7 @@ so I can open only what I need and avoid endless scrolling.
 
 ## Scope
 
-- **Top block** (above search documentation): short Sparkae pitch — what it does, for whom (music / inspiration notes context per product vision). Suggested heading: **“About Sparkae”** (or equivalent; keep concise, English copy unless i18n story says otherwise).
+- **Top block** (above search documentation): short Sparkay pitch — what it does, for whom (music / inspiration notes context per product vision). Suggested heading: **“About Sparkay”** (or equivalent; keep concise, English copy unless i18n story says otherwise).
 - **Accordions** (implement with existing RN patterns: section headers as `Pressable`, `LayoutAnimation` or simple state; ensure accessibility `expanded`/`collapsed` where applicable):
   - **SEARCH HELP** — parent accordion containing the current search-related sections as **sub-sections** (or nested accordions if clearer). Default state: implementation choice; prefer **first section expanded** or **SEARCH HELP expanded** so the screen is not empty.
   - Reserved **CAPTURE** accordion: title **“CAPTURE”**; body placeholder (e.g. “Coming soon” or one line on what will live here) so future Capture help needs no new navigation work.
@@ -32,7 +32,7 @@ so I can open only what I need and avoid endless scrolling.
 
 ## Acceptance Criteria
 
-1. Help screen shows **About Sparkae** (or chosen title) as the **first** content block below the orange header.
+1. Help screen shows **About Sparkay** (or chosen title) as the **first** content block below the orange header.
 2. **SEARCH HELP** is an accordion; inside it, users can expand/collapse **Operators & Quotes**, **Filters** (full structured filter reference), **Examples**, and **Troubleshooting** (grouping may match current story structure).
 3. **CAPTURE** accordion exists with placeholder content and does not break layout on small phones.
 4. User-facing copy uses **filter:value** terminology instead of “tag:value” where applicable; section titles match the names above.

@@ -85,7 +85,7 @@ export const helpFr: HelpContent = {
     longFilter: 'Filtre long',
   },
   accessibility: {
-    aboutSparkae: 'À propos de Sparkae',
+    aboutSparkay: 'À propos de Sparkay',
     captureNotesHelp: 'Aide sur la capture et la modification de notes',
     searchNotesHelp: 'Aide sur la recherche de notes',
     backupTransferHelp: 'Aide sur la sauvegarde et le transfert',
@@ -114,11 +114,11 @@ export const helpFr: HelpContent = {
     userInterfaceColor: 'Couleur',
   },
   sections: {
-    aboutSparkae: {
-      title: 'À PROPOS DE SPARKAE',
+    aboutSparkay: {
+      title: 'À PROPOS DE SPARKAY',
       paragraphs: [
         [
-          { b: 'Sparkae' },
+          { b: 'Sparkay' },
           { t: ' aide les producteurs de musique, les professionnels du son et les mélomanes curieux à stimuler leur ' },
           { b: 'créativité musicale' },
           { t: '.' },
@@ -144,7 +144,7 @@ export const helpFr: HelpContent = {
       title: 'NAVIGATION',
       intro: [
         [
-          { t: 'Sparkae s’organise autour de ' },
+          { t: 'Sparkay s’organise autour de ' },
           { b: 'cinq onglets' },
           { t: ' en bas de l’écran : ' },
           { b: 'Accueil' },
@@ -395,7 +395,7 @@ export const helpFr: HelpContent = {
             {
               lead: 'Choix de la langue',
               body: [
-                { t: 'Sparkae est disponible en ' },
+                { t: 'Sparkay est disponible en ' },
                 { b: 'français' },
                 { t: ' et en ' },
                 { b: 'anglais' },
@@ -569,7 +569,7 @@ export const helpFr: HelpContent = {
               { t: ' en bas de l’écran. Ajoutez tous les détails nécessaires et peaufinez votre texte : cela améliorera les résultats de recherche.' },
             ],
             [
-              { b: 'Sparkae' },
+              { b: 'Sparkay' },
               { t: ' vous suit partout dans vos déplacements avec votre smartphone. Même quelques minutes dans les transports en commun avec des écouteurs suffisent pour noter l’idée musicale qui vous a captivé. Complétez-la et peaufinez-la plus tard, lors d’un moment plus calme. Vous pourrez ensuite vous inspirer de vos notes pour vos projets musicaux !' },
             ],
           ],
@@ -582,7 +582,7 @@ export const helpFr: HelpContent = {
               { t: ' propose des suggestions pour les champs Artiste, Album, Titre, Genre et Label à partir des notes déjà enregistrées.' },
             ],
             [
-              { b: 'Sparkae' },
+              { b: 'Sparkay' },
               { t: ' reste pleinement utilisable ' },
               { b: 'sans réseau mobile ni Wi-Fi' },
               { t: '. Vous pouvez ' },
@@ -778,7 +778,7 @@ export const helpFr: HelpContent = {
             [
               { t: 'Utilisez ' },
               { b: 'Exporter CSV' },
-              { t: ' pour enregistrer toutes vos notes dans un fichier que vous pouvez archiver, envoyer sur un autre appareil ou partager avec un autre utilisateur Sparkae.' },
+              { t: ' pour enregistrer toutes vos notes dans un fichier que vous pouvez archiver, envoyer sur un autre appareil ou partager avec un autre utilisateur Sparkay.' },
             ],
           ],
         },
@@ -788,7 +788,7 @@ export const helpFr: HelpContent = {
             [
               { t: 'Utilisez ' },
               { b: 'Importer CSV' },
-              { t: ' pour charger des notes depuis un fichier - par exemple après un changement de téléphone ou en recevant une bibliothèque d’un autre utilisateur Sparkae. Le fichier doit respecter le format CSV de Sparkae ; les lignes invalides sont rejetées et rien n’est écrit dans la base de données tant que la validation n’a pas abouti.' },
+              { t: ' pour charger des notes depuis un fichier - par exemple après un changement de téléphone ou en recevant une bibliothèque d’un autre utilisateur Sparkay. Le fichier doit respecter le format CSV de Sparkay ; les lignes invalides sont rejetées et rien n’est écrit dans la base de données tant que la validation n’a pas abouti.' },
             ],
           ],
         },

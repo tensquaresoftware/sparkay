@@ -78,7 +78,7 @@ export function HomeScreen() {
               accessible
               accessibilityRole="header"
               accessibilityLabel={t('home.brandAccessibility')}>
-              Sparkae
+              Sparkay
             </ScreenHeaderTitle>
             <View style={screenHeaderBarStyles.helpSlot}>
               <HeaderHelpButton section="about" accessibilityLabel={t('home.openAboutHelp')} />

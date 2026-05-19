@@ -6,7 +6,7 @@ done
 
 ## Why this story now
 
-Sparkae's value loop is incomplete if users cannot open a card and read a full captured note, especially the musical-event description (EMI). This capability is central to quickly rediscovering creative ideas during a session.
+Sparkay's value loop is incomplete if users cannot open a card and read a full captured note, especially the musical-event description (EMI). This capability is central to quickly rediscovering creative ideas during a session.
 
 ## User Story
 

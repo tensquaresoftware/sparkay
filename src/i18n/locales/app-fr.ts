@@ -27,8 +27,8 @@ export const appFr = {
     clearField: 'Effacer {{label}}',
   },
   home: {
-    brandAccessibility: 'Sparkae, accueil',
-    openAboutHelp: "Ouvrir l'aide À propos de Sparkae",
+    brandAccessibility: 'Sparkay, accueil',
+    openAboutHelp: "Ouvrir l'aide À propos de Sparkay",
     slogan: 'Attisez votre étincelle créative !',
     captureNote: 'Capturer',
     searchNotes: 'Rechercher',

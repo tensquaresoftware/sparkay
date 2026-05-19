@@ -6,7 +6,7 @@ done
 
 ## Why this story now
 
-Producers export and re-import CSVs (backup, device move, sharing with another Sparkae user). Without stable ids and explicit timestamps in the file, re-import creates duplicates and resets “when was this note created?” to import time. V1.34 provides UUID ids and nullable `updated_at`; this story wires them into the CSV contract and import behavior.
+Producers export and re-import CSVs (backup, device move, sharing with another Sparkay user). Without stable ids and explicit timestamps in the file, re-import creates duplicates and resets “when was this note created?” to import time. V1.34 provides UUID ids and nullable `updated_at`; this story wires them into the CSV contract and import behavior.
 
 ## User Story
 

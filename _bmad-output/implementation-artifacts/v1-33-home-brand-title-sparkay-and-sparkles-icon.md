@@ -1,4 +1,4 @@
-# Story V1.33 - Home header brand: Sparkae wordmark with sparkles icon
+# Story V1.33 - Home header brand: Sparkay wordmark with sparkles icon
 
 ## Status
 
@@ -6,21 +6,21 @@ done
 
 ## Why this story now
 
-The Home orange header shows a plain **Sparkae** text title. A compact **sparkles** accent (already used on Search for inspiration) gives a simple logo-like lockup and aligns Home with the app’s creative positioning—without a separate image asset.
+The Home orange header shows a plain **Sparkay** text title. A compact **sparkles** accent (already used on Search for inspiration) gives a simple logo-like lockup and aligns Home with the app’s creative positioning—without a separate image asset.
 
-**Naming decision:** keep the standard spelling **Sparkae** (terminal **ae**, not the ligature Æ) for readability, store search, and keyboard input.
+**Naming decision:** keep the standard spelling **Sparkay** (terminal **ae**, not the ligature Æ) for readability, store search, and keyboard input.
 
 ## User Story
 
 As a producer opening the app,  
-I want the Home header to show **Sparkae** with a tasteful **sparkles** accent,  
+I want the Home header to show **Sparkay** with a tasteful **sparkles** accent,  
 so the brand feels intentional and consistent with the rest of the app.
 
 ## Scope
 
 ### Typography
 
-- Home sticky header title: **Sparkae** in the existing uppercase style (weight, letter-spacing, size).
+- Home sticky header title: **Sparkay** in the existing uppercase style (weight, letter-spacing, size).
 - No ligature or special Unicode replacements for the name.
 
 ### Sparkles lockup
@@ -31,7 +31,7 @@ so the brand feels intentional and consistent with the rest of the app.
 
 ### Accessibility
 
-- Combined lockup exposes `accessibilityLabel` (e.g. “Sparkae, home”) for VoiceOver / TalkBack.
+- Combined lockup exposes `accessibilityLabel` (e.g. “Sparkay, home”) for VoiceOver / TalkBack.
 
 ## Out of scope
 
@@ -41,7 +41,7 @@ so the brand feels intentional and consistent with the rest of the app.
 
 ## Acceptance Criteria
 
-1. Home header displays **Sparkae** with standard **ae** spelling on iOS and Android.
+1. Home header displays **Sparkay** with standard **ae** spelling on iOS and Android.
 2. **Sparkles** icons flank the title on left and right; layout does not overlap mode toggles.
 3. Accessibility label on the branded header group is set.
 4. No regression to sticky header or scroll; `npm run lint` passes.
@@ -61,19 +61,19 @@ so the brand feels intentional and consistent with the rest of the app.
 
 ### Completion Notes
 
-- Home header: centered lockup with `sparkles` on both sides of **Sparkae** (uppercase); standard **ae** spelling.
-- `accessibilityRole="header"` and `accessibilityLabel="Sparkae, home"` on the lockup group.
+- Home header: centered lockup with `sparkles` on both sides of **Sparkay** (uppercase); standard **ae** spelling.
+- `accessibilityRole="header"` and `accessibilityLabel="Sparkay, home"` on the lockup group.
 - Lint OK.
 - 2026-05-16: Accepted by Guillaume on iPhone; story closed.
 
 ### File List
 
 - `src/features/home/screens/home-screen.tsx`
-- `_bmad-output/implementation-artifacts/v1-33-home-brand-title-spark-ae-and-sparkles-icon.md`
+- `_bmad-output/implementation-artifacts/v1-33-home-brand-title-sparkay-and-sparkles-icon.md`
 
 ### Change Log
 
-- 2026-05-16: Story simplified—drop Æ ligature; keep Sparkae + sparkles lockup only.
+- 2026-05-16: Story simplified—drop Æ ligature; keep Sparkay + sparkles lockup only.
 - 2026-05-16: Implemented Home brand lockup; status → `done`.
-- 2026-05-16: Symmetric sparkles flanking Sparkae (left + right).
+- 2026-05-16: Symmetric sparkles flanking Sparkay (left + right).
 - 2026-05-16: User sign-off; story closed.

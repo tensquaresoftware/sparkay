@@ -10,7 +10,7 @@ Les fondations tokens (V1.40) et la sémantique feedback (V1.41) préparent une 
 
 ## User Story
 
-En tant qu’utilisateur de Sparkae,  
+En tant qu’utilisateur de Sparkay,  
 je veux choisir la couleur principale de l’application dans **System > Settings**,  
 afin de personnaliser l’interface selon mes préférences tout en conservant une lecture confortable et une cohérence visuelle entre les écrans.
 

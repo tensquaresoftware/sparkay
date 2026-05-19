@@ -1,5 +1,5 @@
 ---
-description: Sparkae workflow and code quality
+description: Sparkay workflow and code quality
 alwaysApply: true
 ---
 
@@ -16,4 +16,4 @@ Chat with Guillaume: **French, clear prose** per `simple-communication.mdc`. Fil
 - Comments only for non-obvious intent.
 - Prefer short functions with explicit names when it helps.
 - No unnecessary dependencies.
-- Legacy Matrix-Control C++/JUCE rules: **not** applicable to Sparkae.
+- Legacy Matrix-Control C++/JUCE rules: **not** applicable to Sparkay.

@@ -58,7 +58,7 @@ let dbPromise: Promise<SQLite.SQLiteDatabase> | null = null;
 let initialized = false;
 
 /** Local DB file. Bump when breaking schema pre-release (no migrations; old file is abandoned). */
-const NOTES_DB_FILE_NAME = 'sparkae-notes-v5.db';
+const NOTES_DB_FILE_NAME = 'sparkay-notes-v5.db';
 
 const UUID_V4_RE =
   /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;

@@ -19,7 +19,7 @@ workflowType: "architecture"
 lastStep: 8
 status: "complete"
 completedAt: "2026-04-25"
-project_name: "Sparkae"
+project_name: "Sparkay"
 user_name: "Guillaume"
 date: "2026-04-25"
 ---
@@ -105,7 +105,7 @@ Application mobile cross-platform offline-first, centrée sur persistance locale
 **Initialization Command:**
 
 ```bash
-npx create-expo-app@latest sparkae --template default@sdk-55
+npx create-expo-app@latest sparkay --template default@sdk-55
 ```
 
 **Architectural Decisions Provided by Starter:**
@@ -321,7 +321,7 @@ npx create-expo-app@latest sparkae --template default@sdk-55
 ### Complete Project Directory Structure
 
 ```text
-sparkae/
+sparkay/
 ├── README.md
 ├── package.json
 ├── tsconfig.json

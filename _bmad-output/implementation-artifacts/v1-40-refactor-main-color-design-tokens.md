@@ -12,7 +12,7 @@ Cette story est **invisible pour l’utilisateur** si elle est bien exécutée :
 
 ## User Story
 
-En tant que développeur / mainteneur de Sparkae,  
+En tant que développeur / mainteneur de Sparkay,  
 je veux une couche de tokens **main color** claire et dédupliquée,  
 afin de pouvoir faire évoluer les feedbacks et le choix utilisateur sans refactor massif ultérieur.
 

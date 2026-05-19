@@ -1,12 +1,12 @@
 ---
-title: "Product Brief Distillate: Sparkae"
+title: "Product Brief Distillate: Sparkay"
 type: llm-distillate
-source: "product-brief-Sparkae.md"
+source: "product-brief-Sparkay.md"
 created: "2026-04-22T19:38:44Z"
 purpose: "Contexte compact et structuré pour la création du PRD"
 ---
 
-# Product Brief Distillate: Sparkae
+# Product Brief Distillate: Sparkay
 
 ## Intention produit
 

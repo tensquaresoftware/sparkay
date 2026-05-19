@@ -85,7 +85,7 @@ export const helpEn: HelpContent = {
     longFilter: 'Long filter',
   },
   accessibility: {
-    aboutSparkae: 'About Sparkae',
+    aboutSparkay: 'About Sparkay',
     captureNotesHelp: 'Capture/edit notes help',
     searchNotesHelp: 'Search for notes help',
     backupTransferHelp: 'Import/export notes help',
@@ -114,11 +114,11 @@ export const helpEn: HelpContent = {
     userInterfaceColor: 'Color',
   },
   sections: {
-    aboutSparkae: {
-      title: 'ABOUT SPARKAE',
+    aboutSparkay: {
+      title: 'ABOUT SPARKAY',
       paragraphs: [
         [
-          { b: 'Sparkae' },
+          { b: 'Sparkay' },
           { t: ' helps music producers, sound professionals, and curious music lovers fuel their ' },
           { b: 'musical creativity' },
           { t: '.' },
@@ -144,7 +144,7 @@ export const helpEn: HelpContent = {
       title: 'NAVIGATION',
       intro: [
         [
-          { t: 'Sparkae is built around ' },
+          { t: 'Sparkay is built around ' },
           { b: 'five tabs' },
           { t: ' at the bottom of the screen: ' },
           { b: 'Home' },
@@ -387,7 +387,7 @@ export const helpEn: HelpContent = {
             {
               lead: 'Language choice',
               body: [
-                { t: 'Sparkae is available in ' },
+                { t: 'Sparkay is available in ' },
                 { b: 'English' },
                 { t: ' and ' },
                 { b: 'French' },
@@ -561,7 +561,7 @@ export const helpEn: HelpContent = {
               { t: ' at the bottom of the screen. Add all the necessary details and refine your text: this will improve search results.' },
             ],
             [
-              { b: 'Sparkae' },
+              { b: 'Sparkay' },
               { t: ' goes with you everywhere you go with your smartphone. Even a few minutes on public transport with headphones is enough to jot down a musical idea that captivated you. Complete and refine it later, during a quieter moment. You can then draw inspiration from your notes for your musical projects!' },
             ],
           ],
@@ -574,7 +574,7 @@ export const helpEn: HelpContent = {
               { t: ' offers suggestions for the Artist, Album, Title, Genre, and Label fields based on previously saved notes.' },
             ],
             [
-              { b: 'Sparkae' },
+              { b: 'Sparkay' },
               { t: ' remains fully usable ' },
               { b: 'without a mobile network or Wi-Fi' },
               { t: '. You can ' },
@@ -770,7 +770,7 @@ export const helpEn: HelpContent = {
             [
               { t: 'Use ' },
               { b: 'Export CSV' },
-              { t: ' to save all your notes to a file you can archive, send to another device, or share with another Sparkae user.' },
+              { t: ' to save all your notes to a file you can archive, send to another device, or share with another Sparkay user.' },
             ],
           ],
         },
@@ -780,7 +780,7 @@ export const helpEn: HelpContent = {
             [
               { t: 'Use ' },
               { b: 'Import CSV' },
-              { t: ' to load notes from a file - for example after switching phones or receiving a library from another Sparkae user. The file must match Sparkae\'s CSV format; invalid rows are rejected and nothing is written to the database until validation succeeds.' },
+              { t: ' to load notes from a file - for example after switching phones or receiving a library from another Sparkay user. The file must match Sparkay\'s CSV format; invalid rows are rejected and nothing is written to the database until validation succeeds.' },
             ],
           ],
         },

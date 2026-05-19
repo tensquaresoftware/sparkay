@@ -6,12 +6,12 @@ done
 
 ## Why this story now
 
-Sparkae now has a stable UX baseline and increasingly polished wording/branding. Introducing proper i18n foundations early avoids hardcoded text debt and enables a quality French rollout (Guillaume can refine copy) before adding more locales in V2.
+Sparkay now has a stable UX baseline and increasingly polished wording/branding. Introducing proper i18n foundations early avoids hardcoded text debt and enables a quality French rollout (Guillaume can refine copy) before adding more locales in V2.
 
 ## User Story
 
 As a musician,  
-I want to use Sparkae in my preferred language,  
+I want to use Sparkay in my preferred language,  
 so I can capture and retrieve inspiration naturally without language friction.
 
 ## Scope

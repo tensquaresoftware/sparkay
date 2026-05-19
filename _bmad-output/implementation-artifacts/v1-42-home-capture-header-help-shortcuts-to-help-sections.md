@@ -12,7 +12,7 @@ Producers on **Home** and **Capture** sometimes need product guidance without hu
 
 As a producer on **Home**,  
 I want a **Help** icon in the title bar,  
-so I can open **About Sparkae** in one tap.
+so I can open **About Sparkay** in one tap.
 
 As a producer on **Capture**,  
 I want the same **Help** icon in the title bar,  
@@ -23,9 +23,9 @@ so I can open **Capture Help** in one tap (content may still be a stub until V1.
 ### UI — Home and Capture headers
 
 - Add a **Pressable** with `Ionicons` **`help-circle`** on the **left** of the header bar (mirror Search header affordances: subdued inactive tone on main-color bar, white when “active” if ever needed—default subdued like pagination icons on Home).
-- **Home**: preserve centered **Sparkae** brand lockup and right-side mode toggles; place Help on the **left** without breaking layout on narrow widths (hit slop ≥ 8).
+- **Home**: preserve centered **Sparkay** brand lockup and right-side mode toggles; place Help on the **left** without breaking layout on narrow widths (hit slop ≥ 8).
 - **Capture**: same left Help control alongside existing sticky header title/back affordances (align with Capture header structure).
-- `accessibilityLabel`: e.g. `Help` / `Open About Sparkae help` on Home; `Open Capture help` on Capture.
+- `accessibilityLabel`: e.g. `Help` / `Open About Sparkay help` on Home; `Open Capture help` on Capture.
 
 ### Navigation — deep link to Help accordions
 
@@ -39,7 +39,7 @@ Today `HelpScreen` honors `?section=search` (expands Search Help, scrolls). Exte
 
 | `section` value | Accordion expanded | Scroll target |
 |-----------------|-------------------|---------------|
-| `about` (or absent default for this story’s Home link—prefer explicit `about`) | **About Sparkae** only | About header |
+| `about` (or absent default for this story’s Home link—prefer explicit `about`) | **About Sparkay** only | About header |
 | `capture` | **Capture Help** only | Capture header |
 | `search` | (unchanged) | Search Help |
 
@@ -54,7 +54,7 @@ Today `HelpScreen` honors `?section=search` (expands Search Help, scrolls). Exte
 
 ## Acceptance Criteria
 
-1. **Home** header shows **help-circle** on the **left**; tap opens Help with **About Sparkae** expanded and other parent accordions collapsed.
+1. **Home** header shows **help-circle** on the **left**; tap opens Help with **About Sparkay** expanded and other parent accordions collapsed.
 2. **Capture** header shows **help-circle** on the **left**; tap opens Help with **Capture Help** expanded.
 3. Navigation uses **`/help`** with `section` query param; no regression to Search Tips → `section=search`.
 4. Icons respect main-color header contrast (subdued on bar, readable touch target).

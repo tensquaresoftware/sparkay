@@ -6,11 +6,11 @@ done
 
 ## Why this story now
 
-Help already documents **About Sparkae**, **Capture Notes**, **Search for Notes**, and **Backup & Transfer**, but producers still lack a single reference for **header icons** and the **title-bar gestures** that began as debug/QA shortcuts (`ScreenHeaderTitle` in `shared/dev/temp-locale-toggle.ts`). Those gestures are useful enough to keep as product behavior; they must be **documented** in Help (EN + FR) and treated as supported UX, not hidden QA tooling.
+Help already documents **About Sparkay**, **Capture Notes**, **Search for Notes**, and **Backup & Transfer**, but producers still lack a single reference for **header icons** and the **title-bar gestures** that began as debug/QA shortcuts (`ScreenHeaderTitle` in `shared/dev/temp-locale-toggle.ts`). Those gestures are useful enough to keep as product behavior; they must be **documented** in Help (EN + FR) and treated as supported UX, not hidden QA tooling.
 
 ## User Story
 
-As a Sparkae user reading the **Help** tab,  
+As a Sparkay user reading the **Help** tab,  
 I want two new accordions — **Navigation** and **User Interface** —  
 so I understand what each header icon does on every main screen and how to use quick gestures on page titles.
 
@@ -25,7 +25,7 @@ Add two **parent** accordions (same pattern as About / Capture Notes / Search / 
 | **Navigation** | **Navigation** |
 | **User Interface** | **Interface Utilisateur** |
 
-**Suggested order** (top → bottom): About Sparkae → **Navigation** → **User Interface** → Capture Notes → Search for Notes → Backup & Transfer.
+**Suggested order** (top → bottom): About Sparkay → **Navigation** → **User Interface** → Capture Notes → Search for Notes → Backup & Transfer.
 
 - Default collapsed (match Backup / Capture unless product prefers Navigation expanded — **default collapsed**).
 - Mutual exclusion when opening via header toggle (same as existing parent accordions).
@@ -41,7 +41,7 @@ Describe **icons and header controls** per screen. Use `RichTextSegment` `{ b: '
 | Screen | Controls to document |
 |--------|---------------------|
 | **Bottom tabs** | Home, Capture (create), Search (sparkles), Help (help-circle), System (cog) |
-| **Home** | List mode: infinite scroll vs paginated grid; **Help** disc → About Sparkae; title |
+| **Home** | List mode: infinite scroll vs paginated grid; **Help** disc → About Sparkay; title |
 | **Capture** | **Help** disc → Capture Notes; title (Capture / Edit Note) |
 | **Search** | Match **sparkles** + count badge; list mode toggles; search field **save query**, **clear**, **Search Tips** help capsule; title |
 | **Note detail** | First / previous / **list** / next / last; **favorite** heart; title |
@@ -90,7 +90,7 @@ Guillaume will review and may supply corrected strings; implement from `help` bu
 
 **Intro**
 
-Sparkae uses a **main-color** title bar on most screens. Icons on that bar are **white** when active or **subdued** (tinted) when inactive. The **bottom tab bar** switches between the five main areas of the app.
+Sparkay uses a **main-color** title bar on most screens. Icons on that bar are **white** when active or **subdued** (tinted) when inactive. The **bottom tab bar** switches between the five main areas of the app.
 
 **Bottom tabs**
 
@@ -103,8 +103,8 @@ Sparkae uses a **main-color** title bar on most screens. Icons on that bar are *
 **Home**
 
 - **Infinite scroll** (vertical arrows) / **Paginated grid** (grid icon) — How the recent-notes list is displayed. The active mode is **white**; the other is **subdued**.
-- **Help** (question mark in a disc) — Opens Help on **About Sparkae**.
-- **Title (Sparkae)** — See **User Interface** for gestures on the page title.
+- **Help** (question mark in a disc) — Opens Help on **About Sparkay**.
+- **Title (Sparkay)** — See **User Interface** for gestures on the page title.
 
 **Capture**
 
@@ -152,7 +152,7 @@ Sparkae uses a **main-color** title bar on most screens. Icons on that bar are *
 
 **Intro**
 
-Sparkae affiche une barre de titre en **couleur principale** sur la plupart des écrans. Les icônes y sont **blanches** lorsqu’elles sont actives, ou **atténuées** lorsqu’elles sont inactives. La **barre d’onglets** en bas permet de passer entre les cinq zones principales de l’application.
+Sparkay affiche une barre de titre en **couleur principale** sur la plupart des écrans. Les icônes y sont **blanches** lorsqu’elles sont actives, ou **atténuées** lorsqu’elles sont inactives. La **barre d’onglets** en bas permet de passer entre les cinq zones principales de l’application.
 
 **Onglets**
 
@@ -165,8 +165,8 @@ Sparkae affiche une barre de titre en **couleur principale** sur la plupart des 
 **Accueil**
 
 - **Défilement infini** (flèches verticales) / **Grille paginée** (icône grille) — Mode d’affichage de la liste des notes récentes. Le mode actif est en **blanc** ; l’autre est **atténué**.
-- **Aide** (point d’interrogation dans un disque) — Ouvre l’aide sur **À propos de Sparkae**.
-- **Titre (Sparkae)** — Voir **Interface Utilisateur** pour les gestes sur le titre.
+- **Aide** (point d’interrogation dans un disque) — Ouvre l’aide sur **À propos de Sparkay**.
+- **Titre (Sparkay)** — Voir **Interface Utilisateur** pour les gestes sur le titre.
 
 **Capture**
 

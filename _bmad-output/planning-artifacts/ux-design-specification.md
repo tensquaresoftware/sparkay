@@ -13,11 +13,11 @@ stepsCompleted:
   - 11
 inputDocuments:
   - "_bmad-output/planning-artifacts/prd.md"
-  - "_bmad-output/planning-artifacts/product-brief-Sparkae.md"
+  - "_bmad-output/planning-artifacts/product-brief-Sparkay.md"
   - "docs/inputs/description-rapide.md"
 ---
 
-# UX Design Specification Sparkae
+# UX Design Specification Sparkay
 
 **Author:** Guillaume
 **Date:** 2026-04-22
@@ -217,7 +217,7 @@ Approche choisie: Themeable System (base de composants eprouves + personnalisati
 
 ### 2.1 Defining Expérience
 
-L’interaction qui definit Sparkae est:
+L’interaction qui definit Sparkay est:
 "Capturer un EMI en quelques secondes, puis retrouver en session les idées les plus pertinentes en moins d’une minute."
 
 ### 2.2 User Mental Model

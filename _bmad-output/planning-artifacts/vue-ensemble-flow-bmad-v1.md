@@ -1,6 +1,6 @@
 # Vue d'ensemble du projet et de la méthode BMad (version courte)
 
-**Projet:** Sparkae (nom de travail)  
+**Projet:** Sparkay (nom de travail)  
 **Auteur:** Guillaume + agents IA BMad  
 **Date:** 2026-04-22
 
@@ -25,8 +25,8 @@ En clair: on a commencé par le "pourquoi", puis le "quoi", puis le "comment", e
 
 ### A. Cadrage produit
 
-- `product-brief-Sparkae.md`
-- `product-brief-Sparkae-distillate.md`
+- `product-brief-Sparkay.md`
+- `product-brief-Sparkay-distillate.md`
 
 Rôle: transformer une idée brute en proposition de valeur claire (problème, cible, scope MVP, vision post-MVP).
 

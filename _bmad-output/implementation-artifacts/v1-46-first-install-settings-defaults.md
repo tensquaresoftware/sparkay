@@ -10,7 +10,7 @@ After **V1.26** (i18n), **V1.9** (theme), **V1.39** (main color), and **V1.44** 
 
 ## User Story
 
-As a producer opening Sparkae for the first time after installing the app,  
+As a producer opening Sparkay for the first time after installing the app,  
 I want Settings to start with **system language**, **system theme**, **orange** main color, and **random color disabled**,  
 so the app behaves consistently on every new device until I choose my own preferences.
 

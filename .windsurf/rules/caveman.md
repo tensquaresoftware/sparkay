@@ -1,4 +1,4 @@
-# Sparkae — agent instructions
+# Sparkay — agent instructions
 
 ## Chat (Guillaume / this project)
 

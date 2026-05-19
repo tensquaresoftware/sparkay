@@ -14,8 +14,8 @@ stepsCompleted:
   - "step-10-nonfunctional"
   - "step-11-polish"
 inputDocuments:
-  - "_bmad-output/planning-artifacts/product-brief-Sparkae.md"
-  - "_bmad-output/planning-artifacts/product-brief-Sparkae-distillate.md"
+  - "_bmad-output/planning-artifacts/product-brief-Sparkay.md"
+  - "_bmad-output/planning-artifacts/product-brief-Sparkay-distillate.md"
   - "docs/inputs/description-rapide.md"
 workflowType: "prd"
 documentCounts:
@@ -30,7 +30,7 @@ classification:
   projectContext: "brownfield"
 ---
 
-# Product Requirements Document - Sparkae
+# Product Requirements Document - Sparkay
 
 **Author:** Guillaume
 **Date:** 2026-04-22

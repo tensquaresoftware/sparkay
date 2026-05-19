@@ -1,6 +1,6 @@
 # Naming Decision - V1
 
-**Projet:** Sparkae (nom de travail temporaire)  
+**Projet:** Sparkay (nom de travail temporaire)  
 **Date de décision:** 2026-04-24  
 **Statut:** Validé
 
@@ -8,7 +8,7 @@
 
 ## 1) Nom principal (officiel)
 
-**Sparkae**
+**Sparkay**
 
 Raison du choix:
 - Évoque l'étincelle créative, le déclenchement, l'élan.
@@ -49,17 +49,17 @@ Note:
 
 ## 5) Conventions techniques recommandées
 
-- **Nom app (store):** `Sparkae`
-- **Nom projet (racine):** `Sparkae`
-- **Slug repo/dossiers:** `sparkae`
-- **Nom code (CamelCase):** `Sparkae`
+- **Nom app (store):** `Sparkay`
+- **Nom projet (racine):** `Sparkay`
+- **Slug repo/dossiers:** `sparkay`
+- **Nom code (CamelCase):** `Sparkay`
 
 ---
 
 ## 6) Action de suite
 
 Avant lancement du développement:
-1. Remplacer progressivement `RenameThisProject` par `Sparkae` dans les artefacts clés.
+1. Remplacer progressivement `RenameThisProject` par `Sparkay` dans les artefacts clés.
 2. Vérifier disponibilité juridique et stores (si nécessaire).
 3. Utiliser les slogans validés dans les documents de présentation V1.
 

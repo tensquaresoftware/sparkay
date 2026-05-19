@@ -10,7 +10,7 @@ done
 
 ## User Story
 
-As a Sparkae user customizing my app in **System > Settings**,  
+As a Sparkay user customizing my app in **System > Settings**,  
 I want a **capsule control** in the Settings title bar that cycles how my main color is chosen,  
 so I can keep a fixed accent, get a new random accent on each app launch, or also see the accent change every hour while the app stays open.
 

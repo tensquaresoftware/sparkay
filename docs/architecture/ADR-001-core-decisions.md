@@ -6,7 +6,7 @@ Accepted
 
 ## Context
 
-Sparkae V1 needs a robust offline-first mobile architecture.
+Sparkay V1 needs a robust offline-first mobile architecture.
 
 ## Decision
 

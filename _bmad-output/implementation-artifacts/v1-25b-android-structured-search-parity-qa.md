@@ -17,7 +17,7 @@ Structured search was validated on **iPhone**. When an Android device becomes av
 
 ## User Story
 
-As a producer using Sparkae on Android,  
+As a producer using Sparkay on Android,  
 I want structured search to behave like on iOS,  
 so I can retrieve notes with the same tags and operators without surprises.
 

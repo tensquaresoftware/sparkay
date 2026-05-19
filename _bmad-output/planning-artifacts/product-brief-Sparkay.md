@@ -1,5 +1,5 @@
 ---
-title: "Product Brief: Sparkae"
+title: "Product Brief: Sparkay"
 status: "complète"
 created: "2026-04-22T19:17:09Z"
 updated: "2026-04-22T19:38:44Z"

@@ -1,6 +1,6 @@
 # generated: 2026-04-29T19:13:53Z
 # last_updated: 2026-05-19T14:00:00Z
-# project: Sparkae
+# project: Sparkay
 # project_key: NOKEY
 # tracking_system: file-system
 # story_location: {project-root}/_bmad-output/implementation-artifacts
@@ -37,7 +37,7 @@
 
 generated: 2026-04-29T19:13:53Z
 last_updated: 2026-05-19T14:00:00Z
-project: Sparkae
+project: Sparkay
 project_key: NOKEY
 tracking_system: file-system
 story_location: "{project-root}/_bmad-output/implementation-artifacts"
@@ -110,12 +110,12 @@ development_status:
   v1-30-database-busy-indicator-and-global-disable: done
   v1-31-capture-keyboard-next-field-navigation: abandoned
   v1-32-clean-db-danger-zone-layout-and-reset-rename: done
-  v1-33-home-brand-title-spark-ae-and-sparkles-icon: done
+  v1-33-home-brand-title-sparkay-and-sparkles-icon: done
   v1-34-notes-uuid-primary-key-and-nullable-updated-at: done
   v1-35-csv-round-trip-stable-note-id-and-timestamps: done
   v1-36-note-detail-and-list-display-created-vs-updated-dates: done
   v1-37-add-help-tab-restore-debug-under-system: done
-  v1-38-help-screen-about-sparkae-and-search-accordions: done
+  v1-38-help-screen-about-sparkay-and-search-accordions: done
   v1-40-refactor-main-color-design-tokens: done
   v1-41-unify-feedback-colors-with-main-color-and-bordeaux-errors: done
   v1-39-add-primary-color-customization-in-settings: done
