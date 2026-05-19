@@ -110,6 +110,8 @@ export const UIColors = {
     recent: {
       light: {
         band: Colors.light.text,
+        bandTitle: '#40454D',
+        bandArtist: Colors.light.text,
         background: Colors.light.backgroundElement,
         backgroundPressed: Colors.light.backgroundSelected,
         labelText: Colors.light.text,
@@ -118,6 +120,8 @@ export const UIColors = {
       },
       dark: {
         band: '#5B616B',
+        bandTitle: '#6E737C',
+        bandArtist: '#5B616B',
         background: Colors.dark.backgroundElement,
         backgroundPressed: '#1A1A1A',
         labelText: Colors.dark.text,

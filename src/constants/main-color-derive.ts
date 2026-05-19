@@ -155,6 +155,13 @@ function deriveAccentMidBand(base: { r: number; g: number; b: number }): { r: nu
   return hslToRgb(hsl.h, s2, l2);
 }
 
+/** Lightens an accent for secondary text on a saturated `mainColor` band. */
+export function mixMainColorTowardWhite(hex: string, whiteWeight: number): string {
+  const base = hexToRgb(normalizeMainColorHex(hex));
+  const mixed = mixRgb(base, WHITE, whiteWeight);
+  return rgbToHex(mixed.r, mixed.g, mixed.b);
+}
+
 export function buildPaletteFromMainColor(id: MainColorPaletteId, mainColorHex: string): MainColorPalette {
   const mainColor = normalizeMainColorHex(mainColorHex);
   const base = hexToRgb(mainColor);

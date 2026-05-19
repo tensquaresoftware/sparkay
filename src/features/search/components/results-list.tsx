@@ -59,6 +59,9 @@ export function ResultsList({
     : colorScheme === 'dark'
       ? UIColors.noteCards.recent.dark
       : UIColors.noteCards.recent.light;
+  /** Matching: main on artist / lighter on title. Recent: inverted stripe assignment. */
+  const artistRowBand = isMatching ? cardPalette.bandTitle : cardPalette.bandArtist;
+  const titleRowBand = isMatching ? cardPalette.bandArtist : cardPalette.bandTitle;
 
   function getFavoriteIconColor(isFavorite: boolean) {
     if (isMatching) {
@@ -144,26 +147,30 @@ export function ResultsList({
                 borderColor: cardPalette.band,
               },
             ]}>
-            <View style={[styles.titleBand, { backgroundColor: cardPalette.band }]}>
+            <View style={styles.titleBand}>
               <View style={styles.titleBandContent}>
                 <View style={styles.titleBandLines}>
-                  <ThemedText
-                    type="smallBold"
-                    numberOfLines={1}
-                    ellipsizeMode="tail"
-                    style={[styles.titleBandArtist, { color: cardPalette.artistText }]}>
-                    {formatCompactBandLine(note.artist, t('common.emDash'))}
-                  </ThemedText>
-                  <ThemedText
-                    type="small"
-                    numberOfLines={1}
-                    ellipsizeMode="tail"
-                    style={[styles.titleBandTrack, { color: cardPalette.artistText }]}>
-                    {formatCompactBandLine(note.noteTitle, t('common.emDash'))}
-                  </ThemedText>
+                  <View style={[styles.titleBandRow, { backgroundColor: artistRowBand }]}>
+                    <ThemedText
+                      type="smallBold"
+                      numberOfLines={1}
+                      ellipsizeMode="tail"
+                      style={[styles.titleBandArtist, { color: cardPalette.artistText }]}>
+                      {formatCompactBandLine(note.artist, t('common.emDash'))}
+                    </ThemedText>
+                  </View>
+                  <View style={[styles.titleBandRow, { backgroundColor: titleRowBand }]}>
+                    <ThemedText
+                      type="small"
+                      numberOfLines={1}
+                      ellipsizeMode="tail"
+                      style={[styles.titleBandTrack, { color: cardPalette.artistText }]}>
+                      {formatCompactBandLine(note.noteTitle, t('common.emDash'))}
+                    </ThemedText>
+                  </View>
                 </View>
                 <View style={styles.bandActionsColumn}>
-                  <View style={styles.bandActionsSlot}>
+                  <View style={[styles.bandActionsSlot, { backgroundColor: artistRowBand }]}>
                     <Pressable
                       hitSlop={8}
                       style={styles.favoriteButton}
@@ -178,9 +185,14 @@ export function ResultsList({
                       />
                     </Pressable>
                   </View>
-                  <View style={styles.bandActionsSlot}>
+                  <View style={[styles.bandActionsSlot, { backgroundColor: titleRowBand }]}>
                     {note.id === focusedNoteId ? (
-                      <Ionicons name="hand-left" size={13} color={UIColors.neutral.white} />
+                      <Ionicons
+                        name="hand-left"
+                        size={13}
+                        color={UIColors.neutral.white}
+                        style={styles.focusedNoteHandIcon}
+                      />
                     ) : null}
                   </View>
                 </View>
@@ -321,41 +333,46 @@ const styles = StyleSheet.create({
   },
   titleBand: {
     minHeight: 52,
-    paddingHorizontal: Spacing.two,
-    paddingVertical: 6,
-    justifyContent: 'center',
+    overflow: 'hidden',
   },
   titleBandContent: {
     flexDirection: 'row',
     alignItems: 'stretch',
-    justifyContent: 'space-between',
-    gap: Spacing.one,
   },
   titleBandLines: {
     flex: 1,
     minWidth: 0,
-    gap: 2,
+  },
+  titleBandRow: {
+    flex: 1,
+    minHeight: 26,
+    paddingHorizontal: Spacing.two,
+    paddingVertical: 4,
+    justifyContent: 'center',
   },
   titleBandTrack: {
     fontWeight: '400',
   },
+  titleBandArtist: {},
   bandActionsColumn: {
     flexDirection: 'column',
-    justifyContent: 'space-between',
-    alignItems: 'flex-end',
-    alignSelf: 'stretch',
     flexShrink: 0,
   },
   bandActionsSlot: {
     flex: 1,
     alignItems: 'flex-end',
     justifyContent: 'center',
-    minHeight: DESCRIPTION_LINE_HEIGHT,
+    paddingHorizontal: Spacing.two,
+    minHeight: 26,
   },
   favoriteButton: {
     paddingHorizontal: 1,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  /** Nudge hand glyph left to match heart column (asymmetric icon bounds). */
+  focusedNoteHandIcon: {
+    marginRight: 1,
   },
   description: {
     paddingHorizontal: Spacing.two,

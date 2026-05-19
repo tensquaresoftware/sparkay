@@ -2,7 +2,7 @@
  * Main color palettes — personalizable accent (V1.39). Neutrals stay in `theme.ts` (`Colors`, grays).
  */
 
-import { buildPaletteFromMainColor } from '@/constants/main-color-derive';
+import { buildPaletteFromMainColor, mixMainColorTowardWhite } from '@/constants/main-color-derive';
 
 export type MainColorPaletteId =
   | 'orange'
@@ -112,11 +112,17 @@ export function isMainColorPaletteId(value: string): value is MainColorPaletteId
 }
 
 export type MatchingNoteCardColors = {
+  /** Card border; matches the title band stripe. */
   band: string;
+  /** Top band row background (track title). */
+  bandTitle: string;
+  /** Bottom band row background (artist). */
+  bandArtist: string;
   background: string;
   backgroundPressed: string;
   labelText: string;
   valueText: string;
+  /** Band text on both rows. */
   artistText: string;
   captionText: string;
 };
@@ -143,6 +149,8 @@ export function buildMainColorFeedback(palette: MainColorPalette): MainColorFeed
 export function buildMatchingNoteCardColors(palette: MainColorPalette): MatchingNoteCardColors {
   return {
     band: palette.mainColor,
+    bandTitle: palette.mainColor,
+    bandArtist: mixMainColorTowardWhite(palette.mainColor, 0.26),
     background: palette.mainColorSurface,
     backgroundPressed: palette.mainColorSurfacePressed,
     labelText: '#000000',
