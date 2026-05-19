@@ -51,7 +51,7 @@ function AppTabBarLabel({ color, children }: TabBarLabelProps) {
       color,
       fontSize: TAB_BAR_LABEL_FONT_SIZE,
       lineHeight: TAB_BAR_LABEL_FONT_SIZE + 2,
-      fontWeight: '700',
+      fontWeight: '600',
       marginTop: Spacing.half,
       width: '100%',
       textAlign: 'center',
