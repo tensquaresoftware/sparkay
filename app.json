@@ -8,7 +8,12 @@
     "scheme": "sparkay",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "icon": "./assets/expo.icon"
+      "icon": "./assets/expo.icon",
+      "bundleIdentifier": "com.tensquaresoftware.sparkay",
+      "supportsTablet": true,
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
     },
     "android": {
       "adaptiveIcon": {
@@ -47,7 +52,7 @@
     "extra": {
       "router": {},
       "eas": {
-        "projectId": "11685930-a6aa-499a-b8db-bc1ce7d0f3af"
+        "projectId": "5cdef3bc-a59d-4959-8f37-3bf539db43e6"
       }
     },
     "owner": "ten-square-software",
@@ -55,7 +60,7 @@
       "policy": "appVersion"
     },
     "updates": {
-      "url": "https://u.expo.dev/11685930-a6aa-499a-b8db-bc1ce7d0f3af"
+      "url": "https://u.expo.dev/5cdef3bc-a59d-4959-8f37-3bf539db43e6"
     }
   }
 }
