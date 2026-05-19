@@ -111,28 +111,6 @@ export function SearchScreen() {
             getHeaderBarShadowStyle(isDark, mainColor),
           ]}>
           <View style={screenHeaderBarStyles.content}>
-            <View style={styles.inspirationHeaderIndicator}>
-              <View style={styles.sparklesIconLift}>
-                <Ionicons
-                  name="sparkles"
-                  size={15}
-                  color={shouldShowInspirationSpark ? UIColors.neutral.white : mainColor.mainColorSubdued}
-                />
-              </View>
-              <View
-                style={[
-                  styles.headerMatchCountBadge,
-                  headerBadgeUsesCapsule ? styles.headerMatchCountCapsule : styles.headerMatchCountCircle,
-                  shouldShowInspirationSpark
-                    ? styles.headerMatchCountBadgeActive
-                    : { backgroundColor: mainColor.mainColorSubdued },
-                ]}>
-                <ThemedText type="small" style={[styles.headerMatchCountText, { color: mainColor.mainColor }]}>
-                  {headerMatchDisplayCount}
-                </ThemedText>
-              </View>
-            </View>
-            <ScreenHeaderTitle>{t('search.title')}</ScreenHeaderTitle>
             <View style={styles.modeToggleGroup}>
               <Pressable
                 onPress={() => setListDisplayMode('infinite')}
@@ -154,6 +132,28 @@ export function SearchScreen() {
                   color={listDisplayMode === 'pagination' ? UIColors.neutral.white : mainColor.mainColorSubdued}
                 />
               </Pressable>
+            </View>
+            <ScreenHeaderTitle>{t('search.title')}</ScreenHeaderTitle>
+            <View style={styles.inspirationHeaderIndicator}>
+              <View style={styles.sparklesIconLift}>
+                <Ionicons
+                  name="sparkles"
+                  size={15}
+                  color={shouldShowInspirationSpark ? UIColors.neutral.white : mainColor.mainColorSubdued}
+                />
+              </View>
+              <View
+                style={[
+                  styles.headerMatchCountBadge,
+                  headerBadgeUsesCapsule ? styles.headerMatchCountCapsule : styles.headerMatchCountCircle,
+                  shouldShowInspirationSpark
+                    ? styles.headerMatchCountBadgeActive
+                    : { backgroundColor: mainColor.mainColorSubdued },
+                ]}>
+                <ThemedText type="small" style={[styles.headerMatchCountText, { color: mainColor.mainColor }]}>
+                  {headerMatchDisplayCount}
+                </ThemedText>
+              </View>
             </View>
           </View>
         </View>
@@ -383,7 +383,7 @@ const styles = StyleSheet.create({
   },
   modeToggleGroup: {
     position: 'absolute',
-    right: 0,
+    left: 0,
     height: 24,
     flexDirection: 'row',
     alignItems: 'center',
@@ -391,7 +391,7 @@ const styles = StyleSheet.create({
   },
   inspirationHeaderIndicator: {
     position: 'absolute',
-    left: 0,
+    right: 0,
     height: 24,
     flexDirection: 'row',
     alignItems: 'center',
