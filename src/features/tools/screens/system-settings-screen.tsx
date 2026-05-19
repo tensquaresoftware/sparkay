@@ -36,6 +36,7 @@ import {
   useLanguagePreferenceMode,
   type LanguagePreferenceMode,
 } from '@/features/settings/store/language-preference-store';
+import { HeaderHelpButton } from '@/features/help/components/header-help-button';
 import { useTranslation } from '@/i18n/use-translation';
 
 /** Inset/gap between controls inside settings blocks (between `Spacing.two` and `Spacing.four`). */
@@ -160,7 +161,7 @@ export function SystemSettingsScreen() {
             { paddingTop: insets.top + Spacing.half, backgroundColor: mainColor.mainColor },
             getHeaderBarShadowStyle(isDark, mainColor),
           ]}>
-          <View style={screenHeaderBarStyles.row}>
+          <View style={[screenHeaderBarStyles.row, styles.headerRow]}>
             <Pressable
               onPress={() => router.back()}
               accessibilityRole="button"
@@ -179,6 +180,12 @@ export function SystemSettingsScreen() {
               accessibilityLabel={t('system.settings.title')}>
               {t('system.settings.title')}
             </ScreenHeaderTitle>
+            <View style={screenHeaderBarStyles.helpSlot}>
+              <HeaderHelpButton
+                section="userInterface"
+                accessibilityLabel={t('system.settings.openUserInterfaceHelp')}
+              />
+            </View>
           </View>
         </View>
       }>
@@ -298,6 +305,9 @@ const styles = StyleSheet.create({
   },
   container: {
     alignItems: 'stretch',
+  },
+  headerRow: {
+    position: 'relative',
   },
   headerBackPressed: {
     opacity: 0.85,

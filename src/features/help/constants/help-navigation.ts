@@ -16,17 +16,22 @@ export function isHelpBackTabRoute(route: string | undefined): route is HelpBack
   return route !== undefined && (HELP_BACK_TAB_ROUTES as readonly string[]).includes(route);
 }
 
-export type HeaderHelpSection = 'about' | 'capture' | 'backup';
+export type HeaderHelpSection = 'about' | 'capture' | 'backup' | 'userInterface';
 
-/** Stack path under the System tab (not a bottom-tab route). */
+/** Stack paths under the System tab (not bottom-tab routes). */
 export const HELP_BACK_TOOLS_DATABASE = 'tools/database' as const;
+export const HELP_BACK_TOOLS_SETTINGS = 'tools/settings' as const;
 
-export type HelpBackRoute = HelpBackTabRoute | typeof HELP_BACK_TOOLS_DATABASE;
+export type HelpBackRoute =
+  | HelpBackTabRoute
+  | typeof HELP_BACK_TOOLS_DATABASE
+  | typeof HELP_BACK_TOOLS_SETTINGS;
 
 export const HEADER_HELP_RETURN_TO: Partial<Record<HeaderHelpSection, HelpBackRoute>> = {
   about: APP_ROUTES.home,
   capture: APP_ROUTES.capture,
   backup: HELP_BACK_TOOLS_DATABASE,
+  userInterface: HELP_BACK_TOOLS_SETTINGS,
 };
 
 export function resolveHelpBackHref(returnTo: string | undefined): string | null {
@@ -38,6 +43,9 @@ export function resolveHelpBackHref(returnTo: string | undefined): string | null
   }
   if (returnTo === HELP_BACK_TOOLS_DATABASE) {
     return '/tools/database';
+  }
+  if (returnTo === HELP_BACK_TOOLS_SETTINGS) {
+    return '/tools/settings';
   }
   return null;
 }

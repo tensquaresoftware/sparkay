@@ -190,6 +190,7 @@ export const appEn = {
     },
     settings: {
       title: 'Settings',
+      openUserInterfaceHelp: 'Open Settings help',
       languageSection: 'LANGUAGE',
       themeSection: 'THEME',
       mainColorSection: 'COLOR',

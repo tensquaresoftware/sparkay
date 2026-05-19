@@ -100,7 +100,7 @@ export const helpFr: HelpContent = {
     examples: 'Exemples',
     troubleshooting: 'Bon à savoir',
     navigationHelp: 'Aide navigation',
-    userInterfaceHelp: 'Aide interface utilisateur',
+    userInterfaceHelp: 'Aide réglages',
     navigationBottomTabs: 'Onglets',
     navigationPages: 'Pages',
     navigationContextualHelp: 'Aide contextuelle',
@@ -209,7 +209,7 @@ export const helpFr: HelpContent = {
               { t: ' est active ; une icône ' },
               { b: 'atténuée' },
               { t: ' est inactive pour l’instant. Le titre de la page est cliquable : voir ' },
-              { b: 'Interface Utilisateur' },
+              { b: 'Réglages' },
               { t: ' dans cette page Aide.' },
             ],
           ],
@@ -378,7 +378,7 @@ export const helpFr: HelpContent = {
       },
     },
     userInterface: {
-      title: 'INTERFACE UTILISATEUR',
+      title: 'RÉGLAGES',
       intro: [
         [
           { t: 'Vous pouvez ajuster la langue, le thème et les couleurs dans l’onglet ' },

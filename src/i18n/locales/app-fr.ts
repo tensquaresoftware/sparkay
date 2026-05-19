@@ -191,6 +191,7 @@ export const appFr = {
     },
     settings: {
       title: 'Réglages',
+      openUserInterfaceHelp: "Ouvrir l'aide Réglages",
       languageSection: 'LANGUE',
       themeSection: 'THÈME',
       mainColorSection: 'COULEUR',

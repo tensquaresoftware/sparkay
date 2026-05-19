@@ -100,7 +100,7 @@ export const helpEn: HelpContent = {
     examples: 'Examples',
     troubleshooting: 'Good to know',
     navigationHelp: 'Navigation help',
-    userInterfaceHelp: 'User interface help',
+    userInterfaceHelp: 'Settings help',
     navigationBottomTabs: 'Tabs',
     navigationPages: 'Pages',
     navigationContextualHelp: 'Contextual help',
@@ -209,7 +209,7 @@ export const helpEn: HelpContent = {
               { t: ' icon is active; a ' },
               { b: 'subdued' },
               { t: ' icon is inactive for now. The page title is tappable—see ' },
-              { b: 'User Interface' },
+              { b: 'Settings' },
               { t: ' in this Help page.' },
             ],
           ],
@@ -370,7 +370,7 @@ export const helpEn: HelpContent = {
       },
     },
     userInterface: {
-      title: 'USER INTERFACE',
+      title: 'SETTINGS',
       intro: [
         [
           { t: 'You can adjust language, theme, and colors in the ' },

@@ -1,6 +1,6 @@
 /**
  * Supported gestures on centered page titles in the main-color header bar.
- * Documented in Help → User Interface.
+ * Documented in Help → Settings.
  */
 export const HEADER_TITLE_TOGGLE_THEME_ON_PRESS = true;
 export const HEADER_TITLE_TOGGLE_LOCALE_ON_LONG_PRESS = true;

@@ -580,6 +580,21 @@ export function HelpScreen() {
       pendingScrollTargetRef.current = { kind: 'aboutSparkay' };
       return;
     }
+    if (section === 'userInterface') {
+      setAboutSparkayExpanded(false);
+      setNavigationExpanded(false);
+      setUserInterfaceExpanded(true);
+      setSearchHelpExpanded(false);
+      setCaptureExpanded(false);
+      setBackupTransferExpanded(false);
+      setSubsectionOpen({ ...ALL_SUBSECTIONS_COLLAPSED });
+      setCaptureSubsectionOpen({ ...ALL_CAPTURE_SUBSECTIONS_COLLAPSED });
+      setBackupTransferSubsectionOpen({ ...ALL_BACKUP_TRANSFER_SUBSECTIONS_COLLAPSED });
+      setNavigationSubsectionOpen({ ...ALL_NAVIGATION_SUBSECTIONS_COLLAPSED });
+      setUserInterfaceSubsectionOpen({ ...ALL_USER_INTERFACE_SUBSECTIONS_COLLAPSED });
+      pendingScrollTargetRef.current = { kind: 'userInterfaceHelp' };
+      return;
+    }
     setAboutSparkayExpanded(true);
     setNavigationExpanded(false);
     setUserInterfaceExpanded(false);
