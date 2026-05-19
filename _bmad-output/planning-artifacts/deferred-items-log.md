@@ -17,8 +17,8 @@
 
 | ID | Sujet reporté | Pourquoi reporté maintenant | Impact potentiel | Déclencheur de réouverture | Échéance cible | Propriétaire | Statut |
 |---|---|---|---|---|---|---|---|
-| D-001 | Fenêtre de renommage final avant publication store | Priorité actuelle : avancer sur architecture + implémentation V1. Le naming final peut encore évoluer. | Branding, fiches store, communication, assets visuels, éventuels identifiants techniques | Démarrage de la préparation Store (ASO, screenshots, description, icône finale) | Avant soumission TestFlight/Play Console publique | Guillaume | Ouvert |
-| D-002 | Validation juridique/disponibilité marque du nom final | Vérification non bloquante à ce stade de planning | Risque de conflit marque ou indisponibilité tardive | Choix final du nom “go-to-store” | Avant création des comptes/fiches store définitives | Guillaume | Ouvert |
+| D-001 | Fenêtre de renommage final avant publication store | Traitée en v0.8.0 : Sparkay dans code, repo GitHub, dossier local, UI (Accueil, Aide, Système). | — | — | — | Guillaume | Tranché |
+| D-002 | Validation juridique/disponibilité marque du nom final | Recherche App Store / Play Store (mai 2026) : aucun conflit pour Sparkay ; Sparkey déjà pris. Revue juridique formelle reste optionnelle avant store. | — | Création comptes/fiches store définitives | Avant soumission store | Guillaume | Tranché |
 | D-003 | Choix définitif “nom app vs nom éditeur” (ex: Sparkay vs TSS + produit) | Positionnement marque éditeur à clarifier, non nécessaire pour démarrer le dev | Cohérence produit, communication, architecture de la gamme future | Création de la charte de marque ou landing page | Avant bêta externe | Guillaume | Ouvert |
 
 ---
@@ -27,6 +27,7 @@
 
 - **2026-04-24** : Nom de travail validé = `Sparkay` ; backup = `Sparkee`.
 - **2026-04-25** : Décision de ne pas bloquer l'avancement produit sur le naming final ; ouverture d'une fenêtre de renommage avant publication store.
+- **2026-05-19** : Renommage Sparkae → Sparkay livré (v0.8.0). D-001 et D-002 passés en `Tranché`. Voir `docs/inputs/final-app-naming-decision.md`.
 
 ---
 

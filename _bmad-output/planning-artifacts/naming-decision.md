@@ -1,8 +1,9 @@
 # Naming Decision - V1
 
-**Projet:** Sparkay (nom de travail temporaire)  
+**Projet:** Sparkay  
 **Date de décision:** 2026-04-24  
-**Statut:** Validé
+**Date de clôture (implémentation):** 2026-05-19  
+**Statut:** Clôturé — nom définitif en production v0.8.0
 
 ---
 

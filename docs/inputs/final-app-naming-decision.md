@@ -115,12 +115,13 @@ L'app aide les musiciens/producteurs à :
 - **v1.0.0** : Release officielle App Store avec "Sparkay"
 
 ### Checklist
-- [ ] Remplacer dans le code source
-- [ ] Mettre à jour UI (splash screen, settings, about)
-- [ ] Adapter les assets graphiques si nécessaire
-- [ ] Docs internes & README
-- [ ] Préparation stores (Apple, Google)
-- [ ] Communications internes (Slack, équipe)
+- [x] Remplacer dans le code source (v0.8.0, mai 2026)
+- [x] Mettre à jour UI (Accueil, Aide, Système ; splash inchangé visuellement)
+- [x] Adapter les assets graphiques si nécessaire (aucun asset dédié « Sparkae » restant)
+- [x] Docs internes & README / BMad
+- [x] Repo GitHub et dossier local renommés `sparkay` / `Sparkay`
+- [ ] Préparation stores (Apple, Google) — à la beta (v1.0.0-beta.1)
+- [ ] Communications internes (Slack, équipe) — si applicable
 
 ---
 
