@@ -16,7 +16,14 @@ import { ScreenHeaderTitle } from '@/shared/styles/screen-header-title';
 import { SystemChevron } from '@/features/tools/components/system-chevron';
 import { useTranslation } from '@/i18n/use-translation';
 
-const appDisplayVersion = Constants.expoConfig?.version ?? '—';
+function getAppDisplayVersion(): string {
+  const jsVersion = Constants.expoConfig?.version;
+  const nativeVersion = Constants.nativeApplicationVersion;
+  if (jsVersion && nativeVersion && jsVersion !== nativeVersion) {
+    return `${nativeVersion} (JS ${jsVersion})`;
+  }
+  return jsVersion ?? nativeVersion ?? '—';
+}
 
 type HubRow = {
   id: 'settings' | 'database' | 'debug';
@@ -82,7 +89,7 @@ export function SystemHubScreen() {
         <View style={styles.content}>
           <View style={styles.pageIntro}>
             <ThemedText type="small" themeColor="textSecondary" style={styles.versionCaption}>
-              {t('common.version', { version: appDisplayVersion })}
+              {t('common.version', { version: getAppDisplayVersion() })}
             </ThemedText>
           </View>
 
