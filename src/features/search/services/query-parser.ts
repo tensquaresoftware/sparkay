@@ -1,3 +1,5 @@
+import { normalizeTimeForStorage } from '@/features/tools/services/csv-import';
+
 export type SearchParseWarningCode =
   | 'unknownFilter'
   | 'invalidBooleanShort'
@@ -47,6 +49,8 @@ export type SearchTagFilter = {
   isExcluded: boolean;
 };
 
+const TIME_TAG_FIELDS = new Set<SearchTagField>(['startTime', 'endTime']);
+
 const TAG_ALIASES: Record<string, SearchTagField> = {
   f: 'isFavorite',
   favorite: 'isFavorite',
@@ -87,7 +91,7 @@ const TAG_ALIASES: Record<string, SearchTagField> = {
   m: 'isMix',
   mix: 'isMix',
   w: 'webLink',
-  web: 'webLink',
+  weblink: 'webLink',
   com: 'comments',
   comment: 'comments',
 };
@@ -98,6 +102,13 @@ function normalizeText(value: string) {
     .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase()
     .trim();
+}
+
+function normalizeTagFilterValue(field: SearchTagField, rawValue: string) {
+  if (TIME_TAG_FIELDS.has(field)) {
+    return normalizeSearchableText(normalizeTimeForStorage(rawValue.trim()));
+  }
+  return normalizeText(rawValue);
 }
 
 function tokenizeQuery(rawQuery: string): { tokens: string[]; unclosedQuote: boolean } {
@@ -177,7 +188,7 @@ export function parseQuery(rawQuery: string): ParsedQuery {
         continue;
       }
 
-      const value = normalizeText(tagToken.rawValue);
+      const value = normalizeTagFilterValue(field, tagToken.rawValue);
       if (!value) {
         // Incomplete tag (e.g. "ar:" while typing); ignore until value is present.
         continue;
@@ -257,4 +268,9 @@ export function getSearchTagAliasesByField(): ReadonlyMap<SearchTagField, readon
 
 export function normalizeSearchableText(value: string) {
   return normalizeText(value);
+}
+
+/** Canonical hh:mm:ss form for comparing start/end time tag filters (es, ee). */
+export function normalizeTimeTagValue(value: string) {
+  return normalizeSearchableText(normalizeTimeForStorage(value.trim()));
 }

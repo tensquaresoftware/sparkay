@@ -39,10 +39,10 @@ export const helpEn: HelpContent = {
     },
     {
       kind: 'operators',
-      title: 'Required and excluded keywords',
+      title: 'Required / excluded keywords',
       operatorLabel: 'Inclusion/exclusion operators',
       query: '+guitar -drum',
-      note: 'Matches notes that must include “guitar” and must not include “drum”. Other words are optional (OR-style).',
+      note: 'Matches notes that must include “guitar” and must not include “drum”. Other words are optional.',
     },
     {
       kind: 'filters',
@@ -509,18 +509,11 @@ export const helpEn: HelpContent = {
           paragraphs: [
             [
               { b: 'TRACK INFO' },
-              { t: ' — Only Artist and Title are required (e.g. radio-style “Artist — Title”).' },
+              { t: ' — Only Artist and Title are required.' },
             ],
             [
               { b: 'MUSICAL EVENT' },
               { t: ' — The description is required and forms the core of the note: describe the musical event in your own words. Start Time and End Time are also required (mm:ss or hh:mm:ss format; End Time must be greater than Start Time).' },
-            ],
-            [
-              { t: 'Confirm your note with the ' },
-              { b: 'Save button' },
-              { t: '. A field containing an error will display a ' },
-              { b: 'red message' },
-              { t: ' below it. The Save button will remain inactive until each required value is valid.' },
             ],
           ],
         },
@@ -528,20 +521,20 @@ export const helpEn: HelpContent = {
           title: 'Optional Info',
           paragraphs: [
             [
-              { t: 'Open the ' },
+              { t: 'Expand the ' },
               { b: 'OPTIONAL INFO' },
-              { t: ' panel to enter album, genre, track number, duration, tempo (BPM), label, year, compilation/mix flags, a link, and your comment. None of these fields will prevent recording.' },
+              { t: ' panel to enter album, genre, track number, duration, tempo (BPM), label, year, compilation/mix flags, a link, and your comment.' },
             ],
             [
               { t: 'The ' },
               { b: 'Web Link' },
-              { t: ' field stores a web address to your reference material (for example YouTube, Vimeo, Dailymotion, Spotify, Deezer, Bandcamp, or SoundCloud). On the note detail screen, tap the link to open it in your browser or in the relevant app if it is installed.' },
+              { t: ' field stores a web address to your musical reference (for example YouTube, Vimeo, Dailymotion, Spotify, Deezer, Bandcamp, or SoundCloud).' },
             ],
             [
               { t: 'Comment is intended to provide additional context (equipment, session notes, reminders) – not to describe the musical event itself.' },
             ],
             [
-              { t: "If your initial note was captured in a rush, you can edit it later and add any missing information when you're more relaxed and focused." },
+              { t: "If you're in a hurry when capturing a note, you can stick to the required information and complete the note later, when you have more time and can add the missing details." },
             ],
           ],
         },
@@ -556,7 +549,7 @@ export const helpEn: HelpContent = {
               { t: ": that's all you need!" },
             ],
             [
-              { t: 'You can then reopen your note and complete it using the ' },
+              { t: 'You can come back to it later and complete it using the ' },
               { b: 'Edit button' },
               { t: ' at the bottom of the screen. Add all the necessary details and refine your text: this will improve search results.' },
             ],
@@ -603,7 +596,7 @@ export const helpEn: HelpContent = {
           { b: 'keywords' },
           { t: ' of your choice with optional ' },
           { b: 'structured filters' },
-          { t: '. Matching is tolerant (case-insensitive, accents are ignored). With multiple keywords, the search bar functions like an ' },
+          { t: '. The search bar is tolerant: it is case-insensitive and ignores accents. With multiple keywords, the search bar functions like an ' },
           { b: 'OR operator' },
           { t: ': a result matches if one of them is present, unless you use the ' },
           { b: '+ or - operators' },
@@ -622,8 +615,8 @@ export const helpEn: HelpContent = {
               body: 'Double quotes group spaces: text inside quotes forms one complete keyword. Close every opening quote; a message warns you if a quote is left unclosed.',
             },
             {
-              lead: 'filter:value',
-              body: 'Structured filter: alias (short or long) followed by ":" then value. Filters are described in detail below. Use the +filter:value or -filter:value syntax to require or exclude a match.',
+              lead: 'Structured filters',
+              body: 'The syntax is filter:value; filters are in English and available in long form (e.g. artist:xxx) or short form (e.g. ar:xxx). The list of filters is detailed in the next section.\n\nUse the +filter:value or -filter:value syntax to require or exclude a match.',
             },
           ],
         },
@@ -635,7 +628,7 @@ export const helpEn: HelpContent = {
               { b: 'filter:value' },
               { t: '. Each filter supported by the ' },
               { b: 'Search function' },
-              { t: ' is listed below with its short and long aliases. Texts are accent-insensitive. Values can be single words or multi-words.' },
+              { t: ' is listed below with its short and long aliases. Filters are in English; texts are accent-insensitive. Values can be single words or multi-words.' },
             ],
             [
               { t: 'Multi-word values: enclose them in ' },
@@ -660,11 +653,13 @@ export const helpEn: HelpContent = {
             ],
             [
               { b: 'Time filters' },
-              { t: ' (for the Start Time, End Time, and Duration fields): use the format ' },
+              { t: ' — For Start Time and End Time (es and ee filters), both ' },
               { b: 'hh:mm:ss' },
-              { t: ' in the search (e.g., 01:05:30). During capture, input in the ' },
+              { t: ' and ' },
               { b: 'mm:ss' },
-              { t: ' format is also accepted; values are stored in the hh:mm:ss format in the database.' },
+              { t: ' are accepted in search (e.g. 01:05:30 or 05:30). For Duration, use ' },
+              { b: 'hh:mm:ss' },
+              { t: ' in search. Values are stored in hh:mm:ss format in the database.' },
             ],
           ],
           tagGroups: [
@@ -688,7 +683,7 @@ export const helpEn: HelpContent = {
             },
             {
               category: 'NOTE INFO',
-              intro: 'Date-type filters apply to each note’s creation date.',
+              intro: 'Date-related filters apply to each note’s creation date, not its last updated date.',
               introAfterTable: true,
               fields: ['isFavorite', 'noteDate', 'noteYear', 'noteMonth', 'noteDay'],
             },

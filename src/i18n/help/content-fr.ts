@@ -39,10 +39,10 @@ export const helpFr: HelpContent = {
     },
     {
       kind: 'operators',
-      title: 'Mots-clés obligatoires et exclus',
+      title: 'Mots-clés obligatoires / exclus',
       operatorLabel: 'Opérateurs d’inclusion/exclusion',
       query: '+guitar -drum',
-      note: 'Correspond aux notes qui doivent inclure « guitar » et ne doivent pas inclure « drum ». Les autres mots sont optionnels (style OU).',
+      note: 'Correspond aux notes qui doivent inclure « guitar » et ne doivent pas inclure « drum ». Les autres mots sont optionnels.',
     },
     {
       kind: 'filters',
@@ -519,16 +519,11 @@ export const helpFr: HelpContent = {
           paragraphs: [
             [
               { b: 'INFOS DE PISTE' },
-              { t: ' — Seuls Artiste et Titre sont obligatoires (ex. affichage radio : « Artiste — Titre »).' },
+              { t: ' — Seuls Artiste et Titre sont obligatoires.' },
             ],
             [
               { b: 'ÉVÈNEMENT MUSICAL' },
               { t: ' — La description est obligatoire et constitue le cœur de la note : décrivez l’évènement musical avec vos propres mots. Les champs Début et Fin sont également obligatoires (format mm:ss ou hh:mm:ss ; Fin doit être supérieur à Début).' },
-            ],
-            [
-              { t: 'Validez la capture de votre note avec le ' },
-              { b: 'bouton Enregistrer' },
-              { t: '. Un champ présentant une erreur fait apparaître un message rouge en dessous. Le bouton Enregistrer reste inactif tant que chaque valeur obligatoire n’est pas valide.' },
             ],
           ],
         },
@@ -536,20 +531,20 @@ export const helpFr: HelpContent = {
           title: 'Infos optionnelles',
           paragraphs: [
             [
-              { t: 'Ouvrez le panneau ' },
+              { t: 'Déployez le panneau ' },
               { b: 'INFOS OPTIONNELLES' },
-              { t: ' pour renseigner l’album, le genre, le numéro de piste, la durée, le tempo (BPM), le label, l’année, les indicateurs compilation/mix, un lien et vos commentaires. Aucun de ces champs ne bloque l’enregistrement.' },
+              { t: ' pour renseigner l’album, le genre, le numéro de piste, la durée, le tempo (BPM), le label, l’année, les indicateurs compilation/mix, un lien web et vos commentaires.' },
             ],
             [
               { t: 'Le champ ' },
               { b: 'Lien Web' },
-              { t: ' accueille une adresse web vers votre référence (par exemple YouTube, Vimeo, Dailymotion, Spotify, Deezer, Bandcamp ou SoundCloud). Sur l’écran détail de la note, touchez le lien pour l’ouvrir dans le navigateur ou dans l’application dédiée si elle est installée.' },
+              { t: ' accueille une adresse web vers votre référence musicale (par exemple YouTube, Vimeo, Dailymotion, Spotify, Deezer, Bandcamp ou SoundCloud).' },
             ],
             [
               { t: 'Les commentaires sont prévus pour fournir un contexte supplémentaire (matériel, notes de session, rappels) – pas à décrire l’événement musical lui-même.' },
             ],
             [
-              { t: 'Si la capture initiale de votre note s’est faite dans un moment de précipitation, vous pouvez l’éditer plus tard et compléter les infos manquantes dans un moment plus calme et posé.' },
+              { t: 'Si vous êtes pressé lors de la capture d’une note, vous pouvez vous contenter des informations obligatoires et compléter la note plus tard, lorsque vous aurez plus de temps et pourrez y ajouter les détails manquants.' },
             ],
           ],
         },
@@ -564,7 +559,7 @@ export const helpFr: HelpContent = {
               { t: ' : c’est déjà l’essentiel !' },
             ],
             [
-              { t: 'Vous pourrez ensuite rouvrir votre note et la compléter via le ' },
+              { t: 'Vous pourrez y revenir plus tard et la compléter via le ' },
               { b: 'bouton Éditer' },
               { t: ' en bas de l’écran. Ajoutez tous les détails nécessaires et peaufinez votre texte : cela améliorera les résultats de recherche.' },
             ],
@@ -611,7 +606,7 @@ export const helpFr: HelpContent = {
           { b: 'mots-clés' },
           { t: ' de votre choix avec des ' },
           { b: 'filtres structurés' },
-          { t: ' optionnels. La correspondance est tolérante (insensible à la casse, accents ignorés). Avec plusieurs mots-clés, la barre de recherche fonctionne comme un ' },
+          { t: ' optionnels. La barre de recherche est tolérante : elle est insensible à la casse et ignore les accents. Avec plusieurs mots-clés, la barre de recherche fonctionne comme un ' },
           { b: 'OU' },
           { t: ' : une note correspond si l’un d’eux est présent, sauf si vous utilisez les ' },
           { b: 'opérateurs + ou -' },
@@ -630,8 +625,8 @@ export const helpFr: HelpContent = {
               body: 'Les guillemets doubles regroupent les espaces : le texte entre guillemets forme un mot-clé complet. Fermez chaque guillemet ouvrant, un message vous avertit en cas de guillemet non refermé.',
             },
             {
-              lead: 'filtre:valeur',
-              body: 'Filtre structuré : alias (court ou long) suivi de ":" puis valeur. Les filtres sont décrits en détail ci-après. Utilisez la syntaxe +filtre:valeur ou -filtre:valeur pour exiger ou exclure la correspondance.',
+              lead: 'Filtres structurés',
+              body: 'La syntaxe est filtre:valeur, les filtres sont en anglais et disponibles en version longue (ex. artist:xxx) ou courte (ex. ar:xxx). La liste des filtres est détaillée dans la rubrique suivante.\n\nUtilisez la syntaxe +filtre:valeur ou -filtre:valeur pour exiger ou exclure la correspondance.',
             },
           ],
         },
@@ -643,7 +638,7 @@ export const helpFr: HelpContent = {
               { b: 'filtre:valeur' },
               { t: '. Chaque filtre pris en charge par la fonction ' },
               { b: 'Recherche' },
-              { t: ' est listé ci-dessous avec ses alias courts et longs. Les textes sont insensibles aux accents. Les valeurs peuvent être des mots simples ou multi-mots.' },
+              { t: ' est listé ci-dessous avec ses alias courts et longs. Les filtres sont en anglais, les textes sont insensibles aux accents. Les valeurs peuvent être des mots simples ou multi-mots.' },
             ],
             [
               { t: 'Valeurs multi-mots : entourez-les de ' },
@@ -668,11 +663,13 @@ export const helpFr: HelpContent = {
             ],
             [
               { b: 'Filtres temporels' },
-              { t: ' (pour les champs Début, Fin, Durée) : utilisez le format ' },
+              { t: ' — Pour Début et Fin (filtres es et ee), les formats ' },
               { b: 'hh:mm:ss' },
-              { t: ' dans la recherche (ex: 01:05:30). Lors de la capture, la saisie au format ' },
+              { t: ' et ' },
               { b: 'mm:ss' },
-              { t: ' est aussi acceptée ; les valeurs sont stockées au format hh:mm:ss dans la base de données.' },
+              { t: ' sont acceptés dans la recherche (ex. 01:05:30 ou 05:30). Pour la Durée, utilisez ' },
+              { b: 'hh:mm:ss' },
+              { t: ' dans la recherche. Les valeurs sont stockées au format hh:mm:ss dans la base de données.' },
             ],
           ],
           tagGroups: [
@@ -696,7 +693,7 @@ export const helpFr: HelpContent = {
             },
             {
               category: 'INFOS DE NOTE',
-              intro: 'Les filtres de type Date s’appliquent à la date de création des notes.',
+              intro: 'Les filtres relatifs aux dates des notes concernent leur date de création, pas leur date de mise à jour.',
               introAfterTable: true,
               fields: ['isFavorite', 'noteDate', 'noteYear', 'noteMonth', 'noteDay'],
             },

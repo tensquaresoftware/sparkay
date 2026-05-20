@@ -5,7 +5,12 @@ import { useTranslation } from '@/i18n/use-translation';
 
 import type { RecentNote } from '@/features/home/store/recent-notes-store';
 import { useFavoriteNoteIds } from '@/features/notes/store/favorite-notes-store';
-import { normalizeSearchableText, parseQuery, type SearchTagFilter } from '@/features/search/services/query-parser';
+import {
+  normalizeSearchableText,
+  normalizeTimeTagValue,
+  parseQuery,
+  type SearchTagFilter,
+} from '@/features/search/services/query-parser';
 
 const EXACT_MATCH_TAG_FIELDS = new Set<SearchTagFilter['field']>([
   'isFavorite',
@@ -98,9 +103,13 @@ function noteMatchesTagFilter(
 ) {
   const rawValue = getFilterValue(note, filter, favoriteNoteIds);
   const values = Array.isArray(rawValue) ? rawValue : [rawValue];
-  const normalizedValues = values.map((value) => normalizeSearchableText(value));
+  const isTimeField = filter.field === 'startTime' || filter.field === 'endTime';
+  const normalizedValues = values.map((value) =>
+    isTimeField ? normalizeTimeTagValue(value) : normalizeSearchableText(value),
+  );
+  const normalizedFilterValue = isTimeField ? normalizeTimeTagValue(filter.value) : filter.value;
   const matches = EXACT_MATCH_TAG_FIELDS.has(filter.field)
-    ? normalizedValues.some((value) => value === filter.value)
+    ? normalizedValues.some((value) => value === normalizedFilterValue)
     : normalizedValues.some((value) => value.includes(filter.value));
 
   return filter.isExcluded ? !matches : matches;
