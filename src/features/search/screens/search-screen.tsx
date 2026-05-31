@@ -133,7 +133,9 @@ export function SearchScreen() {
                 />
               </Pressable>
             </View>
-            <ScreenHeaderTitle>{t('search.title')}</ScreenHeaderTitle>
+            <ScreenHeaderTitle style={screenHeaderBarStyles.titleOverlay}>
+              {t('search.title')}
+            </ScreenHeaderTitle>
             <View style={styles.inspirationHeaderIndicator}>
               <View style={styles.sparklesIconLift}>
                 <Ionicons

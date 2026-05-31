@@ -102,13 +102,18 @@ export function ScreenHeaderTitle({
     }, HEADER_TITLE_DOUBLE_PRESS_DELAY_MS);
   }
 
+  const titleTextProps = {
+    numberOfLines: 1 as const,
+    ellipsizeMode: 'tail' as const,
+    allowFontScaling: false,
+    maxFontSizeMultiplier: 1,
+    style: titleStyle,
+  };
+
   if (!hasShortcuts) {
     return (
       <ThemedText
-        numberOfLines={1}
-        adjustsFontSizeToFit
-        minimumFontScale={0.75}
-        style={titleStyle}
+        {...titleTextProps}
         pointerEvents={pointerEventsProp}
         accessibilityLabel={accessibilityLabelProp}
         accessibilityRole={accessibilityRoleProp}
@@ -141,10 +146,7 @@ export function ScreenHeaderTitle({
       accessibilityHint={pressableHint}
       style={wrapperStyle}>
       <ThemedText
-        numberOfLines={1}
-        adjustsFontSizeToFit
-        minimumFontScale={0.75}
-        style={titleStyle}
+        {...titleTextProps}
         pointerEvents="none"
         importantForAccessibility="no-hide-descendants"
         accessibilityElementsHidden

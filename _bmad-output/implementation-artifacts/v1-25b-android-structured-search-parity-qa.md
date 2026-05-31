@@ -2,7 +2,7 @@
 
 ## Status
 
-backlog
+done
 
 ## Related delivery
 
@@ -50,9 +50,26 @@ so I can retrieve notes with the same tags and operators without surprises.
 
 ## Completion Notes
 
-_(Fill after QA on borrowed Android device.)_
+- **Device:** Samsung Galaxy A16
+- **OS:** Android 16
+- **Shell:** Samsung One UI 8.0 (system update to One UI 8.5 offered; QA performed on 8.0)
+- **Build:** Manual QA session — build id not recorded
+- **Date:** 2026-05-31
+
+**Search parity (AC 1–7):** Pass. Plain search (`+` / `-`), structured tags (broad spot-check across tag families), booleans (`c:` / `m:` / `compilation:` / `mix:` / favorites), unknown-filter warning, unclosed-quote hint, saved queries, recent notes on Home/Search, note detail navigation — all behaved as on iOS.
+
+**Additional smoke (out of scope but executed):** CSV import/export, favorites, DB utilities (reset favorites, clean/reset database), long text fields, feedback bubbles, language/theme/color settings and header shortcuts, icons, note edit/delete — OK.
+
+**Navigation (2026-05-31 follow-up):** Tab/stack navigation OK throughout; contextual header help buttons (page-related help sections) and `< Back` controls behave as expected on Android.
+
+**Android UI issues logged for follow-up stories (not blocking this story):**
+
+1. **Header titles** on Home, Search, Note detail, System hub appear very small when system font size is enlarged; sub-pages with `titleOverlay` look normal.
+2. **Home slogan** truncated on Android even at default system font size (EN: ends at “Fan your creative”; FR: ends at “Attisez votre étincelle”) — layout/clipping, not i18n copy.
+3. **Capture** keyboard scroll: focusing lower fields (e.g. Start Time) does not scroll the field into view reliably on Android.
 
 ## Change Log
 
 - 2026-05-15: Created as deferred Android pass tied to V1.25 (`v1-25-qa-android-…`).
 - 2026-05-16: Decoupled from V1.25 DoD; renamed to V1.25b; V1.25 closed on iOS only.
+- 2026-05-31: Manual QA completed on Galaxy A16 (Android 16, One UI 8.0); status → `done`.

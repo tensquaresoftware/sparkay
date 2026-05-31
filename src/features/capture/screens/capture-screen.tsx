@@ -31,6 +31,10 @@ import { useTranslation } from '@/i18n/use-translation';
 import { getHeaderBarShadowStyle } from '@/shared/styles/header-bar-shadow';
 import { screenHeaderBarStyles } from '@/shared/styles/screen-header-bar';
 import { ScreenHeaderTitle } from '@/shared/styles/screen-header-title';
+import {
+  getCaptureFieldScrollOffset,
+  scrollFocusedFieldIntoView,
+} from '@/features/capture/utils/scroll-focused-field-into-view';
 
 export function CaptureScreen() {
   const { t } = useTranslation();
@@ -227,30 +231,18 @@ export function CaptureScreen() {
 
   function handleFieldFocusTarget(fieldId: string, target: number) {
     setCaptureLastFocusedField(fieldId);
-    // Smaller offset = less upward scroll. Description is the first block under the sticky header.
-    let additionalOffset = 52;
-    if (fieldId === 'artist') {
-      additionalOffset = 78;
-    } else if (
-      fieldId === 'title' ||
-      fieldId === 'album' ||
-      fieldId === 'genre' ||
-      fieldId === 'trackNumber' ||
-      fieldId === 'label'
-    ) {
-      additionalOffset = 168;
-    } else if (fieldId === 'description') {
-      additionalOffset = 118;
-    }
-    const scrollResponder = (scrollRef.current as any)?.getScrollResponder?.();
-    scrollResponder?.scrollResponderScrollNativeHandleToKeyboard?.(target, additionalOffset, true);
+    scrollFocusedFieldIntoView(
+      scrollRef.current,
+      target,
+      getCaptureFieldScrollOffset(fieldId),
+    );
   }
 
   return (
     <KeyboardAvoidingView
       style={styles.keyboardAvoid}
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-      keyboardVerticalOffset={0}>
+      behavior="padding"
+      keyboardVerticalOffset={Platform.OS === 'android' ? insets.top : 0}>
       <ScreenScrollLayout
         ref={scrollRef}
         contentContainerStyle={styles.scrollContent}

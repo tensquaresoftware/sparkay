@@ -1,6 +1,6 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -75,6 +75,7 @@ export function HomeScreen() {
               </Pressable>
             </View>
             <ScreenHeaderTitle
+              style={screenHeaderBarStyles.titleOverlay}
               accessible
               accessibilityRole="header"
               accessibilityLabel={t('home.brandAccessibility')}>
@@ -193,11 +194,16 @@ const styles = StyleSheet.create({
   header: {
     gap: Spacing.one,
     alignItems: 'center',
+    alignSelf: 'stretch',
+    width: '100%',
     marginBottom: 0,
   },
   slogan: {
+    alignSelf: 'stretch',
+    width: '100%',
     textAlign: 'center',
     fontStyle: 'italic',
+    ...(Platform.OS === 'android' ? { textBreakStrategy: 'simple' as const } : null),
   },
   actions: {
     flexDirection: 'row',

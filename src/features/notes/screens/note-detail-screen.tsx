@@ -338,7 +338,9 @@ export function NoteDetailScreen() {
               <Ionicons name="reorder-four" size={15} color={UIColors.neutral.white} />
             </Pressable>
           </View>
-          <ScreenHeaderTitle>{t('noteDetail.title')}</ScreenHeaderTitle>
+          <ScreenHeaderTitle style={screenHeaderBarStyles.titleOverlay}>
+            {t('noteDetail.title')}
+          </ScreenHeaderTitle>
           <View style={styles.rightActions}>
             {note ? (
               <Pressable onPress={() => toggleFavoriteNote(note.id)} hitSlop={8} style={styles.favoriteHeaderButton}>

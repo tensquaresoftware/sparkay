@@ -25,4 +25,12 @@ Parking lot for polish and follow-ups that are out of scope for the story that s
 
 ## Platform parity (when Android device available)
 
-- **V1.25b** — Repeat structured-search manual QA on Android (`v1-25b-android-structured-search-parity-qa.md`). V1.25 closed on iOS; does not block V1 delivery.
+- **V1.25b** — **Done** 2026-05-31 on Samsung Galaxy A16 (Android 16, One UI 8.0). See story completion notes for Android UI follow-ups (header titles, Home slogan truncation, Capture keyboard scroll).
+
+## Android UI follow-ups (from V1.25b QA, 2026-05-31)
+
+**Closed** 2026-05-31 — verified on Samsung Galaxy A16 (Android 16, One UI 8.0) by Guillaume:
+
+- **Header title size** — OK at default system font scale (Home, Search, Note, System).
+- **Home slogan truncation** — OK at enlarged system font scale (FR + EN full text).
+- **Capture keyboard scroll** — OK at enlarged system font scale (Start Time focus scroll).

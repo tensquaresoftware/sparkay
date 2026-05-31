@@ -81,7 +81,9 @@ export function SystemHubScreen() {
             getHeaderBarShadowStyle(isDark, mainColor),
           ]}>
           <View style={screenHeaderBarStyles.content}>
-            <ScreenHeaderTitle>{t('system.title')}</ScreenHeaderTitle>
+            <ScreenHeaderTitle style={screenHeaderBarStyles.titleOverlay}>
+              {t('system.title')}
+            </ScreenHeaderTitle>
           </View>
         </View>
       }>

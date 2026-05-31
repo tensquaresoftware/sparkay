@@ -1,5 +1,5 @@
 # generated: 2026-04-29T19:13:53Z
-# last_updated: 2026-05-19T18:00:00Z
+# last_updated: 2026-05-31T12:00:00Z
 # project: Sparkay
 # project_key: NOKEY
 # tracking_system: file-system
@@ -36,7 +36,7 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 
 generated: 2026-04-29T19:13:53Z
-last_updated: 2026-05-19T18:00:00Z
+last_updated: 2026-05-31T12:00:00Z
 project: Sparkay
 project_key: NOKEY
 tracking_system: file-system
@@ -102,7 +102,7 @@ development_status:
   v1-23-persist-scroll-pages-display-mode-across-sessions: done
   v1-24-show-inspiration-spark-when-search-matches: done
   v1-25-add-structured-search-tags-with-quoted-values: done
-  v1-25b-android-structured-search-parity-qa: backlog
+  v1-25b-android-structured-search-parity-qa: done
   v1-26-add-multilingual-support-i18n-foundations: done
   v1-27-optimize-search-performance-on-large-datasets: done
   v1-28-add-help-screen-with-search-reference: done
