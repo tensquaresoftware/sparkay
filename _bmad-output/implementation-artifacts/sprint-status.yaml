@@ -1,5 +1,5 @@
 # generated: 2026-04-29T19:13:53Z
-# last_updated: 2026-05-31T18:00:00Z
+# last_updated: 2026-05-31T20:00:00Z
 # project: Sparkay
 # project_key: NOKEY
 # tracking_system: file-system
@@ -34,29 +34,34 @@
 # - Stories can be worked in parallel if team capacity allows
 # - Developer typically creates next story after previous one is 'done' to incorporate learnings
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
+#
+# PHASE (2026-05-31 Correct Course):
+# - V1 implementation track (v1-*) is COMPLETE; epic-v1 + retro done.
+# - Product epics 1-2 aligned to V1 delivery; epic-4 post-MVP items in backlog.
+# - Next: pre-beta hardening OR pick epic 3/4 story via create-story.
 
 generated: 2026-04-29T19:13:53Z
-last_updated: 2026-05-31T18:00:00Z
+last_updated: 2026-05-31T20:00:00Z
 project: Sparkay
 project_key: NOKEY
 tracking_system: file-system
 story_location: "{project-root}/_bmad-output/implementation-artifacts"
 
 development_status:
-  epic-1: in-progress
-  1-1-create-an-inspiration-note-with-required-fields: in-progress
-  1-2-enrich-a-note-with-optional-fields-and-comments: in-progress
-  1-3-attach-and-adjust-tags-and-additional-timecodes: in-progress
-  1-4-edit-and-delete-an-existing-note: backlog
-  1-5-fast-mobile-input-keyboard-plus-native-dictation-offline: backlog
+  epic-1: done
+  1-1-create-an-inspiration-note-with-required-fields: done
+  1-2-enrich-a-note-with-optional-fields-and-comments: done
+  1-3-attach-and-adjust-tags-and-additional-timecodes: abandoned
+  1-4-edit-and-delete-an-existing-note: done
+  1-5-fast-mobile-input-keyboard-plus-native-dictation-offline: done
   epic-1-retrospective: optional
 
-  epic-2: in-progress
+  epic-2: done
   2-1-list-notes-and-run-flexible-text-search: done
-  2-2-filter-results-by-tags-and-metadata: in-progress
-  2-3-combine-multiple-search-criteria: in-progress
-  2-4-open-a-result-note-and-use-its-content: backlog
-  2-5-guarantee-ios-android-parity-on-retrieval-flow: backlog
+  2-2-filter-results-by-tags-and-metadata: done
+  2-3-combine-multiple-search-criteria: done
+  2-4-open-a-result-note-and-use-its-content: done
+  2-5-guarantee-ios-android-parity-on-retrieval-flow: done
   epic-2-retrospective: optional
 
   epic-3: backlog
@@ -67,9 +72,9 @@ development_status:
   3-5-control-support-and-governance-flow-coherence-between-ios-android: backlog
   epic-3-retrospective: optional
 
-  epic-4: in-progress
+  epic-4: backlog
   4-1-export-notes-in-tabular-format: done
-  4-2-share-a-note-or-a-set-of-notes: in-progress
+  4-2-share-a-note-or-a-set-of-notes: backlog
   4-3-introduce-audio-snippet-listening-and-advanced-loop: backlog
   4-4-advanced-voice-capture-single-phrase-with-prefill: backlog
   4-5-prepare-roadmap-scalability-without-breaking-v1-core: backlog
