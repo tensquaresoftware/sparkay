@@ -10,6 +10,7 @@
     "ios": {
       "icon": "./assets/expo.icon",
       "bundleIdentifier": "com.tensquaresoftware.sparkay",
+      "appleTeamId": "4RGCLLCYPJ",
       "supportsTablet": true,
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false
@@ -49,7 +50,8 @@
       "expo-font",
       "expo-web-browser",
       "expo-sqlite",
-      "expo-localization"
+      "expo-localization",
+      "./plugins/withIosAutomaticSigning"
     ],
     "experiments": {
       "typedRoutes": true,
