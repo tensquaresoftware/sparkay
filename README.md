@@ -1,5 +1,9 @@
 # Sparkay
 
+[![Sponsor](https://img.shields.io/badge/Sponsor-Ten%20Square%20Software-ff69b4?style=for-the-badge&logo=github-sponsors&logoColor=white)](https://github.com/sponsors/tensquaresoftware)
+
+> 💛 If you find this project useful, consider [sponsoring its development](https://github.com/sponsors/tensquaresoftware) — every contribution helps keep the work going!
+
 Offline-first inspiration notes app built with **Expo**, **React Native**, and **TypeScript**.
 
 ## Development
