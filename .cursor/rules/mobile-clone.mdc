@@ -1,20 +1,21 @@
 ---
-description: Clone Sparkay — npm ci et lock déjà là ; Node CI 20 ; Expo 54 ; pas de Node 24 ni Expo 58
+description: Clone Sparkay — npm ci, Expo 54, plancher Node 20.19.4, mainteneur Node 24
 globs: "{package.json,package-lock.json,.nvmrc,.node-version,app.json,app.config.js,app.config.ts,.gitignore,eas.json}"
 alwaysApply: false
 ---
 
 # Clone mobile
 
-## Environnement Sparkay (ne pas migrer dans ce lot)
+## Environnement Sparkay (ne pas migrer Expo)
 
-- Expo `~54`, React Native `0.81.5`
-- `package-lock.json` + `npm ci` déjà là. `npm install` sans lock n’est pas le clone CI
-- **Pas** de `.nvmrc`. **Pas** de `engines` dans `package.json`
-- CI actuelle (`.github/workflows/ci.yml`) : Node **20**
-- Ne pas exiger Node 24. Ne pas passer Expo 54 à 58. Ne pas ajouter `.nvmrc` / `engines` dans un ticket de règle
+- Expo `~54`, React Native `0.81.5`, TypeScript `~5.9`
+- `package-lock.json` + `npm ci`. `npm install` sans lock n’est pas le clone CI
+- `engines.node` : `>=20.19.4` (plancher Expo 54). Node 24 est autorisé
+- Pas de `.nvmrc` : pas de `nvm` sur la machine mainteneur au moment du lot portes. Documenter 20.19+ et 24
+- CI : matrice Node `20.19.4` **et** `24`
+- Ne pas passer Expo 54 à 58. Ne pas prendre le couple Node 22/24 du scaffold Expo 58 comme seule vérité
 
-Le scaffold pack (Node 24, Expo 58) décrit un **prochain** projet, pas Sparkay aujourd’hui.
+Le scaffold pack (Node 24, Expo 58) décrit un **prochain** projet, pas une migration Sparkay.
 
 ## Lock
 
@@ -32,8 +33,12 @@ Pas de chemin machine dans un fichier versionné.
 
 ## Premier clone
 
-La CI installe avec `npm ci`, puis `npm run lint`. Il n’y a pas de typecheck ni de Jest aujourd’hui.
-
-Le README produit peut encore dire `npm install` : ce lot ne réécrit pas le README.
+```bash
+npm ci
+npm run lint
+npm run typecheck
+npm test -- --watchAll=false
+bash scripts/quality/run_quality_gate.sh
+```
 
 `npm start` peut être documenté. Ce n’est pas la preuve CI.

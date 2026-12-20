@@ -1,421 +1,230 @@
-import { useRouter } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
-import { useEffect, useMemo, useState } from 'react';
-import { Ionicons } from '@expo/vector-icons';
 
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Spacing, UIColors } from '@/constants/theme';
 import { useMainColor, useMatchingNoteCardColors } from '@/hooks/use-main-color';
 import type { RecentNote } from '@/features/home/store/recent-notes-store';
-import { toggleFavoriteNote, useFavoriteNoteIds } from '@/features/notes/store/favorite-notes-store';
+import { useFavoriteNoteIds } from '@/features/notes/store/favorite-notes-store';
 import { PaginationControls } from '@/features/search/components/pagination-controls';
+import { ResultsListEmptyState } from '@/features/search/components/results-list-empty-state';
+import {
+  ResultsNoteCard,
+  type ResultsNoteCardPalette,
+} from '@/features/search/components/results-note-card';
+import { useResultsList, INFINITE_RENDER_INCREMENT } from '@/features/search/hooks/use-results-list';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import type { ListDisplayMode } from '@/features/search/store/list-display-mode-store';
-import { formatListDateCaption } from '@/i18n/utils/format-list-date-caption';
 import { useTranslation } from '@/i18n/use-translation';
-import { APP_ROUTES } from '@/shared/constants/app-routes';
 
 type ResultsListProps = {
   notes: RecentNote[];
   variant: 'matching' | 'recent';
   displayMode?: ListDisplayMode;
-  /** When this value changes (e.g. search query), pagination resets to page 1. Omit on Home if only the list mutates. */
   paginationResetKey?: string;
   onPressNote?: (note: RecentNote) => void;
   focusedNoteId?: string | null;
 };
 
-const PAGINATION_PAGE_SIZE = 3;
-const INITIAL_INFINITE_RENDER_LIMIT = 120;
-const INFINITE_RENDER_INCREMENT = 120;
-const DESCRIPTION_LINE_HEIGHT = 20;
-const DESCRIPTION_LINES = 3;
-
-function formatCompactBandLine(value: string, emptyLabel: string): string {
-  return value.trim() ? value.trim() : emptyLabel;
+function resultsCardPalette(
+  isMatching: boolean,
+  isDark: boolean,
+  matchingCardColors: ResultsNoteCardPalette,
+): ResultsNoteCardPalette {
+  if (isMatching) {
+    return matchingCardColors;
+  }
+  return isDark ? UIColors.noteCards.recent.dark : UIColors.noteCards.recent.light;
 }
 
-export function ResultsList({
-  notes,
-  variant,
-  displayMode = 'infinite',
-  paginationResetKey,
-  onPressNote,
-  focusedNoteId,
-}: ResultsListProps) {
-  const { t, locale } = useTranslation();
-  const renderStartedAt = Date.now();
-  const colorScheme = useColorScheme();
-  const isDark = colorScheme === 'dark';
-  const isMatching = variant === 'matching';
-  const mainColor = useMainColor();
-  const matchingCardColors = useMatchingNoteCardColors();
-  const favoriteNoteIds = useFavoriteNoteIds();
-  const [currentPage, setCurrentPage] = useState(1);
-  const [infiniteRenderLimit, setInfiniteRenderLimit] = useState(INITIAL_INFINITE_RENDER_LIMIT);
-  const cardPalette = isMatching
-    ? matchingCardColors
-    : colorScheme === 'dark'
-      ? UIColors.noteCards.recent.dark
-      : UIColors.noteCards.recent.light;
-  /** Matching: main on artist / lighter on title. Recent: inverted stripe assignment. */
-  const artistRowBand = isMatching ? cardPalette.bandTitle : cardPalette.bandArtist;
-  const titleRowBand = isMatching ? cardPalette.bandArtist : cardPalette.bandTitle;
-
-  function getFavoriteIconColor(isFavorite: boolean) {
-    if (isMatching) {
-      return isFavorite ? UIColors.neutral.white : mainColor.mainColorSubdued;
-    }
-    if (isDark) {
-      return isFavorite ? UIColors.neutral.white : UIColors.icon.inactiveOnRecentDarkBar;
-    }
-    return isFavorite ? UIColors.neutral.white : UIColors.icon.inactiveOnRecentLightBar;
+function favoriteIconColor(
+  isMatching: boolean,
+  isDark: boolean,
+  isFavorite: boolean,
+  mainColorSubdued: string,
+) {
+  if (isMatching) {
+    return isFavorite ? UIColors.neutral.white : mainColorSubdued;
   }
-
-  const totalPages = Math.max(1, Math.ceil(notes.length / PAGINATION_PAGE_SIZE));
-
-  useEffect(() => {
-    setCurrentPage(1);
-  }, [displayMode, paginationResetKey]);
-
-  useEffect(() => {
-    if (notes.length === 0) {
-      setCurrentPage(1);
-      return;
-    }
-    setCurrentPage((page) => {
-      if (page < 1) {
-        return 1;
-      }
-      if (page > totalPages) {
-        return totalPages;
-      }
-      return page;
-    });
-  }, [notes.length, totalPages]);
-
-  useEffect(() => {
-    if (displayMode !== 'pagination') {
-      setInfiniteRenderLimit(Math.min(INITIAL_INFINITE_RENDER_LIMIT, notes.length));
-    }
-  }, [displayMode, notes.length, paginationResetKey]);
-
-  const displayedNotes = useMemo(() => {
-    if (displayMode !== 'pagination') {
-      return notes.slice(0, infiniteRenderLimit);
-    }
-    const start = (currentPage - 1) * PAGINATION_PAGE_SIZE;
-    return notes.slice(start, start + PAGINATION_PAGE_SIZE);
-  }, [currentPage, displayMode, infiniteRenderLimit, notes]);
-  const isInfiniteListTruncated = displayMode !== 'pagination' && notes.length > infiniteRenderLimit;
-  const remainingInfiniteNotes = Math.max(0, notes.length - infiniteRenderLimit);
-
-  useEffect(() => {
-    if (process.env.NODE_ENV !== 'production' && notes.length >= 1000) {
-      console.info(
-        `[SearchPerf] ResultsList ${displayMode} committed ${displayedNotes.length}/${notes.length} notes in ${
-          Date.now() - renderStartedAt
-        }ms`
-      );
-    }
-  }, [displayMode, displayedNotes.length, notes.length, renderStartedAt]);
-
-  if (notes.length === 0) {
-    return <ResultsListEmptyState variant={variant} t={t} />;
+  if (isDark) {
+    return isFavorite ? UIColors.neutral.white : UIColors.icon.inactiveOnRecentDarkBar;
   }
-
-  return (
-    <View style={styles.list}>
-      {isInfiniteListTruncated ? (
-        <ThemedView type="backgroundElement" style={styles.truncatedInfoCard}>
-          <ThemedText type="small">
-            {t('search.list.truncated', { shown: infiniteRenderLimit, total: notes.length })}
-          </ThemedText>
-        </ThemedView>
-      ) : null}
-      {displayedNotes.map((note) => (
-        <View
-          key={note.id}
-          style={styles.itemWrapper}>
-          <Pressable
-            onPress={onPressNote ? () => onPressNote(note) : undefined}
-            style={({ pressed }) => [
-              styles.item,
-              {
-                backgroundColor: pressed ? cardPalette.backgroundPressed : cardPalette.background,
-                borderColor: cardPalette.band,
-              },
-            ]}>
-            <View style={styles.titleBand}>
-              <View style={styles.titleBandContent}>
-                <View style={styles.titleBandLines}>
-                  <View style={[styles.titleBandRow, { backgroundColor: artistRowBand }]}>
-                    <ThemedText
-                      type="smallBold"
-                      numberOfLines={1}
-                      ellipsizeMode="tail"
-                      style={[styles.titleBandArtist, { color: cardPalette.artistText }]}>
-                      {formatCompactBandLine(note.artist, t('common.emDash'))}
-                    </ThemedText>
-                  </View>
-                  <View style={[styles.titleBandRow, { backgroundColor: titleRowBand }]}>
-                    <ThemedText
-                      type="small"
-                      numberOfLines={1}
-                      ellipsizeMode="tail"
-                      style={[styles.titleBandTrack, { color: cardPalette.artistText }]}>
-                      {formatCompactBandLine(note.noteTitle, t('common.emDash'))}
-                    </ThemedText>
-                  </View>
-                </View>
-                <View style={styles.bandActionsColumn}>
-                  <View style={[styles.bandActionsSlot, { backgroundColor: artistRowBand }]}>
-                    <Pressable
-                      hitSlop={8}
-                      style={styles.favoriteButton}
-                      onPress={(event) => {
-                        event.stopPropagation();
-                        toggleFavoriteNote(note.id);
-                      }}>
-                      <Ionicons
-                        name="heart"
-                        size={14}
-                        color={getFavoriteIconColor(favoriteNoteIds.has(note.id))}
-                      />
-                    </Pressable>
-                  </View>
-                  <View style={[styles.bandActionsSlot, { backgroundColor: titleRowBand }]}>
-                    {note.id === focusedNoteId ? (
-                      <Ionicons
-                        name="hand-left"
-                        size={13}
-                        color={UIColors.neutral.white}
-                        style={styles.focusedNoteHandIcon}
-                      />
-                    ) : null}
-                  </View>
-                </View>
-              </View>
-            </View>
-            <ThemedText
-              type="small"
-              numberOfLines={DESCRIPTION_LINES}
-              ellipsizeMode="tail"
-              style={[
-                styles.description,
-                {
-                  color: cardPalette.valueText,
-                  lineHeight: DESCRIPTION_LINE_HEIGHT,
-                  minHeight: DESCRIPTION_LINE_HEIGHT * DESCRIPTION_LINES,
-                },
-              ]}>
-              {note.description.trim()}
-            </ThemedText>
-            <ThemedText
-              type="small"
-              themeColor={isMatching ? undefined : 'textSecondary'}
-              style={[
-                styles.createdAt,
-                isMatching ? { color: cardPalette.captionText } : null,
-              ]}>
-              {formatListDateCaption(note.createdAt, note.updatedAt, t, locale)}
-            </ThemedText>
-          </Pressable>
-        </View>
-      ))}
-      {displayMode === 'pagination' ? (
-        <PaginationControls
-          currentPage={currentPage}
-          totalPages={totalPages}
-          onChangePage={(page) => setCurrentPage(page)}
-        />
-      ) : null}
-      {isInfiniteListTruncated ? (
-        <Pressable
-          accessibilityRole="button"
-          onPress={() =>
-            setInfiniteRenderLimit((limit) =>
-              Math.min(notes.length, limit + INFINITE_RENDER_INCREMENT)
-            )
-          }
-          style={({ pressed }) => [
-            styles.loadMoreButton,
-            { backgroundColor: mainColor.mainColor, opacity: pressed ? 0.82 : 1 },
-          ]}>
-          <ThemedText type="smallBold" style={styles.loadMoreButtonText}>
-            {t('search.list.loadMore', {
-              count: Math.min(INFINITE_RENDER_INCREMENT, remainingInfiniteNotes),
-            })}
-          </ThemedText>
-        </Pressable>
-      ) : null}
-    </View>
-  );
+  return isFavorite ? UIColors.neutral.white : UIColors.icon.inactiveOnRecentLightBar;
 }
 
-function ResultsListEmptyState({
-  variant,
-  t,
+function ResultsTruncatedNotice({
+  visible,
+  shown,
+  total,
 }: {
-  variant: ResultsListProps['variant'];
-  t: ReturnType<typeof useTranslation>['t'];
+  visible: boolean;
+  shown: number;
+  total: number;
 }) {
-  const router = useRouter();
-  const mainColor = useMainColor();
-
-  if (variant === 'recent') {
-    return (
-      <ThemedView type="backgroundElement" style={styles.emptyCard}>
-        <ThemedText type="smallBold">{t('search.list.emptyRecentTitle')}</ThemedText>
-        <ThemedText type="small">{t('search.list.emptyRecentBody')}</ThemedText>
-      </ThemedView>
-    );
+  const { t } = useTranslation();
+  if (!visible) {
+    return null;
   }
-
   return (
-    <ThemedView type="backgroundElement" style={styles.emptyCard}>
-      <ThemedText type="smallBold">{t('search.empty.title')}</ThemedText>
-      <ThemedText type="small">{t('search.empty.tryThese')}</ThemedText>
-      <ThemedText type="small">{t('search.empty.tipRemoveRequired')}</ThemedText>
-      <ThemedText type="small">{t('search.empty.tipRemoveExcluded')}</ThemedText>
-      <ThemedText type="small">{t('search.empty.tipBroader')}</ThemedText>
-      <ThemedText type="small">{t('search.empty.tipRelaxFilter')}</ThemedText>
-      <ThemedText type="small">{t('search.empty.tipRemoveRequiredFilter')}</ThemedText>
-      <ThemedText type="small">{t('search.empty.tipSingleKeyword')}</ThemedText>
-      <ThemedText type="small">{t('search.empty.tipKeywordFragment')}</ThemedText>
-      <View style={styles.emptyTipHelpRow}>
-        <ThemedText type="small" style={styles.emptyTipHelpText}>
-          {t('search.empty.tipSearchHelp')}
-        </ThemedText>
-        <Pressable
-          onPress={() =>
-            router.push({
-              pathname: '/help',
-              params: { section: 'search', showBack: '1', returnTo: APP_ROUTES.search },
-            })
-          }
-          hitSlop={10}
-          accessibilityRole="button"
-          accessibilityLabel={t('search.openHelp')}
-          style={({ pressed }) => [
-            styles.emptyTipHelpButton,
-            {
-              backgroundColor: pressed ? mainColor.mainColorPressed : mainColor.mainColor,
-            },
-          ]}>
-          <Ionicons
-            name="help"
-            size={16}
-            color={UIColors.neutral.white}
-            accessibilityElementsHidden
-            importantForAccessibility="no-hide-descendants"
-          />
-        </Pressable>
-      </View>
+    <ThemedView type="backgroundElement" style={styles.truncatedInfoCard}>
+      <ThemedText type="small">{t('search.list.truncated', { shown, total })}</ThemedText>
     </ThemedView>
   );
 }
 
+function ResultsLoadMoreButton({
+  remaining,
+  onPress,
+}: {
+  remaining: number;
+  onPress: () => void;
+}) {
+  const { t } = useTranslation();
+  const mainColor = useMainColor();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      onPress={onPress}
+      style={({ pressed }) => [
+        styles.loadMoreButton,
+        { backgroundColor: mainColor.mainColor, opacity: pressed ? 0.82 : 1 },
+      ]}>
+      <ThemedText type="smallBold" style={styles.loadMoreButtonText}>
+        {t('search.list.loadMore', {
+          count: Math.min(INFINITE_RENDER_INCREMENT, remaining),
+        })}
+      </ThemedText>
+    </Pressable>
+  );
+}
+
+type ResultsListCardsProps = {
+  notes: RecentNote[];
+  isMatching: boolean;
+  isDark: boolean;
+  favoriteNoteIds: Set<string>;
+  focusedNoteId?: string | null;
+  cardPalette: ResultsNoteCardPalette;
+  artistRowBand: string;
+  titleRowBand: string;
+  mainColorSubdued: string;
+  locale: ReturnType<typeof useTranslation>['locale'];
+  onPressNote?: (note: RecentNote) => void;
+};
+
+function ResultsListCards({
+  notes,
+  isMatching,
+  isDark,
+  favoriteNoteIds,
+  focusedNoteId,
+  cardPalette,
+  artistRowBand,
+  titleRowBand,
+  mainColorSubdued,
+  locale,
+  onPressNote,
+}: ResultsListCardsProps) {
+  return (
+    <>
+      {notes.map((note) => (
+        <ResultsNoteCard
+          key={note.id}
+          note={note}
+          isMatching={isMatching}
+          isFavorite={favoriteNoteIds.has(note.id)}
+          isFocused={note.id === focusedNoteId}
+          cardPalette={cardPalette}
+          artistRowBand={artistRowBand}
+          titleRowBand={titleRowBand}
+          favoriteIconColor={favoriteIconColor(
+            isMatching,
+            isDark,
+            favoriteNoteIds.has(note.id),
+            mainColorSubdued,
+          )}
+          locale={locale}
+          onPressNote={onPressNote}
+        />
+      ))}
+    </>
+  );
+}
+
+function ResultsListFooter({
+  displayMode,
+  currentPage,
+  totalPages,
+  onChangePage,
+  showLoadMore,
+  remaining,
+  onLoadMore,
+}: {
+  displayMode: ListDisplayMode;
+  currentPage: number;
+  totalPages: number;
+  onChangePage: (page: number) => void;
+  showLoadMore: boolean;
+  remaining: number;
+  onLoadMore: () => void;
+}) {
+  return (
+    <>
+      {displayMode === 'pagination' ? (
+        <PaginationControls currentPage={currentPage} totalPages={totalPages} onChangePage={onChangePage} />
+      ) : null}
+      {showLoadMore ? <ResultsLoadMoreButton remaining={remaining} onPress={onLoadMore} /> : null}
+    </>
+  );
+}
+
+export function ResultsList(props: ResultsListProps) {
+  const displayMode = props.displayMode ?? 'infinite';
+  const { locale } = useTranslation();
+  const colorScheme = useColorScheme();
+  const isMatching = props.variant === 'matching';
+  const mainColor = useMainColor();
+  const matchingCardColors = useMatchingNoteCardColors();
+  const favoriteNoteIds = useFavoriteNoteIds();
+  const list = useResultsList(props.notes, displayMode, props.paginationResetKey);
+  const cardPalette = resultsCardPalette(isMatching, colorScheme === 'dark', matchingCardColors);
+
+  if (props.notes.length === 0) {
+    return <ResultsListEmptyState variant={props.variant} />;
+  }
+
+  return (
+    <View style={styles.list}>
+      <ResultsTruncatedNotice visible={list.isInfiniteListTruncated} shown={list.infiniteRenderLimit} total={props.notes.length} />
+      <ResultsListCards
+        notes={list.displayedNotes}
+        isMatching={isMatching}
+        isDark={colorScheme === 'dark'}
+        favoriteNoteIds={favoriteNoteIds}
+        focusedNoteId={props.focusedNoteId}
+        cardPalette={cardPalette}
+        artistRowBand={isMatching ? cardPalette.bandTitle : cardPalette.bandArtist}
+        titleRowBand={isMatching ? cardPalette.bandArtist : cardPalette.bandTitle}
+        mainColorSubdued={mainColor.mainColorSubdued}
+        locale={locale}
+        onPressNote={props.onPressNote}
+      />
+      <ResultsListFooter
+        displayMode={displayMode}
+        currentPage={list.currentPage}
+        totalPages={list.totalPages}
+        onChangePage={(page) => list.setCurrentPage(page)}
+        showLoadMore={list.isInfiniteListTruncated}
+        remaining={list.remainingInfiniteNotes}
+        onLoadMore={list.loadMore}
+      />
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
-  list: {
-    gap: Spacing.three,
-  },
-  itemWrapper: {
-    position: 'relative',
-    overflow: 'visible',
-  },
-  item: {
-    borderRadius: 12,
-    borderWidth: 1,
-    overflow: 'hidden',
-    paddingBottom: Spacing.two,
-  },
-  titleBand: {
-    minHeight: 52,
-    overflow: 'hidden',
-  },
-  titleBandContent: {
-    flexDirection: 'row',
-    alignItems: 'stretch',
-  },
-  titleBandLines: {
-    flex: 1,
-    minWidth: 0,
-  },
-  titleBandRow: {
-    flex: 1,
-    minHeight: 26,
-    paddingHorizontal: Spacing.two,
-    paddingVertical: 4,
-    justifyContent: 'center',
-  },
-  titleBandTrack: {
-    fontWeight: '400',
-  },
-  titleBandArtist: {},
-  bandActionsColumn: {
-    flexDirection: 'column',
-    flexShrink: 0,
-  },
-  bandActionsSlot: {
-    flex: 1,
-    alignItems: 'flex-end',
-    justifyContent: 'center',
-    paddingHorizontal: Spacing.two,
-    minHeight: 26,
-  },
-  favoriteButton: {
-    paddingHorizontal: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  /** Nudge hand glyph left to match heart column (asymmetric icon bounds). */
-  focusedNoteHandIcon: {
-    marginRight: 1,
-  },
-  description: {
-    paddingHorizontal: Spacing.two,
-    paddingTop: Spacing.two,
-    paddingBottom: Spacing.one,
-  },
-  createdAt: {
-    fontStyle: 'italic',
-    fontWeight: 400,
-    fontSize: 11,
-    paddingHorizontal: Spacing.two,
-  },
-  emptyCard: {
-    borderRadius: 12,
-    padding: Spacing.two,
-    gap: 4,
-  },
-  emptyTipHelpRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.one,
-  },
-  emptyTipHelpText: {
-    flex: 1,
-    flexShrink: 1,
-  },
-  emptyTipHelpButton: {
-    width: 22,
-    height: 22,
-    borderRadius: 11,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  truncatedInfoCard: {
-    borderRadius: 12,
-    padding: Spacing.two,
-  },
-  loadMoreButton: {
-    alignItems: 'center',
-    borderRadius: 12,
-    padding: Spacing.two,
-  },
-  loadMoreButtonText: {
-    color: UIColors.neutral.white,
-  },
+  list: { gap: Spacing.three },
+  truncatedInfoCard: { borderRadius: 12, padding: Spacing.two },
+  loadMoreButton: { alignItems: 'center', borderRadius: 12, padding: Spacing.two },
+  loadMoreButtonText: { color: UIColors.neutral.white },
 });

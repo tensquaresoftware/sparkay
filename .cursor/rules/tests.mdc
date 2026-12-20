@@ -1,27 +1,26 @@
 ---
-description: Tests Sparkay — logique à tester ; UI manuelle ; npm test lance le lint aujourd’hui
+description: Tests Sparkay — Jest sur la logique ; UI manuelle ; npm test lance Jest
 globs: "{src/**,core/**,app/**,tests/**,**/*.{test,spec}.{ts,tsx,js,jsx}}"
 alwaysApply: false
 ---
 
 # Tests mobile
 
-## État actuel (ne pas inventer)
+## État actuel
 
-- Aucun fichier `*.test.*` / `*.spec.*` dans le dépôt
-- `src/test/` est vide : ce n’est pas une suite
-- Pas de Jest, pas de `jest-expo`
-- `npm test` lance `npm run lint`. Le dire. Ne pas écrire que `npm test` lance Jest
-- Ce lot n’ajoute pas Jest
+- Jest + `jest-expo` (SDK 54)
+- `npm test` lance Jest
+- `src/test/` vide n’est pas une suite
+- Fichiers de test hors `src/app/`
 
 ## Périmètre
 
-- **À tester** dès qu’une suite existera : logique, mapping, parseurs, validation, fonctions pures. Exemples déjà dans l’arbre : `src/features/search/services/query-parser.ts`, `src/features/capture/validation/capture-schema.ts`, `src/features/tools/services/csv-import.ts`, `src/features/tools/services/csv-export.ts`, `src/shared/utils/`, `src/i18n/translate.ts`
+- **À tester** : logique, mapping, parseurs, validation, fonctions pures. Exemples déjà dans l’arbre : `src/features/search/services/query-parser.ts`, `src/features/capture/validation/capture-schema.ts`, `src/features/tools/services/csv-import.ts`, `src/features/tools/services/csv-export.ts`, `src/shared/utils/`, `src/i18n/translate.ts`
 - Sparkay n’a **pas** de `src/core/`. Ne pas en inventer un pour coller au scaffold pack
 - **Ne pas prétendre tout couvrir** : écrans, gestes, simulateur, appareil, rendu natif
 - UI : validation **manuelle** ou smoke. Un smoke ne remplace pas les tests de logique
 
-## Méthode (quand un test de logique est écrit)
+## Méthode
 
 Nouveau comportement de logique : test unitaire qui exprime le contrat. AAA (Arrange, Act, Assert). Un test = un comportement. Nom explicite.
 
@@ -31,4 +30,4 @@ Les fichiers de test restent hors de `src/app/` (Expo Router traite ce dossier c
 
 Pas de `sleep` dans les unitaires. Pas de dépendance au disque du mainteneur.
 
-Tant que Jest n’est pas là : ne pas ajouter un faux runner, ne pas changer le script `test`.
+Fin de tâche : `bash scripts/quality/run_quality_gate.sh`.

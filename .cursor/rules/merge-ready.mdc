@@ -1,5 +1,5 @@
 ---
-description: Avant de dire qu’une PR Sparkay est mergeable, lancer le lint actuel et croiser ci.yml
+description: Avant de dire qu’une PR Sparkay est mergeable, lancer la porte unique et croiser ci-success
 alwaysApply: true
 ---
 
@@ -10,17 +10,17 @@ Always-on : le déclencheur est une question, pas un fichier ouvert.
 Quand Guillaume demande si une PR / un merge / une branche est prête pour `main` : ne pas répondre au feeling.
 
 1. `git fetch origin main`
-2. Après `npm ci` : `npm run lint`
-3. Croiser GitHub : CI de `main` et de la PR (`gh pr view` / `gh run list`). La CI actuelle est `.github/workflows/ci.yml` (job `lint`, Node 20, `npm ci` puis `npm run lint`)
+2. Après `npm ci` : `bash scripts/quality/run_quality_gate.sh --base origin/main`
+3. Croiser GitHub : CI de `main` et de la PR (`gh pr view` / `gh run list`). La CI de merge est `.github/workflows/ci.yml`. Le check requis est `ci-success`, pas le lint seul
 4. Verdict en français : oui / non / oui sous conditions, avec les preuves
 
 Aujourd’hui :
 
-- `npm test` lance le lint, pas Jest
-- pas de `typecheck` / `tsc --noEmit`
-- pas de `Scripts/quality/run_quality_gate.sh`
-- pas de check `ci-success`
+- `npm test` lance Jest
+- `npm run typecheck` lance `tsc --noEmit`
+- porte unique : `bash scripts/quality/run_quality_gate.sh`
+- check `ci-success` : `always() && !cancelled()`, échec si un `needs` n’est pas `success`
 
-Ne pas inventer ces portes. `.github/workflows/quality.yml` est en `workflow_dispatch` et lance `npm test` (= lint) : ce n’est pas la CI de merge.
+`.github/workflows/quality.yml` rejoue la même porte en `workflow_dispatch`. Ce n’est pas la CI de merge.
 
 Ne pas créer de PR ni pusher sauf demande explicite.

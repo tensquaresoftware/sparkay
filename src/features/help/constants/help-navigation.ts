@@ -34,12 +34,25 @@ export const HEADER_HELP_RETURN_TO: Partial<Record<HeaderHelpSection, HelpBackRo
   userInterface: HELP_BACK_TOOLS_SETTINGS,
 };
 
-export function resolveHelpBackHref(returnTo: string | undefined): string | null {
+export type HelpBackHref =
+  | '/home'
+  | '/capture'
+  | '/search'
+  | '/tools/database'
+  | '/tools/settings';
+
+export function resolveHelpBackHref(returnTo: string | undefined): HelpBackHref | null {
   if (returnTo === undefined) {
     return null;
   }
-  if (isHelpBackTabRoute(returnTo)) {
-    return `/${returnTo}`;
+  if (returnTo === APP_ROUTES.home) {
+    return '/home';
+  }
+  if (returnTo === APP_ROUTES.capture) {
+    return '/capture';
+  }
+  if (returnTo === APP_ROUTES.search) {
+    return '/search';
   }
   if (returnTo === HELP_BACK_TOOLS_DATABASE) {
     return '/tools/database';

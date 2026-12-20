@@ -45,10 +45,12 @@ Métier notes, SQLite, signing, EAS, i18n : produit, hors pack.
 Depuis la racine :
 
 ```bash
-npm run lint
+bash scripts/quality/run_quality_gate.sh
 ```
 
-Aujourd’hui `npm test` lance le lint, pas Jest. Pas de `typecheck`. Pas de porte pack `Scripts/quality/` dans ce dépôt.
+Porte unique : commentaires, métriques du diff, couches, chemins machine, puis `npm run lint`, `npm run typecheck`, `npm test -- --watchAll=false`.
+
+`npm test` lance Jest. Il ne lance plus le lint.
 
 ## Clarté
 

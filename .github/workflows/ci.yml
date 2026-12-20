@@ -6,14 +6,94 @@ on:
   pull_request:
     branches: [main]
 
+env:
+  NODE_FLOOR: "20.19.4"
+  NODE_MAINTAINER: "24"
+
 jobs:
-  lint:
+  quality-gate:
+    name: quality-gate
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - name: Checkout
+        uses: actions/checkout@v5
         with:
-          node-version: 20
+          fetch-depth: 0
+
+      - name: Set up maintainer Node
+        uses: actions/setup-node@v5
+        with:
+          node-version: ${{ env.NODE_MAINTAINER }}
           cache: npm
-      - run: npm ci
-      - run: npm run lint
+
+      - name: Install lock and run quality gate
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm ci
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            git fetch origin "${{ github.base_ref }}" --depth=1 || true
+            bash scripts/quality/run_quality_gate.sh --base "origin/${{ github.base_ref }}"
+          else
+            BEFORE="${{ github.event.before }}"
+            if [ -n "$BEFORE" ] && [ "$BEFORE" != "0000000000000000000000000000000000000000" ] \
+              && git rev-parse --verify "$BEFORE" >/dev/null 2>&1; then
+              bash scripts/quality/run_quality_gate.sh --base "$BEFORE"
+            else
+              bash scripts/quality/run_quality_gate.sh --base "HEAD~1"
+            fi
+          fi
+
+  test:
+    name: test (${{ matrix.node-version }})
+    needs: [quality-gate]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        node-version: ["20.19.4", "24"]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Set up Node
+        uses: actions/setup-node@v5
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: npm
+
+      - name: Install lock, lint, typecheck, test
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm ci
+          npm run lint
+          npm run typecheck
+          npm test -- --watchAll=false
+
+  ci-success:
+    name: ci-success
+    needs: [quality-gate, test]
+    if: ${{ always() && !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: All required CI legs passed
+        env:
+          QUALITY_GATE: ${{ needs.quality-gate.result }}
+          TEST: ${{ needs.test.result }}
+        run: |
+          set -euo pipefail
+          echo "quality-gate=${QUALITY_GATE}"
+          echo "test=${TEST}"
+          if [ "${QUALITY_GATE}" != "success" ]; then
+            echo "A required job did not succeed."
+            exit 1
+          fi
+          if [ "${TEST}" != "success" ]; then
+            echo "test must succeed on every matrix leg."
+            exit 1
+          fi
+          echo "All required CI legs passed."

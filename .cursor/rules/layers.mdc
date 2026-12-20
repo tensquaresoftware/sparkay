@@ -51,10 +51,10 @@ Ne pas importer depuis un fichier de logique :
 - `react`, `react-native`, `react-dom` pour du rendu ou de l’état d’écran
 - `expo-router`
 
-`expo-sqlite` dans `src/data/db/` et `expo-localization` dans `src/i18n/resolve-locale.ts` sont la persistance / locale produit. Ce n’est pas une autorisation d’importer un écran.
+`expo-sqlite` dans `src/data/db/` et `expo-localization` dans `src/i18n/resolve-locale.ts` sont la persistance / locale produit. La copie produit de `scripts/quality/check_logic_imports.py` autorise ces deux imports. Tout autre `expo-*` en logique reste interdit. Ce n’est pas une autorisation d’importer un écran.
 
 Les stores dans `src/features/*/store/` sont de la colle d’abonnement React. Ils peuvent appeler la logique et `src/data/db/`. Un écran ne doit pas devenir le parseur, le CSV, ou le schéma de capture.
 
 ## Porte
 
-`Scripts/quality/check_logic_imports.py` n’est **pas** dans Sparkay. Ne pas prétendre qu’elle tourne. Ne pas inventer `Scripts/`. En revue : logique ↛ UI.
+`scripts/quality/check_logic_imports.py`, appelée par `bash scripts/quality/run_quality_gate.sh`. `--all` couches est bloquant. Ne pas inventer `Scripts/`. Config : `quality-gate.json` produit, préfixes réels, pas de glob `*`, pas de `src/core/`.

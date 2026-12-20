@@ -1,5 +1,5 @@
 ---
-description: Commentaires — esprit Martin, exceptions réalistes ; porte diff pas encore installée
+description: Commentaires — esprit Martin, exceptions réalistes ; porte diff du ticket
 alwaysApply: false
 globs: "**/*.{h,hpp,hh,cpp,cc,cxx,c,py,ts,tsx,js,jsx,mjs,cjs,astro,css,cmake}"
 ---
@@ -25,8 +25,14 @@ Martin : les commentaires sont au mieux un mal nécessaire. « Because they lie.
 
 ## Application aujourd’hui
 
-Cette règle s’applique dès maintenant en revue, sur le **diff** du ticket.
+Cette règle s’applique en revue et via la porte, sur le **diff** du ticket.
 
-Sparkay n’a **pas** encore la porte pack de commentaires. Ne pas prétendre que la CI lint le diff. Ne pas inventer `Scripts/`. Une porte diff pourra plus tard devenir la source de vérité.
+Porte unique :
+
+```bash
+bash scripts/quality/run_quality_gate.sh
+```
+
+Ne pas inventer `Scripts/`. Les scripts produit vivent sous `scripts/quality/`. Un faux positif se corrige ou se date dans `comment-exceptions.txt`. Pas de Boy Scout d’arbre hors diff.
 
 Les commentaires de code restent en **anglais** (`repository-language.mdc`).

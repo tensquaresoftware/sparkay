@@ -8,12 +8,17 @@ Offline-first inspiration notes app built with **Expo**, **React Native**, and *
 
 ## Development
 
+Clone install uses the lockfile:
+
 ```bash
-npm install
-npm start
+npm ci
+npm run lint
+npm run typecheck
+npm test -- --watchAll=false
+bash scripts/quality/run_quality_gate.sh
 ```
 
-Edit routes under `src/app`. Lint: `npm run lint`.
+`npm start` runs the Expo bundler. It is not the CI proof. Edit routes under `src/app`. The unique quality gate is `bash scripts/quality/run_quality_gate.sh`. `npm test` runs Jest.
 
 ## Run on your iPhone (personal, no TestFlight)
 

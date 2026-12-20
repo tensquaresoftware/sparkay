@@ -34,8 +34,8 @@ import { ScreenHeaderTitle } from '@/shared/styles/screen-header-title';
 import {
   setLanguagePreferenceMode,
   useLanguagePreferenceMode,
-  type LanguagePreferenceMode,
 } from '@/features/settings/store/language-preference-store';
+import type { LanguagePreferenceMode } from '@/i18n/types';
 import { HeaderHelpButton } from '@/features/help/components/header-help-button';
 import { useTranslation } from '@/i18n/use-translation';
 

@@ -17,7 +17,7 @@ Usage:
     skill-path:   Path to the skill directory (where SKILL.md, references/, assets/ live)
 
 Example:
-    uv run scripts/init-sanctum.py /Users/me/myproject /path/to/agent-creative-muse
+    uv run scripts/init-sanctum.py ./myproject /path/to/agent-creative-muse
 """
 
 import sys

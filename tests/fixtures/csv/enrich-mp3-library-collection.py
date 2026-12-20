@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import argparse
 import csv
 import hashlib
 import plistlib
@@ -11,7 +12,6 @@ import re
 from pathlib import Path
 
 CSV_PATH = Path(__file__).with_name("mp3-library-collection.csv")
-XML_PATH = Path("/Users/Guillaume/Downloads/Bibliothèque.xml")
 
 DESCRIPTION_OPENINGS = [
     "That moment when the",
@@ -343,8 +343,8 @@ def build_event_window(duration_seconds: int, index: int, is_mix: bool) -> tuple
     return ms_to_hms(start * 1000), ms_to_hms(end * 1000)
 
 
-def load_xml_index() -> dict[tuple[str, str, str], dict]:
-    with XML_PATH.open("rb") as handle:
+def load_xml_index(xml_path: Path) -> dict[tuple[str, str, str], dict]:
+    with xml_path.open("rb") as handle:
         library = plistlib.load(handle)
 
     index: dict[tuple[str, str, str], dict] = {}
@@ -356,8 +356,22 @@ def load_xml_index() -> dict[tuple[str, str, str], dict]:
     return index
 
 
+def parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(
+        description="Enrich mp3-library-collection.csv from an Apple Music library export."
+    )
+    parser.add_argument(
+        "--xml-path",
+        required=True,
+        type=Path,
+        help="Path to the Apple Music / iTunes library XML export.",
+    )
+    return parser.parse_args()
+
+
 def main() -> None:
-    xml_index = load_xml_index()
+    args = parse_args()
+    xml_index = load_xml_index(args.xml_path)
 
     with CSV_PATH.open(newline="", encoding="utf-8") as handle:
         reader = csv.DictReader(handle, delimiter=";")

@@ -20,6 +20,111 @@ import { getHeaderBarShadowStyle } from '@/shared/styles/header-bar-shadow';
 import { screenHeaderBarStyles } from '@/shared/styles/screen-header-bar';
 import { ScreenHeaderTitle } from '@/shared/styles/screen-header-title';
 import { useTranslation } from '@/i18n/use-translation';
+import type { RecentNote } from '@/features/home/store/recent-notes-store';
+
+function HomeHeader() {
+  const { t } = useTranslation();
+  const insets = useSafeAreaInsets();
+  const isDark = useColorScheme() === 'dark';
+  const mainColor = useMainColor();
+  const listDisplayMode = useListDisplayMode();
+
+  return (
+    <View
+      style={[
+        screenHeaderBarStyles.bar,
+        { paddingTop: insets.top + Spacing.half, backgroundColor: mainColor.mainColor },
+        getHeaderBarShadowStyle(isDark, mainColor),
+      ]}>
+      <View style={screenHeaderBarStyles.content}>
+        <View style={styles.modeToggleGroup}>
+          <Pressable
+            onPress={() => setListDisplayMode('infinite')}
+            hitSlop={8}
+            style={({ pressed }) => [styles.modeIconButton, pressed ? styles.modeTogglePressed : null]}>
+            <Ionicons
+              name="swap-vertical-outline"
+              size={17}
+              color={listDisplayMode === 'infinite' ? UIColors.neutral.white : mainColor.mainColorSubdued}
+            />
+          </Pressable>
+          <Pressable
+            onPress={() => setListDisplayMode('pagination')}
+            hitSlop={8}
+            style={({ pressed }) => [styles.modeIconButton, pressed ? styles.modeTogglePressed : null]}>
+            <Ionicons
+              name="grid"
+              size={15}
+              color={listDisplayMode === 'pagination' ? UIColors.neutral.white : mainColor.mainColorSubdued}
+            />
+          </Pressable>
+        </View>
+        <ScreenHeaderTitle
+          style={screenHeaderBarStyles.titleOverlay}
+          accessible
+          accessibilityRole="header"
+          accessibilityLabel={t('home.brandAccessibility')}>
+          Sparkay
+        </ScreenHeaderTitle>
+        <View style={screenHeaderBarStyles.helpSlot}>
+          <HeaderHelpButton section="about" accessibilityLabel={t('home.openAboutHelp')} />
+        </View>
+      </View>
+    </View>
+  );
+}
+
+function HomeActions() {
+  const { t } = useTranslation();
+  const router = useRouter();
+  const mainColor = useMainColor();
+  return (
+    <View style={styles.actions}>
+      <Pressable
+        onPress={() => router.push(`/${APP_ROUTES.capture}`)}
+        style={({ pressed }) => [
+          styles.actionCta,
+          { backgroundColor: pressed ? mainColor.mainColorPressed : mainColor.mainColor },
+        ]}>
+        <ThemedText style={[styles.actionCtaText, { color: UIColors.neutral.white }]}>
+          {t('home.captureNote')}
+        </ThemedText>
+      </Pressable>
+      <Pressable
+        onPress={() => router.push(`/${APP_ROUTES.search}`)}
+        style={({ pressed }) => [
+          styles.actionCta,
+          { backgroundColor: pressed ? mainColor.mainColorPressed : mainColor.mainColor },
+        ]}>
+        <ThemedText style={[styles.actionCtaText, { color: UIColors.neutral.white }]}>
+          {t('home.searchNotes')}
+        </ThemedText>
+      </Pressable>
+    </View>
+  );
+}
+
+function openRecentNote(
+  router: ReturnType<typeof useRouter>,
+  recentNotes: RecentNote[],
+  note: RecentNote,
+) {
+  const sessionId = createNoteNavigationSession({
+    source: 'home',
+    ids: recentNotes.map((entry) => entry.id),
+    originId: note.id,
+  });
+  router.push({
+    pathname: '/note/[id]',
+    params: {
+      id: note.id,
+      sessionId,
+      from: APP_ROUTES.home,
+      focusedNoteId: note.id,
+      originId: note.id,
+    },
+  });
+}
 
 export function HomeScreen() {
   const { t } = useTranslation();
@@ -28,9 +133,6 @@ export function HomeScreen() {
   const focusedFromParams = Array.isArray(params.focusedNoteId) ? params.focusedNoteId[0] : params.focusedNoteId;
   const focusTick = Array.isArray(params.focusTick) ? params.focusTick[0] : params.focusTick;
   const recentNotes = useRecentNotes();
-  const insets = useSafeAreaInsets();
-  const isDark = useColorScheme() === 'dark';
-  const mainColor = useMainColor();
   const listDisplayMode = useListDisplayMode();
   const [focusedNoteId, setFocusedNoteId] = useState<string | null>(null);
 
@@ -42,51 +144,7 @@ export function HomeScreen() {
   }, [focusTick, focusedFromParams]);
 
   return (
-    <ScreenScrollLayout
-      contentContainerStyle={styles.scrollContent}
-      header={
-        <View
-          style={[
-            screenHeaderBarStyles.bar,
-            { paddingTop: insets.top + Spacing.half, backgroundColor: mainColor.mainColor },
-            getHeaderBarShadowStyle(isDark, mainColor),
-          ]}>
-          <View style={screenHeaderBarStyles.content}>
-            <View style={styles.modeToggleGroup}>
-              <Pressable
-                onPress={() => setListDisplayMode('infinite')}
-                hitSlop={8}
-                style={({ pressed }) => [styles.modeIconButton, pressed ? styles.modeTogglePressed : null]}>
-                <Ionicons
-                  name="swap-vertical-outline"
-                  size={17}
-                  color={listDisplayMode === 'infinite' ? UIColors.neutral.white : mainColor.mainColorSubdued}
-                />
-              </Pressable>
-              <Pressable
-                onPress={() => setListDisplayMode('pagination')}
-                hitSlop={8}
-                style={({ pressed }) => [styles.modeIconButton, pressed ? styles.modeTogglePressed : null]}>
-                <Ionicons
-                  name="grid"
-                  size={15}
-                  color={listDisplayMode === 'pagination' ? UIColors.neutral.white : mainColor.mainColorSubdued}
-                />
-              </Pressable>
-            </View>
-            <ScreenHeaderTitle
-              style={screenHeaderBarStyles.titleOverlay}
-              accessible
-              accessibilityRole="header"
-              accessibilityLabel={t('home.brandAccessibility')}>
-              Sparkay
-            </ScreenHeaderTitle>
-            <View style={screenHeaderBarStyles.helpSlot}>
-              <HeaderHelpButton section="about" accessibilityLabel={t('home.openAboutHelp')} />
-            </View>
-          </View>
-        </View>
-      }>
+    <ScreenScrollLayout contentContainerStyle={styles.scrollContent} header={<HomeHeader />}>
       <ThemedView style={styles.container}>
         <Pressable style={styles.content} onPress={() => setFocusedNoteId(null)}>
           <View style={styles.header}>
@@ -94,35 +152,7 @@ export function HomeScreen() {
               {t('home.slogan')}
             </ThemedText>
           </View>
-
-          <View style={styles.actions}>
-            <Pressable
-              onPress={() => router.push(`/${APP_ROUTES.capture}`)}
-              style={({ pressed }) => [
-                styles.actionCta,
-                {
-                  backgroundColor: pressed ? mainColor.mainColorPressed : mainColor.mainColor,
-                },
-              ]}>
-              <ThemedText style={[styles.actionCtaText, { color: UIColors.neutral.white }]}>
-                {t('home.captureNote')}
-              </ThemedText>
-            </Pressable>
-
-            <Pressable
-              onPress={() => router.push(`/${APP_ROUTES.search}`)}
-              style={({ pressed }) => [
-                styles.actionCta,
-                {
-                  backgroundColor: pressed ? mainColor.mainColorPressed : mainColor.mainColor,
-                },
-              ]}>
-              <ThemedText style={[styles.actionCtaText, { color: UIColors.neutral.white }]}>
-                {t('home.searchNotes')}
-              </ThemedText>
-            </Pressable>
-          </View>
-
+          <HomeActions />
           <View style={styles.recentSection}>
             <ThemedText type="default" style={styles.sectionTitle}>
               {t('home.recentNotes')}
@@ -132,22 +162,7 @@ export function HomeScreen() {
               variant="recent"
               displayMode={listDisplayMode}
               focusedNoteId={focusedNoteId}
-              onPressNote={(note) => {
-                const sessionId = createNoteNavigationSession({
-                  source: 'home',
-                  ids: recentNotes.map((entry) => entry.id),
-                  originId: note.id,
-                });
-                router.push({
-                  pathname: `/${APP_ROUTES.note}/${note.id}`,
-                  params: {
-                    sessionId,
-                    from: APP_ROUTES.home,
-                    focusedNoteId: note.id,
-                    originId: note.id,
-                  },
-                });
-              }}
+              onPressNote={(note) => openRecentNote(router, recentNotes, note)}
             />
           </View>
         </Pressable>

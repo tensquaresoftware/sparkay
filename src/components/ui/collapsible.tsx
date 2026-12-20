@@ -21,6 +21,68 @@ type CollapsibleProps = PropsWithChildren & {
   onOpenChange?: (open: boolean) => void;
 };
 
+function CollapsibleIndicator({
+  indicator,
+  isOpen,
+}: {
+  indicator: 'chevron' | 'radio';
+  isOpen: boolean;
+}) {
+  const theme = useTheme();
+  const mainColor = useMainColor();
+  if (indicator === 'radio') {
+    return (
+      <View style={[styles.radioOuter, { borderColor: mainColor.mainColor }]}>
+        {isOpen ? <View style={[styles.radioInner, { backgroundColor: mainColor.mainColor }]} /> : null}
+      </View>
+    );
+  }
+  return (
+    <ThemedView type="backgroundElement" style={styles.button}>
+      <SymbolView
+        name="chevron.right"
+        size={14}
+        weight="bold"
+        tintColor={theme.text}
+        style={{ transform: [{ rotate: isOpen ? '-90deg' : '90deg' }] }}
+      />
+    </ThemedView>
+  );
+}
+
+function CollapsibleBody({
+  children,
+  contentVariant,
+  contentDensity,
+  contentWidth,
+}: PropsWithChildren<{
+  contentVariant: 'default' | 'accent';
+  contentDensity: 'normal' | 'compact';
+  contentWidth: 'inset' | 'full';
+}>) {
+  const theme = useTheme();
+  const mainColor = useMainColor();
+  const accentBackground =
+    theme.background === Colors.dark.background ? mainColor.mainColorSurfaceDark : mainColor.mainColorSurface;
+
+  return (
+    <Animated.View entering={FadeIn.duration(200)}>
+      <ThemedView
+        type="backgroundElement"
+        style={[
+          styles.content,
+          contentVariant === 'accent'
+            ? [styles.contentAccent, { backgroundColor: accentBackground, borderColor: mainColor.mainColor }]
+            : null,
+          contentDensity === 'compact' ? styles.contentCompact : null,
+          contentWidth === 'full' ? styles.contentFullWidth : null,
+        ]}>
+        {children}
+      </ThemedView>
+    </Animated.View>
+  );
+}
+
 export function Collapsible({
   children,
   title,
@@ -42,50 +104,23 @@ export function Collapsible({
     }
     onOpenChange?.(next);
   }
-  const theme = useTheme();
-  const mainColor = useMainColor();
-  const accentBackground =
-    theme.background === Colors.dark.background ? mainColor.mainColorSurfaceDark : mainColor.mainColorSurface;
 
   return (
     <ThemedView>
       <Pressable
         style={({ pressed }) => [styles.heading, pressed && styles.pressedHeading]}
         onPress={() => setOpen(!isOpen)}>
-        {indicator === 'radio' ? (
-          <View style={[styles.radioOuter, { borderColor: mainColor.mainColor }]}>
-            {isOpen ? <View style={[styles.radioInner, { backgroundColor: mainColor.mainColor }]} /> : null}
-          </View>
-        ) : (
-          <ThemedView type="backgroundElement" style={styles.button}>
-            <SymbolView
-              name={{ ios: 'chevron.right', android: 'chevron_right', web: 'chevron_right' }}
-              size={14}
-              weight="bold"
-              tintColor={theme.text}
-              style={{ transform: [{ rotate: isOpen ? '-90deg' : '90deg' }] }}
-            />
-          </ThemedView>
-        )}
-
+        <CollapsibleIndicator indicator={indicator} isOpen={isOpen} />
         <ThemedText type="smallBold">{title}</ThemedText>
       </Pressable>
-      {isOpen && (
-        <Animated.View entering={FadeIn.duration(200)}>
-          <ThemedView
-            type="backgroundElement"
-            style={[
-              styles.content,
-              contentVariant === 'accent'
-                ? [styles.contentAccent, { backgroundColor: accentBackground, borderColor: mainColor.mainColor }]
-                : null,
-              contentDensity === 'compact' ? styles.contentCompact : null,
-              contentWidth === 'full' ? styles.contentFullWidth : null,
-            ]}>
-            {children}
-          </ThemedView>
-        </Animated.View>
-      )}
+      {isOpen ? (
+        <CollapsibleBody
+          contentVariant={contentVariant}
+          contentDensity={contentDensity}
+          contentWidth={contentWidth}>
+          {children}
+        </CollapsibleBody>
+      ) : null}
     </ThemedView>
   );
 }

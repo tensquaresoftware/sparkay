@@ -15,7 +15,7 @@ Label:
 
 Usage:
   python3 scripts/generate-mp3-library-csv.py \\
-    --music-root "/Volumes/Guillaume/Musique/MP3/Music" \\
+    --music-root "/path/to/mp3-music" \\
     --output tests/fixtures/csv/mp3-library-collection.csv
 
 Does not modify the music directory.

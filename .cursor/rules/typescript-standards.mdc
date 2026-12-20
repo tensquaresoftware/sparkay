@@ -1,5 +1,5 @@
 ---
-description: Standards TypeScript / React Native Sparkay — nommage, imports, anglais dans le code, strict sans typecheck CI
+description: Standards TypeScript / React Native Sparkay — nommage, imports, anglais, strict + typecheck
 globs: "**/*.{ts,tsx,js,jsx}"
 alwaysApply: false
 ---
@@ -32,12 +32,11 @@ Pas de chemin machine. Pas d’import UI depuis la logique (`layers.mdc`).
 ## Types
 
 - `tsconfig.json` a déjà `strict: true`
-- Il n’y a **pas** de script `typecheck`, pas de `tsc --noEmit` en CI, pas de porte types dans ce lot
-- `strict` sans typecheck CI = types **non gardés**. Le dire. Ne pas ajouter `tsc` dans un ticket de règle
+- `npm run typecheck` lance `tsc --noEmit`. La porte unique et la CI l’exécutent
 - Pas de `any` de confort. Pas de « types plus tard »
 
 ## Lint
 
 ESLint tourne déjà via `npm run lint` (`expo lint`).
 
-Aujourd’hui `npm test` lance le lint, pas Jest. Ce n’est pas une suite de tests. Ne pas écrire que `npm test` lance Jest.
+`npm test` lance Jest. Fin de tâche : `bash scripts/quality/run_quality_gate.sh`.

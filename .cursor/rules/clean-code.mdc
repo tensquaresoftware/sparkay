@@ -1,5 +1,5 @@
 ---
-description: Clean Code mobile Sparkay — plafonds d’atelier comme cibles ; porte diff pas encore là
+description: Clean Code mobile Sparkay — plafonds d’atelier ; porte diff scripts/quality
 globs: "**/*.{ts,tsx,js,jsx}"
 alwaysApply: false
 ---
@@ -10,7 +10,7 @@ Les principes et les idéaux Martin sont dans le socle commun (`clean-code-princ
 
 ## Plafonds d’atelier (cibles de revue, pas Martin)
 
-Ces chiffres sont des **cibles** pour le code touché. Source de vérité future : une porte sur le **diff**. Cette porte n’est **pas** installée. Ne pas inventer `Scripts/`. Ne pas prétendre que `lint_touched.mjs` tourne.
+Ces chiffres sont des **cibles** pour le code touché. Source de vérité : la porte sur le **diff** (`scripts/quality/lint_touched.mjs`, appelée par `bash scripts/quality/run_quality_gate.sh`). Ne pas inventer `Scripts/`.
 
 | Métrique | Cible |
 |----------|-------|
@@ -39,4 +39,4 @@ Revue (pas de linter d’acteurs) : si le module touché gagne une nouvelle rais
 
 ## Fin de tâche
 
-Aujourd’hui : `npm run lint` après install. Pas de `Scripts/quality/run_quality_gate.sh`. Si le lint échoue : corriger le finding, pas un redesign hors ticket.
+Depuis la racine : `bash scripts/quality/run_quality_gate.sh`. Si la porte échoue : corriger le finding, pas un redesign hors ticket.
