@@ -1,14 +1,55 @@
-# Sparkay — agent instructions
+# Sparkay — instructions agent
 
-## Chat (Guillaume / this project)
+## Chat (Guillaume / ce projet)
 
-- **French**, **clear prose** (see `.cursor/rules/simple-communication.mdc`). Do not use telegraphic “caveman” style unless Guillaume explicitly requests it for a message.
+- Réponds à Guillaume en **français**, prose claire (voir `.cursor/rules/simple-communication.mdc`). Pas de style télégraphique « caveman », sauf si Guillaume le demande explicitement pour un message.
+- Identifiants, chemins, commandes, symboles : anglais tels quels.
 
-## Repo work
+## Travail dépôt
 
-- Technical writing in the repo: **English** where `repository-language.mdc` applies.
-- **Commits**: only when Guillaume explicitly asks (see `git-and-product-stage.mdc`).
+- Code, commentaires, commits, docs techniques : **anglais**, selon `.cursor/rules/repository-language.mdc`.
+- Exception datée 2026-12-20 : les règles agent issues du pack peuvent être en français. Ne pas les réécrire en anglais.
+- **Commits** : seulement si Guillaume le demande (voir `.cursor/rules/git-and-product-stage.mdc`).
 
-## Clarity
+## Règles
 
-For security warnings, irreversible actions, or confusion: be fully explicit; do not shorten at the expense of safety or understanding.
+Lire `.cursor/rules/`.
+
+Règles produit (conservées) :
+
+- `simple-communication.mdc`
+- `repository-language.mdc`
+- `git-and-product-stage.mdc`
+- `project-workflow-and-quality.mdc`
+- `caveman.mdc`
+
+Règles pack ajoutées (français) :
+
+- `comments.mdc`
+- `clean-code-principles.mdc`
+- `solid.mdc`
+- `typescript-standards.mdc`
+- `clean-code.mdc`
+- `tests.mdc`
+- `layers.mdc`
+- `mobile-clone.mdc`
+- `merge-ready.mdc`
+- `branch-pr-flow.mdc`
+
+Ne pas ajouter une seconde règle de communication. Overlay BMad du pack : ne pas le coller sous d’autres noms. BMad déjà présent dans ce dépôt reste tel quel.
+
+Métier notes, SQLite, signing, EAS, i18n : produit, hors pack.
+
+## Fin de tâche de code
+
+Depuis la racine :
+
+```bash
+npm run lint
+```
+
+Aujourd’hui `npm test` lance le lint, pas Jest. Pas de `typecheck`. Pas de porte pack `Scripts/quality/` dans ce dépôt.
+
+## Clarté
+
+Pour les avertissements de sécurité, les actions irréversibles, ou en cas de confusion : rester pleinement explicite ; ne pas raccourcir au détriment de la sécurité ou de la compréhension.

@@ -1,0 +1,39 @@
+---
+description: Clone Sparkay — npm ci et lock déjà là ; Node CI 20 ; Expo 54 ; pas de Node 24 ni Expo 58
+globs: "{package.json,package-lock.json,.nvmrc,.node-version,app.json,app.config.js,app.config.ts,.gitignore,eas.json}"
+alwaysApply: false
+---
+
+# Clone mobile
+
+## Environnement Sparkay (ne pas migrer dans ce lot)
+
+- Expo `~54`, React Native `0.81.5`
+- `package-lock.json` + `npm ci` déjà là. `npm install` sans lock n’est pas le clone CI
+- **Pas** de `.nvmrc`. **Pas** de `engines` dans `package.json`
+- CI actuelle (`.github/workflows/ci.yml`) : Node **20**
+- Ne pas exiger Node 24. Ne pas passer Expo 54 à 58. Ne pas ajouter `.nvmrc` / `engines` dans un ticket de règle
+
+Le scaffold pack (Node 24, Expo 58) décrit un **prochain** projet, pas Sparkay aujourd’hui.
+
+## Lock
+
+Après un bump de dépendance : régénérer le lock, le committer avec le changement de contrainte — seulement si Guillaume demande le commit.
+
+## CNG
+
+`/ios` et `/android` sont déjà ignorés. Les arbres natifs générés restent hors Git. `ios/` local n’est pas un sujet de règle pack.
+
+## Secrets et produit
+
+Signing perso, team id, bundle `com.tensquaresoftware.*`, EAS project id, `eas.json` : hors pack, déjà produit. Ne pas les retirer. Ne pas les recopier dans une règle pack.
+
+Pas de chemin machine dans un fichier versionné.
+
+## Premier clone
+
+La CI installe avec `npm ci`, puis `npm run lint`. Il n’y a pas de typecheck ni de Jest aujourd’hui.
+
+Le README produit peut encore dire `npm install` : ce lot ne réécrit pas le README.
+
+`npm start` peut être documenté. Ce n’est pas la preuve CI.

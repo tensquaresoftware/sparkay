@@ -1,0 +1,60 @@
+---
+description: Couches Sparkay — UI → logique ; logique ↛ UI ; arbre réel, pas de src/core inventé
+globs: "**/*.{ts,tsx,js,jsx}"
+alwaysApply: false
+---
+
+# Couches mobile
+
+## Sens des dépendances
+
+- UI / écrans / routes / composants → logique : autorisé
+- logique → UI : **interdit**
+- Pas de dépendance circulaire
+
+La logique visée reste testable sans appareil ni simulateur. L’UI orchestre et affiche. Le métier ne vit pas dans un écran.
+
+Sparkay n’a **pas** de `src/core/`. Ne pas en créer un pour coller au pack. Coller cette règle à l’arbre réel.
+
+## Arbre réel
+
+**UI / colle** (peut importer React, React Native, Expo, routes) :
+
+- `src/app/` — routes Expo Router
+- `src/components/`, `src/hooks/`, `src/contexts/`
+- `src/features/*/screens/`, `src/features/*/components/`, `src/features/*/hooks/`
+- `src/features/*/store/` — stores produit avec `useSyncExternalStore` ; ce n’est **pas** Zustand
+- `src/shared/styles/`, `src/shared/context/`
+- `src/i18n/components/`, `src/i18n/use-translation.ts`
+- utils de colle UI, ex. `src/features/capture/utils/` quand le fichier importe React Native ou la navigation
+
+**Logique / mapping / persistance** (ne pas importer l’UI) :
+
+- `src/features/*/services/`, `src/features/*/validation/`
+- `src/data/db/` — SQLite notes (`expo-sqlite` = produit)
+- `src/shared/utils/`, `src/shared/constants/`
+- `src/i18n/translate.ts`, catalogues, utils i18n purs
+- constantes / dérivations sans UI, ex. `src/constants/main-color-derive.ts`
+
+**Pas des couches** :
+
+- `src/domain/` vide
+- `src/test/` vide
+- `src/shared/ui/` vide
+- ADR-001 qui nomme Zustand et `domain/` : Zustand n’est **pas** une dépendance, et n’est **pas** le défaut
+
+## Interdit dans la logique
+
+Ne pas importer depuis un fichier de logique :
+
+- chemins UI : `src/app/`, `src/components/`, `src/hooks/`, `src/contexts/`, `src/features/*/screens/`, `src/features/*/components/`, `src/features/*/hooks/`
+- `react`, `react-native`, `react-dom` pour du rendu ou de l’état d’écran
+- `expo-router`
+
+`expo-sqlite` dans `src/data/db/` et `expo-localization` dans `src/i18n/resolve-locale.ts` sont la persistance / locale produit. Ce n’est pas une autorisation d’importer un écran.
+
+Les stores dans `src/features/*/store/` sont de la colle d’abonnement React. Ils peuvent appeler la logique et `src/data/db/`. Un écran ne doit pas devenir le parseur, le CSV, ou le schéma de capture.
+
+## Porte
+
+`Scripts/quality/check_logic_imports.py` n’est **pas** dans Sparkay. Ne pas prétendre qu’elle tourne. Ne pas inventer `Scripts/`. En revue : logique ↛ UI.

@@ -1,0 +1,26 @@
+---
+description: Avant de dire qu’une PR Sparkay est mergeable, lancer le lint actuel et croiser ci.yml
+alwaysApply: true
+---
+
+# Merge-ready
+
+Always-on : le déclencheur est une question, pas un fichier ouvert.
+
+Quand Guillaume demande si une PR / un merge / une branche est prête pour `main` : ne pas répondre au feeling.
+
+1. `git fetch origin main`
+2. Après `npm ci` : `npm run lint`
+3. Croiser GitHub : CI de `main` et de la PR (`gh pr view` / `gh run list`). La CI actuelle est `.github/workflows/ci.yml` (job `lint`, Node 20, `npm ci` puis `npm run lint`)
+4. Verdict en français : oui / non / oui sous conditions, avec les preuves
+
+Aujourd’hui :
+
+- `npm test` lance le lint, pas Jest
+- pas de `typecheck` / `tsc --noEmit`
+- pas de `Scripts/quality/run_quality_gate.sh`
+- pas de check `ci-success`
+
+Ne pas inventer ces portes. `.github/workflows/quality.yml` est en `workflow_dispatch` et lance `npm test` (= lint) : ce n’est pas la CI de merge.
+
+Ne pas créer de PR ni pusher sauf demande explicite.

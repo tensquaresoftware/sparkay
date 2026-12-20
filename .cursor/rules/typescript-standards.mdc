@@ -1,0 +1,43 @@
+---
+description: Standards TypeScript / React Native Sparkay — nommage, imports, anglais dans le code, strict sans typecheck CI
+globs: "**/*.{ts,tsx,js,jsx}"
+alwaysApply: false
+---
+
+# Standards TypeScript / React Native
+
+Stack Sparkay actuelle : Expo `~54`, React Native, TypeScript. Ne pas migrer Expo ni Node dans un ticket de règle.
+
+## Langue
+
+Anglais uniquement dans les sources : noms et commentaires (`repository-language.mdc`).
+
+## Nommage
+
+- Composants React : `PascalCase`
+- Fonctions / variables / hooks : `camelCase` ; hooks préfixés `use`
+- Types / classes : `PascalCase`
+- Constantes : `UPPER_SNAKE` ou `camelCase` selon le dépôt ; pas de magie numérique
+- Fichiers : suivre l’arbre Sparkay déjà en `kebab-case.ts` / `kebab-case.tsx`
+- Ne pas renommer un arbre produit existant dans un ticket
+
+## Imports
+
+1. Paquets React / React Native / Expo
+2. Third-party
+3. Alias projet (`@/…`) puis relatifs
+
+Pas de chemin machine. Pas d’import UI depuis la logique (`layers.mdc`).
+
+## Types
+
+- `tsconfig.json` a déjà `strict: true`
+- Il n’y a **pas** de script `typecheck`, pas de `tsc --noEmit` en CI, pas de porte types dans ce lot
+- `strict` sans typecheck CI = types **non gardés**. Le dire. Ne pas ajouter `tsc` dans un ticket de règle
+- Pas de `any` de confort. Pas de « types plus tard »
+
+## Lint
+
+ESLint tourne déjà via `npm run lint` (`expo lint`).
+
+Aujourd’hui `npm test` lance le lint, pas Jest. Ce n’est pas une suite de tests. Ne pas écrire que `npm test` lance Jest.

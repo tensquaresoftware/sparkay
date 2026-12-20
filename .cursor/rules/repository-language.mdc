@@ -5,6 +5,8 @@ alwaysApply: true
 
 # Repository language (English)
 
+**Read the dated 2026-12-20 exception below before rewriting any pack rule or root `AGENTS.md`.** Those files may stay in French. Do **not** translate them back to English.
+
 **Write in English** when creating or editing:
 
 - **Cursor rules** under `.cursor/rules/` (including this file).
@@ -17,5 +19,19 @@ alwaysApply: true
 - **User-facing app copy** and per-locale bundles (e.g. `fr.json`, `en.json`, Expo `locales/`).
 - **Guillaume’s personal notes** paths already ignored or explicitly marked private.
 - **Quoted** error messages, API strings, or third-party snippets — preserve as-is.
+- **Dated 2026-12-20 (Guillaume):** agent rules added from the project-packs catalogue may be written in **French**, matching the catalogue. Do **not** rewrite these files into English:
+  - `.cursor/rules/comments.mdc`
+  - `.cursor/rules/clean-code-principles.mdc`
+  - `.cursor/rules/solid.mdc`
+  - `.cursor/rules/typescript-standards.mdc`
+  - `.cursor/rules/clean-code.mdc`
+  - `.cursor/rules/tests.mdc`
+  - `.cursor/rules/layers.mdc`
+  - `.cursor/rules/mobile-clone.mdc`
+  - `.cursor/rules/merge-ready.mdc`
+  - `.cursor/rules/branch-pr-flow.mdc`
+- **Same date:** root `AGENTS.md` is fused in French (chat, rule list, wrap-up). Identifiers, paths, and commands in `AGENTS.md` stay English as-is.
+
+The rest of this English rule does **not** move: source code, comments, commit messages, technical docs, and other agent config stay English. Product rules stay English. Same date: `simple-communication.mdc` keeps its English product text and adds a one-line pointer to this exception. Do **not** rewrite `git-and-product-stage.mdc`, `project-workflow-and-quality.mdc`, `caveman.mdc`, this file, or Copilot / OpenCode / Cline / Windsurf copies into French.
 
 If unsure: technical + repo-wide → English; product strings → follow the file’s locale / i18n layout.

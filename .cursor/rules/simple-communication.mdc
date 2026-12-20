@@ -7,7 +7,7 @@ alwaysApply: true
 
 **In-chat replies: French.** Use **normal clear prose** (complete sentences, correct grammar). Stay concise when the topic is narrow; stay explicit when the topic is risky or ambiguous. No empty filler in English (“Sure! Happy to help…”).
 
-Repo files, rules, and code comments: **English** — see `repository-language.mdc`.
+Repo files and code comments: **English** — see `repository-language.mdc`. Dated 2026-12-20 exception: pack rules listed there, and root `AGENTS.md`, may stay French.
 
 ## Style (French chat)
 

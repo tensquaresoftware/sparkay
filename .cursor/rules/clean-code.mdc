@@ -1,0 +1,42 @@
+---
+description: Clean Code mobile Sparkay — plafonds d’atelier comme cibles ; porte diff pas encore là
+globs: "**/*.{ts,tsx,js,jsx}"
+alwaysApply: false
+---
+
+# Clean Code — Sparkay
+
+Les principes et les idéaux Martin sont dans le socle commun (`clean-code-principles.mdc`, `solid.mdc`, `comments.mdc`). Ici : l’atelier TypeScript / React Native de Sparkay.
+
+## Plafonds d’atelier (cibles de revue, pas Martin)
+
+Ces chiffres sont des **cibles** pour le code touché. Source de vérité future : une porte sur le **diff**. Cette porte n’est **pas** installée. Ne pas inventer `Scripts/`. Ne pas prétendre que `lint_touched.mjs` tourne.
+
+| Métrique | Cible |
+|----------|-------|
+| Fonction logique | ~40 lignes utiles |
+| Fonction UI / colle | ~50 lignes utiles |
+| Paramètres | 4 |
+| Complexité cyclomatique | 10 (12 si UI / colle justifiée) |
+| Imbrication | 4 |
+| Fichier utile | ~400 lignes |
+
+Écrans, composants, routes, hooks React, stores abonnés à React = UI / colle. Services, parseurs, validation, mapping, utils purs = logique. Voir `layers.mdc` pour l’arbre réel.
+
+200 lignes = cible de lecture, pas une porte. Ne pas attribuer 40 / 50 / 10 / 400 à Martin. L’IA n’assouplit pas. Ne pas revenir au régime 15 lignes / complexité < 5.
+
+Ne pas coller lizard C++ ni le script `ast` Python.
+
+## Boy Scout
+
+Uniquement la zone du ticket. Un fichier historique trop long, si le diff ne l’agrandit pas, n’est pas à « nettoyer tant qu’on y est ». Dette = chore séparée.
+
+## Croissance de module
+
+Cible : un fichier touché ne doit pas grossir au-delà de ~400 lignes utiles. C’est un proxy de taille, pas un score SOLID.
+
+Revue (pas de linter d’acteurs) : si le module touché gagne une nouvelle raison de changer, extraire plutôt que gonfler. Juger les responsabilités.
+
+## Fin de tâche
+
+Aujourd’hui : `npm run lint` après install. Pas de `Scripts/quality/run_quality_gate.sh`. Si le lint échoue : corriger le finding, pas un redesign hors ticket.
