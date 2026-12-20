@@ -1,0 +1,2 @@
+# path:line  YYYY-MM-DD  reason
+expo-css-modules.d.ts:1  2026-12-20  TypeScript triple-slash reference is not an HTML comment
