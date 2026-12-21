@@ -52,6 +52,10 @@ The unique gate runs comments, diff metrics, layers, and machine paths, then `np
 
 `npm test` runs Jest. It does not run lint.
 
+## Changelog
+
+A visible product change is recorded in CHANGELOG.md under Unreleased.
+
 ## Clarity
 
 For security warnings, irreversible actions, or confusion: be fully explicit; do not shorten at the expense of safety or understanding.

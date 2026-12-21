@@ -52,6 +52,10 @@ Porte unique : commentaires, métriques du diff, couches, chemins machine, puis 
 
 `npm test` lance Jest. Il ne lance plus le lint.
 
+## Changelog
+
+Un changement produit visible se date dans CHANGELOG.md sous Unreleased.
+
 ## Clarté
 
 Pour les avertissements de sécurité, les actions irréversibles, ou en cas de confusion : rester pleinement explicite ; ne pas raccourcir au détriment de la sécurité ou de la compréhension.

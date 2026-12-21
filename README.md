@@ -53,6 +53,7 @@ Cloud builds and TestFlight require a paid Apple Developer account. Scripts: `ea
 
 ## Docs
 
+- [Changelog](CHANGELOG.md)
 - [Personal iPhone install](docs/ios-personal-device.md)
 - [Architecture ADR](docs/architecture/ADR-001-core-decisions.md)
 
