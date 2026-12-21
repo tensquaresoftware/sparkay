@@ -54,8 +54,24 @@ Cloud builds and TestFlight require a paid Apple Developer account. Scripts: `ea
 ## Docs
 
 - [Changelog](CHANGELOG.md)
+- [License](LICENSE)
 - [Personal iPhone install](docs/ios-personal-device.md)
 - [Architecture ADR](docs/architecture/ADR-001-core-decisions.md)
+
+## License
+
+Sparkay source code is licensed under the
+[PolyForm Noncommercial License 1.0.0](https://polyformproject.org/licenses/noncommercial/1.0.0),
+with an **additional end-user grant** for official binaries. See [`LICENSE`](LICENSE).
+
+In plain terms:
+
+- **Official binaries** (website / GitHub Releases) are **free to use**, including for commercial use of the app.
+- **Source code** is public so others can learn from the project (students, hobbyists, non-commercial experiments).
+- **Commercial reuse of the source**, commercial redistribution, or competing products based on this work require a **separate agreement** with Ten Square Software.
+- Optional support via [GitHub Sponsors](https://github.com/sponsors/tensquaresoftware) / donations is welcome and does not change these terms.
+
+This is **source-available**, not OSI open source.
 
 ## Learn more
 

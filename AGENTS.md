@@ -56,6 +56,10 @@ Porte unique : commentaires, métriques du diff, couches, chemins machine, puis 
 
 Un changement produit visible se date dans CHANGELOG.md sous Unreleased.
 
+## Licence
+
+La licence du dépôt est `LICENSE` (PolyForm Noncommercial 1.0.0, plus le grant des binaires officiels). Ne pas réintroduire MIT.
+
 ## Clarté
 
 Pour les avertissements de sécurité, les actions irréversibles, ou en cas de confusion : rester pleinement explicite ; ne pas raccourcir au détriment de la sécurité ou de la compréhension.

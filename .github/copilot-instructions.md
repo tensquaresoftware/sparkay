@@ -56,6 +56,10 @@ The unique gate runs comments, diff metrics, layers, and machine paths, then `np
 
 A visible product change is recorded in CHANGELOG.md under Unreleased.
 
+## License
+
+The repository license is `LICENSE` (PolyForm Noncommercial 1.0.0, plus the official-binaries grant). Do not reintroduce MIT.
+
 ## Clarity
 
 For security warnings, irreversible actions, or confusion: be fully explicit; do not shorten at the expense of safety or understanding.
