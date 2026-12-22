@@ -35,6 +35,7 @@ Règles pack ajoutées (français) :
 - `mobile-clone.mdc`
 - `merge-ready.mdc`
 - `branch-pr-flow.mdc`
+- `chantier-on-branch.mdc`
 - `quality-review.mdc`
 
 Ne pas ajouter une seconde règle de communication. Overlay BMad du pack : ne pas le coller sous d’autres noms. BMad déjà présent dans ce dépôt reste tel quel.
