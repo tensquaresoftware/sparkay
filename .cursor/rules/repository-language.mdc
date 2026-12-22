@@ -30,6 +30,7 @@ alwaysApply: true
   - `.cursor/rules/mobile-clone.mdc`
   - `.cursor/rules/merge-ready.mdc`
   - `.cursor/rules/branch-pr-flow.mdc`
+  - `.cursor/rules/quality-review.mdc`
 - **Same date:** root `AGENTS.md` is fused in French (chat, rule list, wrap-up). Identifiers, paths, and commands in `AGENTS.md` stay English as-is.
 
 The rest of this English rule does **not** move: source code, comments, commit messages, technical docs, and other agent config stay English. Product rules stay English. Same date: `simple-communication.mdc` keeps its English product text and adds a one-line pointer to this exception. Do **not** rewrite `git-and-product-stage.mdc`, `project-workflow-and-quality.mdc`, `caveman.mdc`, this file, or Copilot / OpenCode / Cline / Windsurf copies into French.

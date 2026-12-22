@@ -14,4 +14,4 @@ Quand Guillaume demande une branche ou une feature hors `main` :
 3. Pas de draft PR « pour lancer la CI tôt », sauf demande explicite
 4. Pas de push / PR / merge sans demande (`git-and-product-stage.mdc`)
 
-Avant merge : suivre `merge-ready.mdc`. Porte locale : `bash scripts/quality/run_quality_gate.sh`. Check GitHub : `ci-success`.
+Avant merge : suivre `merge-ready.mdc`. Porte locale : `bash scripts/quality/run_quality_gate.sh`. Revue courte : `quality-review.mdc`. Check GitHub : `ci-success`.

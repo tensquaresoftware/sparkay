@@ -11,8 +11,9 @@ Quand Guillaume demande si une PR / un merge / une branche est prête pour `main
 
 1. `git fetch origin main`
 2. Après `npm ci` : `bash scripts/quality/run_quality_gate.sh --base origin/main`
-3. Croiser GitHub : CI de `main` et de la PR (`gh pr view` / `gh run list`). La CI de merge est `.github/workflows/ci.yml`. Le check requis est `ci-success`, pas le lint seul
-4. Verdict en français : oui / non / oui sous conditions, avec les preuves
+3. Revue courte selon `quality-review.mdc`. Verdict exigé : propre, refus non.
+4. Croiser GitHub : CI de `main` et de la PR (`gh pr view` / `gh run list`). La CI de merge est `.github/workflows/ci.yml`. Le check requis est `ci-success`, pas le lint seul
+5. Verdict en français : oui / non / oui sous conditions, avec les preuves
 
 Aujourd’hui :
 
@@ -22,5 +23,7 @@ Aujourd’hui :
 - check `ci-success` : `always() && !cancelled()`, échec si un `needs` n’est pas `success`
 
 `.github/workflows/quality.yml` rejoue la même porte en `workflow_dispatch`. Ce n’est pas la CI de merge.
+
+Les seules portes ne suffisent plus à dire « prêt ». SOLID / DRY / KISS et le chemin critique passent par la revue courte, pas par un score.
 
 Ne pas créer de PR ni pusher sauf demande explicite.

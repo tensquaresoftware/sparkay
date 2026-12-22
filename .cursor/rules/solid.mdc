@@ -26,3 +26,4 @@ Cinq principes. Pas de faux linter « score SOLID ».
 - Revue d’abord : **couches / DIP** (ex. logique ↛ UI) et **taille de fichier** (~400 lignes utiles, cible d’atelier). Source de vérité outillée : `bash scripts/quality/run_quality_gate.sh`.
 - **OCP / LSP / ISP** : surtout en revue, pas en score automatique.
 - SRP (raison de changer / acteur) : revue. Les mots `Manager` / `Processor` / `Super` sont un signal de revue, pas un jeton interdit. Pas de score SOLID.
+- Revue courte obligatoire : `quality-review.mdc`. Une porte verte ne suffit plus.

@@ -35,6 +35,7 @@ Pack rules added (French):
 - `mobile-clone.mdc`
 - `merge-ready.mdc`
 - `branch-pr-flow.mdc`
+- `quality-review.mdc`
 
 Do not add a second communication rule. Pack BMad overlay: do not paste it under other names. BMad already present in this repo stays as-is.
 
@@ -51,6 +52,8 @@ bash scripts/quality/run_quality_gate.sh
 The unique gate runs comments, diff metrics, layers, and machine paths, then `npm run lint`, `npm run typecheck`, and `npm test -- --watchAll=false`.
 
 `npm test` runs Jest. It does not run lint.
+
+End of task: gates, then short review `quality-review.mdc`.
 
 ## Changelog
 
