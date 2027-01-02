@@ -54,7 +54,7 @@ Porte unique : commentaires, métriques du diff, couches, chemins machine, puis 
 
 `npm test` lance Jest. Il ne lance plus le lint.
 
-Fin de tâche : portes, puis revue courte `quality-review.mdc`.
+Fin de tâche de code : portes, puis revue courte `quality-review.mdc`. Doc, copy, question : pas cette section.
 
 ## Changelog
 

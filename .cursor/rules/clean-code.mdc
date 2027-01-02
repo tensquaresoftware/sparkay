@@ -39,6 +39,6 @@ Revue (pas de linter d’acteurs) : si le module touché gagne une nouvelle rais
 
 ## Fin de tâche
 
-Depuis la racine : `bash scripts/quality/run_quality_gate.sh`, puis revue courte `quality-review.mdc`. Si la porte échoue : corriger le finding, pas un redesign hors ticket.
+Après du code, depuis la racine : `bash scripts/quality/run_quality_gate.sh`, puis revue courte `quality-review.mdc`. Si la porte échoue : corriger le finding, pas un redesign hors ticket. Doc, copy, question : pas cette revue.
 
 Chemin critique : le thread JS reste libre ; un état partagé avec le natif a un contrat explicite. Pas de porte pour ça.
