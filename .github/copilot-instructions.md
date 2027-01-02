@@ -53,7 +53,7 @@ The unique gate runs comments, diff metrics, layers, and machine paths, then `np
 
 `npm test` runs Jest. It does not run lint.
 
-End of task: gates, then short review `quality-review.mdc`.
+End of code task: gates, then short review `quality-review.mdc`. Docs, copy, and questions skip this section.
 
 ## Changelog
 
